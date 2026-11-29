@@ -72,6 +72,48 @@ theorem latinRectangle_linear (k n : ℕ) (hk : k + 3 ≤ n) (hk2 : 2 * k ≤ n)
       ≤ 274 * k :=
   LatinAsymptotics.log_L_sub_log_godsilMcKay_le_linear k n hk hk2
 
+/-- **Row ratio of Latin rectangles.** For `m < n` and `n ≥ 3`, with `d = n - m` and
+`λ = n / d`,
+$\ln\frac{L(m+1,n)}{L(m,n)} = \ln\big(n!\,(d/n)^n\big) + \frac{m}{2d}$
+up to $8\lambda^4 e^{4\lambda}/(n-1)$. The proof is by switching and uses no permanent
+bound. -/
+theorem latinRectangle_rowRatio (m n : ℕ) (hm : m < n) (hn : 3 ≤ n) :
+    |Real.log ((Erdos725.L (m + 1) n : ℝ) / Erdos725.L m n)
+        - Real.log (n.factorial * (((n : ℝ) - m) / n) ^ n) - (m : ℝ) / (2 * ((n : ℝ) - m))|
+      ≤ 8 * ((n : ℝ) / ((n : ℝ) - m)) ^ 4 * Real.exp (4 * ((n : ℝ) / ((n : ℝ) - m)))
+        / ((n : ℝ) - 1) :=
+  LatinAsymptotics.Switching.log_row_ratio hm hn
+
+/-- **Latin rectangles, bounded factor.** For `k < n`, `n ≥ 3` and `λ = n / (n - k)` the
+Godsil–McKay formula gives $\ln L(k,n)$ up to $9\lambda^4 e^{4\lambda}$. For `k ≤ (1 - η) n`
+this is a constant depending only on `η`. -/
+theorem latinRectangle_dense (k n : ℕ) (hk : k < n) (hn : 3 ≤ n) :
+    |Real.log (Erdos725.L k n : ℝ)
+        - Real.log
+            ((n.factorial : ℝ) ^ k
+              * ((n.descFactorial k : ℝ) / (n : ℝ) ^ k) ^ n
+              * (1 - (k : ℝ) / n) ^ (-(n : ℝ) / 2)
+              * Real.exp (-(k : ℝ) / 2))|
+      ≤ 9 * ((n : ℝ) / ((n : ℝ) - k)) ^ 4 * Real.exp (4 * ((n : ℝ) / ((n : ℝ) - k))) :=
+  LatinAsymptotics.Switching.log_L_sub_log_godsilMcKay_le_dense k n hk hn
+
+/-- **Latin rectangles, closed form.** For `k < n`, `n ≥ 3` and `λ = n / (n - k)`,
+$$\ln L(k,n)=\ln\Big((n!)^k\Big(\frac{n!}{(n-k)!}\Big)^{2n}\frac{((n-k)n)!}{(n^2)!}\Big)
+-\frac k2+\frac k{3n}$$
+up to $450\lambda^6e^{8\lambda}(1+\ln n)/(n-1)$. For `k ≤ (1 - η) n` the error is
+$O_\eta(\ln n/n)$, so the closed form is asymptotically exact. -/
+theorem latinRectangle_closedForm (k n : ℕ) (hk : k < n) (hn : 3 ≤ n) :
+    |Real.log (Erdos725.L k n : ℝ)
+        - (Real.log
+            ((n.factorial : ℝ) ^ k
+              * ((n.factorial : ℝ) / ((n - k).factorial : ℝ)) ^ (2 * n)
+              * ((((n - k) * n).factorial : ℕ) : ℝ)
+              / (((n * n).factorial : ℕ) : ℝ))
+          - (k : ℝ) / 2 + k / (3 * (n : ℝ)))|
+      ≤ 450 * ((n : ℝ) / ((n : ℝ) - k)) ^ 6 * Real.exp (8 * ((n : ℝ) / ((n : ℝ) - k)))
+        * (1 + Real.log n) / ((n : ℝ) - 1) :=
+  LatinAsymptotics.Switching.log_L_sub_log_closedForm k n hk hn
+
 end MainResults
 
 #print axioms MainResults.latinSquare_asymptotic
@@ -79,3 +121,6 @@ end MainResults
 #print axioms MainResults.latinRectangle_explicit
 #print axioms MainResults.latinRectangle_sharp
 #print axioms MainResults.latinRectangle_linear
+#print axioms MainResults.latinRectangle_rowRatio
+#print axioms MainResults.latinRectangle_dense
+#print axioms MainResults.latinRectangle_closedForm

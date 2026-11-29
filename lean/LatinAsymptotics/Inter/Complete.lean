@@ -18,7 +18,7 @@ variable {k m n : ℕ}
 
 /-- The first `k` rows of a Latin rectangle. -/
 def restr (h : k ≤ m) (X : Rect m n) : Rect k n :=
-  ⟨fun i ↦ X.1 (Fin.castLE h i), fun i ↦ X.2.1 _, fun j _ _ hab ↦
+  ⟨fun i ↦ X.1 (Fin.castLE h i), fun _ ↦ X.2.1 _, fun j _ _ hab ↦
     Fin.castLE_injective h (X.2.2 j hab)⟩
 
 /-- The number of `m`-row rectangles with given first `k` rows. -/
