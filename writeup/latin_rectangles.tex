@@ -1,0 +1,325 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{hyperref}
+\usepackage{newunicodechar}
+\newunicodechar{ℕ}{\ensuremath{\mathbb N}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb R}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∀}{\ensuremath{\forall}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{≤}{\ensuremath{\le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\title{The number of Latin rectangles:\\ the Godsil--McKay formula up to $e^{o(n\ln n)}$ for every number of rows}
+\author{Daniel Alex Mineev}
+\date{November 2026}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Let $L(k,n)$ be the number of $k\times n$ Latin rectangles and $L_n=L(n,n)$ the number of Latin
+squares of order $n$. Godsil and McKay proved that for $k=o(n^{6/7})$
+\[L(k,n)\sim(n!)^k\Big(\frac{(n)_k}{n^k}\Big)^n\Big(1-\frac kn\Big)^{-n/2}e^{-k/2},\]
+and Li extended this to $k=o(n)$. We show that the logarithms of the two sides differ by
+$o(n\ln n)$ for every $k<n$, uniformly in $k$; for all $1\le k<n$ the difference is at most
+$\frac{303}2\,n\ln n+198\,n$ in absolute value. For $k$ proportional to $n$ this determines the coefficient of
+$n\ln n$ in $\ln L(k,n)$, which the classical permanent bounds leave open. The proof is short:
+by Gurvits's permanent inequality, $L(k,n)$ lies between a product of row-extension bounds and
+$L_n$ divided by the complementary product, and the two agree up to $e^{o(n\ln n)}$ by the
+asymptotic formula for $L_n$ of \cite{main}. All statements of this note are formally verified
+in Lean~4, for the count \texttt{Erdos725.L} of the Formal Conjectures library.
+
+\medskip\noindent\textbf{Authorship.} The proofs in this note and the accompanying Lean
+formalization were produced by Devin, an AI system built by Cognition AI, directed by the
+author. The author did not verify the written proofs line by line.
+
+\medskip\noindent\textbf{Status.} Theorems~\ref{thm:sandwich}, \ref{thm:prod}, \ref{thm:closed}
+and \ref{thm:GM} are certified by the Lean proof (Section~\ref{sec:lean}). The written text has
+not been refereed or read by anyone else, and the comparison with the literature in
+Section~\ref{sec:known} rests on a search by the AI system, not on an expert's judgement.
+\end{abstract}
+
+\section{Statements}
+
+A $k\times n$ \emph{Latin rectangle} is a $k\times n$ array with entries in $\{1,\dots,n\}$ in
+which no symbol occurs twice in a row or in a column. $L(k,n)$ is the number of such arrays,
+$L_n=L(n,n)$, and $(n)_k=n(n-1)\cdots(n-k+1)$. For integers $1\le d\le n$ let
+\[P_d=P_d(n)=d^{\,n}\,\frac{d!}{d^d}\Big(\frac{d-1}{d}\Big)^{(d-1)(n-d)},\]
+with $P_1=1$. By Gurvits's inequality, $P_d$ is a lower bound for the number of perfect
+matchings of a $d$-regular bipartite graph with $n$ vertices on each side
+(Lemma~\ref{lem:row}).
+
+\begin{theorem}\label{thm:sandwich}
+For all integers $0\le k\le n$,
+\[\prod_{d=n-k+1}^{n}P_d\ \le\ L(k,n)\qquad\text{and}\qquad
+L(k,n)\prod_{d=1}^{n-k}P_d\ \le\ L_n .\]
+Consequently, with $\Delta_n=\ln L_n-\sum_{d=1}^n\ln P_d$,
+\[0\ \le\ \ln L(k,n)-\sum_{d=n-k+1}^{n}\ln P_d\ \le\ \Delta_n .\]
+\end{theorem}
+
+\begin{theorem}\label{thm:prod}
+For all $1\le n$ and $0\le k\le n$,
+\[0\ \le\ \ln L(k,n)-\sum_{d=n-k+1}^{n}\ln P_d\ \le\ \tfrac{303}2\,n\ln n+194\,n,\]
+and
+\[\max_{0\le k\le n}\Big|\ln L(k,n)-\sum_{d=n-k+1}^{n}\ln P_d\Big|=o(n\ln n)\qquad(n\to\infty).\]
+\end{theorem}
+
+Let $H_m=\sum_{i=1}^m\frac1i$, $H_0=0$, and
+\[F(k,n)=k\ln n!+n\ln\frac{(n)_k}{n^k}+\frac12\Big(n\,(H_n-H_{n-k})-k\Big).\]
+
+\begin{theorem}\label{thm:closed}
+For all $1\le n$ and $0\le k\le n$,
+\[\Big|\sum_{d=n-k+1}^{n}\ln P_d-F(k,n)\Big|\le3n,\qquad
+\big|\ln L(k,n)-F(k,n)\big|\le\tfrac{303}2\,n\ln n+197\,n,\]
+and $\max_{0\le k\le n}|\ln L(k,n)-F(k,n)|=o(n\ln n)$.
+\end{theorem}
+
+For $k<n$ let
+\[\mathrm{GM}(k,n)=(n!)^k\Big(\frac{(n)_k}{n^k}\Big)^n\Big(1-\frac kn\Big)^{-n/2}e^{-k/2}\]
+be the formula of Godsil and McKay \cite{GM}. Then
+$\ln\mathrm{GM}(k,n)=k\ln n!+n\ln\frac{(n)_k}{n^k}+\frac12\big(n\ln\frac n{n-k}-k\big)$, which is
+$F(k,n)$ with $H_n-H_{n-k}$ replaced by $\ln\frac n{n-k}$.
+
+\begin{theorem}\label{thm:GM}
+For all $0\le k<n$,
+\[\big|\ln L(k,n)-\ln\mathrm{GM}(k,n)\big|\le\tfrac{303}2\,n\ln n+198\,n,\]
+and for every sequence $k=k(n)<n$,
+\[\ln L(k,n)=\ln\mathrm{GM}(k,n)+o(n\ln n).\]
+\end{theorem}
+
+For $k=n$ the formula $\mathrm{GM}$ is not defined, while $F(n,n)=n\ln n!+n\ln\frac{n!}{n^n}
++\frac12(nH_n-n)=n^2(\ln n-2)+\frac32n\ln n+O(n)$, and Theorem~\ref{thm:closed} is the theorem
+of \cite{main}.
+
+\begin{corollary}\label{cor:linear}
+Let $0<\alpha<1$ and let $k=k(n)\le\alpha n$. Then
+\[\ln L(k,n)=k\ln n!+n\ln\frac{(n)_k}{n^k}+o(n\ln n)
+=kn\ln n-2kn+n(n-k)\ln\frac n{n-k}+\frac k2\ln n+o(n\ln n).\]
+\end{corollary}
+\begin{proof}
+In Theorem~\ref{thm:GM}, $\frac12(n\ln\frac n{n-k}-k)=O(n)$. The second form follows from
+Stirling's formula: $k\ln n!=kn\ln n-kn+\frac k2\ln n+O(k)$, and with $m=n-k$,
+$\ln n!-\ln m!-k\ln n=m\ln\frac nm-k+O(1)$.
+\end{proof}
+
+The second form in the corollary is not formalized; the first is Theorem~\ref{thm:GM}.
+
+\section{Known results and comparison}\label{sec:known}
+
+Erd\H{o}s Problem 725 \cite{EP} asks for an asymptotic formula for $L(k,n)$, that is, a
+function $A(k,n)$ with $L(k,n)/A(k,n)\to1$, for all $k\le n$.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+range of $k$ & result & source\\
+\midrule
+$k=o((\ln n)^{3/2})$ & $L(k,n)\sim(n!)^ke^{-\binom k2}$ & Erd\H{o}s, Kaplansky \cite{EK}\\
+$k=o(n^{1/3})$ & the same formula & Yamamoto \cite{Yam}\\
+$k=o(n^{6/7})$ & $L(k,n)\sim\mathrm{GM}(k,n)$ & Godsil, McKay \cite{GM}\\
+$k=o(n)$ & $L(k,n)\sim\mathrm{GM}(k,n)$ & Li \cite{Li}\\
+all $k\le n$ & classical permanent bounds \eqref{eq:classical} & \cite{vLW}\\
+all $k<n$ & $\ln L(k,n)=\ln\mathrm{GM}(k,n)+o(n\ln n)$ & Theorem~\ref{thm:GM}\\
+$k=n$ & $\ln L_n=n^2(\ln n-2)+\frac32n\ln n+o(n\ln n)$ & \cite{main}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The ranges in the first two lines are as reported in \cite{EP,GM}; we did not read
+\cite{EK,Yam}. The classical bounds come from the van der Waerden bound (the
+Egorychev--Falikman theorem) and Br\`egman's theorem for the number $m$ of ways to add a row
+when every column has $d$ unused symbols, $n!\,(d/n)^n\le m\le(d!)^{n/d}$, so that
+\begin{equation}\label{eq:classical}
+(n!)^k\Big(\frac{(n)_k}{n^k}\Big)^n\ \le\ L(k,n)\ \le\ \prod_{d=n-k+1}^{n}(d!)^{n/d}.
+\end{equation}
+
+\paragraph{Sublinear $k$.} For $k=o(n)$ the theorem of Li gives $L(k,n)$ up to a factor
+$1+o(1)$. Theorem~\ref{thm:GM} gives it up to a factor $e^{o(n\ln n)}$ and adds nothing in this
+range.
+
+\paragraph{Linear $k$.} Let $k=\lfloor\alpha n\rfloor$ with $0<\alpha<1$ fixed. By Stirling's
+formula the logarithm of the upper bound in \eqref{eq:classical} exceeds that of the lower
+bound by
+\[\sum_{d=n-k+1}^n\Big(\frac n{2d}\ln d-\frac12\ln n+O\Big(\frac nd\Big)\Big)
+=\frac12\Big(\ln\frac1{1-\alpha}-\alpha\Big)n\ln n+O(n),\]
+so the classical bounds do not determine the coefficient of $n\ln n$. The lower bound in
+\eqref{eq:classical} is the first two factors of $\mathrm{GM}(k,n)$, and the remaining factors
+are $e^{O(n)}$; so Theorem~\ref{thm:GM} says that the classical lower bound is correct up to
+$e^{o(n\ln n)}$, and Br\`egman's bound is not. We found no statement of this in the literature;
+the repository accompanying \cite{Li} states that the linear range is not covered there.
+
+\paragraph{Nearly square.} For $n-k=o(n)$ the gap in \eqref{eq:classical} grows to
+$\Theta(n\ln^2n)$ at $k=n$, and neither factor of $\mathrm{GM}$ beyond the first two is
+negligible: $\frac n2\ln\frac n{n-k}$ is of order $n\ln n$ when $n-k=n^{1-\Omega(1)}$.
+Theorem~\ref{thm:GM} shows that the formula of Godsil and McKay, proved for $k=o(n)$, stays
+correct in the logarithm up to $o(n\ln n)$ until $k=n-1$, and Theorem~\ref{thm:closed} gives
+the form that remains valid at $k=n$.
+
+\paragraph{Distance to Problem 725.} The problem asks for an error $o(1)$ in $\ln L(k,n)$. The
+results above have error $o(n\ln n)$, so they determine the first two orders of $\ln L(k,n)$
+and do not solve the problem in any range. By Theorem~\ref{thm:sandwich}, every bound for the
+squares, $\Delta_n\le\varepsilon_n$, gives the same bound for all rectangles; the note
+\cite{rate} claims $\Delta_n=O\big(n(\ln n)^{11/12}(\ln\ln n)^{1/12}\big)$, which is not
+verified. The method does not give $\Delta_n=o(n)$, since already the lower bound for a single
+row is off by a constant factor.
+
+\section{Proof of Theorem~\ref{thm:sandwich}}
+
+\begin{lemma}[adding a row]\label{lem:row}
+Let $0\le k<n$ and $d=n-k$. Every $k\times n$ Latin rectangle can be extended to a
+$(k+1)\times n$ Latin rectangle in at least $P_d$ ways. Hence $L(k+1,n)\ge L(k,n)\,P_{n-k}$.
+\end{lemma}
+\begin{proof}
+Let $G$ be the bipartite graph between columns and symbols in which a column is joined to the
+symbols that do not occur in it. Every column has $d$ unused symbols, and every symbol occurs
+once in each of the $k$ rows, in different columns, so it is unused in $d$ columns: $G$ is
+$d$-regular. The rows that can be added are the perfect matchings of $G$, and their number is
+the permanent of the biadjacency matrix $B$. The matrix $B/d$ is doubly stochastic with $d$
+nonzero entries in every column, so by Gurvits's inequality in the form of Laurent and
+Schrijver \cite[(6)]{LS},
+\[\operatorname{per}B\ \ge\ d^{\,n}\prod_{i=1}^{n}g(\min\{i,d\}),\qquad
+g(j)=\Big(\frac{j-1}j\Big)^{j-1}.\]
+Since $\prod_{i=1}^dg(i)=d!/d^d$, the right side is $P_d$. The second statement follows by
+summing over the $k\times n$ rectangles, because a $(k+1)\times n$ rectangle is a $k\times n$
+rectangle together with an admissible row.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sandwich}]
+$L(0,n)=1$. Applying Lemma~\ref{lem:row} for the rows $1,\dots,k$ gives
+$L(k,n)\ge\prod_{j=0}^{k-1}P_{n-j}$, and applying it for the rows $k+1,\dots,n$ gives
+$L_n\ge L(k,n)\prod_{j=k}^{n-1}P_{n-j}$. All $P_d$ are positive, so taking logarithms in the
+second inequality,
+$\ln L(k,n)\le\ln L_n-\sum_{d=1}^{n-k}\ln P_d=\Delta_n+\sum_{d=n-k+1}^n\ln P_d$.
+\end{proof}
+
+The second inequality says that a $k\times n$ Latin rectangle has on average at least
+$\prod_{d\le n-k}P_d$ completions to a Latin square; in fact every rectangle has, by the
+lemma.
+
+\section{Proof of Theorem~\ref{thm:prod}}
+
+In \cite{main} it is proved that for $n\ge1$
+\[\sum_{d=1}^n\ln P_d\ \ge\ n^2(\ln n-2)+\tfrac32n\ln n-n,\qquad
+\ln L_n\ \le\ n^2(\ln n-2)+153\,n\ln n+193\,n,\]
+and that $\ln L_n=n^2(\ln n-2)+\frac32n\ln n+o(n\ln n)$. The first two give
+$\Delta_n\le\frac{303}2n\ln n+194n$, and the first and the third give
+$\Delta_n\le o(n\ln n)+n=o(n\ln n)$. Now apply Theorem~\ref{thm:sandwich}; the bound $\Delta_n$
+does not depend on $k$. \qed
+
+\section{Proof of Theorems~\ref{thm:closed} and \ref{thm:GM}}
+
+We use the following elementary bounds, for integers $d\ge1$:
+\begin{align}
+\big(d+\tfrac12\big)\ln d-d\ &\le\ \ln d!\ \le\ \big(d+\tfrac12\big)\ln d-d+1,\label{eq:stir}\\
+-1+\frac1{2d}\ &\le\ \ln g(d)\ \le\ -1+\frac1{2d-1}.\label{eq:g}
+\end{align}
+\eqref{eq:stir} is Stirling's formula with $1\le\sqrt{2\pi}$ and $\sqrt{2\pi}\,e^{1/12}\le e$.
+For \eqref{eq:g} let $d\ge2$ and $y=\frac d{d-1}$, so that $\ln g(d)=-(d-1)\ln y$; the lower
+bound is $\ln y\le\frac12(y-\frac1y)$, and the upper bound is
+$\ln(1+x)\ge\frac{2x}{2+x}$ with $x=\frac1{d-1}$. For $d=1$ both are $0\le0\le0$ after
+$-1+\frac12\le0$.
+
+Let
+\[T_d=\ln n!-n\ln n+n\ln d+\frac12\Big(\frac nd-1\Big),\]
+so that $\sum_{d=n-k+1}^nT_d=F(k,n)$, because $\sum_{d=n-k+1}^n\ln d=\ln(n)_k$ and
+$\sum_{d=n-k+1}^n\frac1d=H_n-H_{n-k}$.
+
+\begin{lemma}\label{lem:term}
+For $1\le d\le n$,
+\[-\frac12\ln\frac nd-1\ \le\ \ln P_d-T_d\ \le\ \frac32+\frac n{2d^2}.\]
+\end{lemma}
+\begin{proof}
+$\ln P_d=n\ln d+\ln d!-d\ln d+(n-d)\ln g(d)$. By the lower bounds in \eqref{eq:stir},
+\eqref{eq:g}, $\ln P_d\ge(n+\frac12)\ln d-n+\frac n{2d}-\frac12$, and by the upper bound in
+\eqref{eq:stir} for $n$, $T_d\le\frac12\ln n-n+1+n\ln d+\frac n{2d}-\frac12$. Subtracting gives
+the left inequality. By the upper bounds,
+$\ln P_d\le(n+\frac12)\ln d-n+1+\frac{n-d}{2d-1}$, and by the lower bound in \eqref{eq:stir}
+for $n$, $T_d\ge\frac12\ln n-n+n\ln d+\frac n{2d}-\frac12$. So
+\[\ln P_d-T_d\le\frac12\ln\frac dn+\frac32+\frac{n}{2d-1}-\frac n{2d}
+\le\frac32+\frac n{2d(2d-1)}\le\frac32+\frac n{2d^2}.\qedhere\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:closed}]
+Sum Lemma~\ref{lem:term} over $n-k<d\le n$. On the left,
+$\sum_{d\le n}\frac12\ln\frac nd=\frac12(n\ln n-\ln n!)\le\frac n2$ by \eqref{eq:stir}, so the sum
+is at least $-\frac n2-k\ge-\frac32n$. On the right, $\sum_{d\ge1}d^{-2}\le2$, so the sum is at
+most $\frac32k+n\le\frac52n$. This is the first inequality. The other two statements follow
+from it and Theorem~\ref{thm:prod}, since $3n=o(n\ln n)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:GM}]
+Let $m=n-k\ge1$. Then $F(k,n)-\ln\mathrm{GM}(k,n)=\frac n2\big(H_n-H_m-\ln\frac nm\big)$. From
+$\ln(j+1)\le H_j\le1+\ln j$ for $j\ge1$,
+$H_n-H_m\le1+\ln n-\ln(m+1)\le1+\ln\frac nm$ and $H_n-H_m\ge\ln(n+1)-1-\ln m\ge\ln\frac nm-1$.
+So $|F(k,n)-\ln\mathrm{GM}(k,n)|\le\frac n2$, and the theorem follows from
+Theorem~\ref{thm:closed}.
+\end{proof}
+
+\section{The Lean formalization}\label{sec:lean}
+
+The statements are proved in Lean~4 with Mathlib, in the files
+\texttt{Rectangles.lean}, \texttt{RectanglesClosed.lean} and \texttt{GodsilMcKay.lean} of the
+project in \texttt{lean/}. $L(k,n)$ is \texttt{Erdos725.L k n} from the Formal Conjectures
+library, so no definition of a Latin rectangle is introduced. The theorems depend only on the
+axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}.
+
+\begin{center}
+\begin{tabular}{lp{0.62\textwidth}}
+\toprule
+this note & Lean\\
+\midrule
+$P_d(n)$, $F(k,n)$, $\mathrm{GM}(k,n)$ & \texttt{rectP n d}, \texttt{rectClosed n k},
+\texttt{godsilMcKay k n}\\
+Theorem~\ref{thm:sandwich} & \texttt{rect\_lower}, \texttt{rect\_upper},
+\texttt{rect\_log\_sandwich}\\
+Theorem~\ref{thm:prod} & \texttt{rect\_log\_explicit}, \texttt{rect\_asymptotic}\\
+Theorem~\ref{thm:closed} & \texttt{sum\_log\_rectP\_closed}, \texttt{rect\_closed\_explicit},
+\texttt{rect\_closed\_asymptotic}\\
+Theorem~\ref{thm:GM} & \texttt{log\_L\_sub\_log\_godsilMcKay\_le},
+\texttt{latinRectangle\_asymptotic}\\
+Lemma~\ref{lem:row} & \texttt{card\_ext\_ge}, \texttt{L\_succ\_ge}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The main statement reads
+{\small\begin{verbatim}
+noncomputable def godsilMcKay (k n : ℕ) : ℝ :=
+  (n.factorial : ℝ) ^ k * ((n.descFactorial k : ℝ) / (n : ℝ) ^ k) ^ n
+    * (1 - (k : ℝ) / n) ^ (-(n : ℝ) / 2) * Real.exp (-(k : ℝ) / 2)
+
+theorem latinRectangle_asymptotic (k : ℕ → ℕ) (hk : ∀ n, 1 ≤ n → k n < n) :
+    (fun n : ℕ ↦ Real.log (Erdos725.L (k n) n : ℝ) - Real.log (godsilMcKay (k n) n))
+      =o[atTop] fun n : ℕ ↦ (n : ℝ) * Real.log n
+\end{verbatim}}
+The uniform statements are formalized in the form: for every $\varepsilon>0$, for all large
+$n$ and all $k\le n$, the difference is at most $\varepsilon\,n\ln n$ in absolute value.
+Corollary~\ref{cor:linear} and the comparisons of Section~\ref{sec:known} are not formalized.
+
+\begin{thebibliography}{99}
+\bibitem{main} \emph{The number of Latin squares:
+$\ln L_n=n^2(\ln n-2)+\big(\tfrac32+o(1)\big)\,n\ln n$}, accompanying paper
+(\texttt{writeup/latin\_squares.pdf}), with the Lean formalization in \texttt{lean/}.
+\bibitem{rate} \emph{An explicit error term for the number of Latin squares}, accompanying note
+(\texttt{writeup/latin\_rate.pdf}).
+\bibitem{EP} T. F. Bloom, Erd\H{o}s Problem \#725, \url{https://www.erdosproblems.com/725}.
+\bibitem{EK} P. Erd\H{o}s, I. Kaplansky, \emph{The asymptotic number of Latin rectangles},
+Amer. J. Math. 68 (1946), 230--236.
+\bibitem{Yam} K. Yamamoto, \emph{On the asymptotic number of Latin rectangles}, Jpn. J. Math.
+21 (1951), 113--119.
+\bibitem{GM} C. D. Godsil, B. D. McKay, \emph{Asymptotic enumeration of Latin rectangles},
+J. Combin. Theory Ser. B 48 (1990), 19--44.
+\bibitem{Li} E. Li, \emph{The Godsil--McKay asymptotic for Latin rectangles in the sublinear
+range of Erd\H{o}s Problem 725}, arXiv:2608.01671 (2026).
+\bibitem{vLW} J. H. van Lint, R. M. Wilson, \emph{A Course in Combinatorics}, Cambridge
+University Press, 1992, Chapter 17.
+\bibitem{LS} M. Laurent, A. Schrijver, \emph{On Leonid Gurvits's proof for permanents}, Amer.
+Math. Monthly 117 (2010), 903--911.
+\end{thebibliography}
+\end{document}
