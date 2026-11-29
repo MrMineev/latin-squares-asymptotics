@@ -187,5 +187,6 @@ import LatinAsymptotics.Switching.SymLevel2
 import LatinAsymptotics.Switching.LinkSym2
 import LatinAsymptotics.Switching.LinkCol
 import LatinAsymptotics.Switching.ClosedForm
+import LatinAsymptotics.Switching.Second
 
 /-! Root module of the formalization of the Latin square asymptotics. -/
