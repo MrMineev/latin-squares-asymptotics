@@ -19,6 +19,40 @@ random Latin square is `O(n²)`, is not formalized and not used. The Lean proof 
 use instead **`intercalate_log_bound`** (`Inter/Bound.lean`): the Latin squares of order `n` contain at
 most `496 n² (1 + ln n)² L(n,n)` intercalates. It is proved in `Inter/`:
 
+## Latin rectangles
+
+For rectangles, `LatinAsymptotics/Rectangles.lean` and `LatinAsymptotics/RectanglesClosed.lean` prove the
+following for `Erdos725.L k n`, with no hypothesis. Write
+
+    P_d = d^n · d!/d^d · ((d-1)/d)^((d-1)(n-d))        (`rectP n d`)
+
+for the lower bound on the number of ways to add a row when every column has `d` unused symbols, and
+
+    F(k,n) = k ln n! + n ln( n! / ((n-k)! n^k) ) + (n (H_n - H_{n-k}) - k) / 2        (`rectClosed n k`)
+
+with `H_m` the harmonic number (Mathlib's `harmonic`). In the Lean statements the product over
+`d = n-k+1, …, n` is written `∏ j ∈ range k, rectP n (n - j)`, and the one over `d = 1, …, n-k` is
+`∏ j ∈ Ico k n, rectP n (n - j)`.
+
+| Theorem | Statement |
+|---|---|
+| `rect_lower` | for `k ≤ n`: `∏_{d=n-k+1}^{n} P_d ≤ L(k,n)` |
+| `rect_upper` | for `k ≤ n`: `L(k,n) · ∏_{d=1}^{n-k} P_d ≤ L(n,n)` |
+| `rect_log_sandwich` | for `k ≤ n`: `0 ≤ ln L(k,n) − Σ_{d=n-k+1}^{n} ln P_d ≤ ln L(n,n) − Σ_{d=1}^{n} ln P_d` |
+| `rect_log_explicit` | for `1 ≤ n`, `k ≤ n`: `0 ≤ ln L(k,n) − Σ_{d=n-k+1}^{n} ln P_d ≤ (303/2) n ln n + 194 n` |
+| **`rect_asymptotic`** | for every `ε > 0`, for all large `n` and all `k ≤ n`: `|ln L(k,n) − Σ_{d=n-k+1}^{n} ln P_d| ≤ ε n ln n` |
+| `sum_log_rectP_closed` | for `1 ≤ n`, `k ≤ n`: `|Σ_{d=n-k+1}^{n} ln P_d − F(k,n)| ≤ 3n` |
+| `rect_closed_explicit` | for `1 ≤ n`, `k ≤ n`: `|ln L(k,n) − F(k,n)| ≤ (303/2) n ln n + 197 n` |
+| **`rect_closed_asymptotic`** | for every `ε > 0`, for all large `n` and all `k ≤ n`: `|ln L(k,n) − F(k,n)| ≤ ε n ln n` |
+| `rect_closed_isLittleO` | for every `k : ℕ → ℕ` with `k n ≤ n`: `ln L(k n, n) − F(k n, n) = o(n ln n)` |
+
+The two inequalities `rect_lower`, `rect_upper` use only the row-extension bound `L_succ_ge` (Gurvits);
+the asymptotic statements combine them with `mainStatement` and `log_L_two_sided`. The constants are not
+optimized. These theorems are in `Check.lean` and depend only on `propext`, `Classical.choice`,
+`Quot.sound`. They determine `ln L(k,n)` up to `o(n ln n)`; they do not give `L(k,n)` up to a factor
+`1 + o(1)`, which is what Erdős Problem 725 (`Erdos725.erdos_725`) asks for. The rectangle statements are
+not yet in the papers in `writeup/`.
+
 | File | Content |
 |---|---|
 | `Inter/Bregman.lean` | `card_ext_le`: a `k × n` Latin rectangle has at most `exp(n ln((n-k)!)/(n-k))` extensions by one row (Brègman's bound, by the entropy argument of the project) |
@@ -75,6 +109,7 @@ No file contains `sorry`.
 | `Upper/Weak.lean` | **`upper_bound_nlogn`**: the upper bound with error `O(n ln n)` from `IntercalateBound` alone (row rule for `s ≥ 1/(2d)`, uniform matching afterwards; no tree argument) |
 | `Upper/Uncond.lean` | **`upper_bound_nlogn_unconditional`**, **`log_L_two_sided`**: the `O(n ln n)` upper bound with no hypothesis (uses `intercalates ≤ n³` instead of `IntercalateBound`) |
 | `LowerBound.lean` | `lower_bound`: for all `n ≥ 1`, `ln L(n,n) ≥ n²(ln n − 2) + (3/2) n ln n − n` |
+| `Rectangles.lean`, `RectanglesClosed.lean` | Latin rectangles: `rect_lower`, `rect_upper`, **`rect_asymptotic`**, **`rect_closed_asymptotic`** (see the section above) |
 
 `lower_bound`, `upper_bound_nlogn`, `mainStatement_of_middleBound` and `mainStatement` depend only on the axioms `propext`,
 `Classical.choice`, `Quot.sound` (check with `#print axioms`).

@@ -10,3 +10,10 @@ Run `lake env lean Check.lean` after `lake build`. Each line of the output must 
 #print axioms LatinAsymptotics.mainStatement
 #print axioms LatinAsymptotics.log_L_two_sided
 #print axioms LatinAsymptotics.intercalate_log_bound
+#print axioms LatinAsymptotics.rect_lower
+#print axioms LatinAsymptotics.rect_upper
+#print axioms LatinAsymptotics.rect_log_explicit
+#print axioms LatinAsymptotics.rect_asymptotic
+#print axioms LatinAsymptotics.rect_closed_explicit
+#print axioms LatinAsymptotics.rect_closed_asymptotic
+#print axioms LatinAsymptotics.rect_closed_isLittleO
