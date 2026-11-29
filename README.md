@@ -25,6 +25,7 @@ the definition of `Erdos725.L` and the three standard axioms.
 | $`\ln L_n = n^2(\ln n-2) + (\frac32+o(1))\,n\ln n`$ | proved | **proved**: `mainStatement` |
 | $`n^2(\ln n-2)+\frac32 n\ln n - n \le \ln L_n \le n^2(\ln n-2)+153\,n\ln n+193\,n`$ for all $`n\ge 1`$ | proved | **proved**: `log_L_two_sided` |
 | Latin squares of order $`n`$ contain at most $`496\,n^2(1+\ln n)^2 L_n`$ intercalates in total | proved | **proved**: `intercalate_log_bound` |
+| Latin rectangles: $`\lvert\ln L(k,n)-\ln \mathrm{GM}(k,n)\rvert \le \frac{303}{2}n\ln n+198\,n`$ for all $`k<n`$, and $`=o(n\ln n)`$, where $`\mathrm{GM}(k,n)=(n!)^k\big(\frac{(n)_k}{n^k}\big)^n(1-\frac kn)^{-n/2}e^{-k/2}`$ is the Godsil–McKay formula | proved, separate note | **proved**: `log_L_sub_log_godsilMcKay_le`, `latinRectangle_asymptotic` |
 | Error term $`O\big(n(\ln n)^{11/12}(\ln\ln n)^{1/12}\big)`$ instead of $`o(n\ln n)`$ | **unverified claim**, separate note | not formalized |
 | Explicit coefficients for particular guessing rules; a bound for 1-factorizations | proved in a separate note | not formalized |
 
@@ -72,9 +73,10 @@ grow with the row. Summing gives the error $`O\big(n(\ln n)^{11/12}(\ln\ln n)^{1
 
 | PDF | Pages | Contents |
 |---|---|---|
-| [`writeup/latin_overview.pdf`](writeup/latin_overview.pdf) | 10 | **Overview (start here).** A full, self-contained proof of the $`O(n\ln n)`$ gap, then the key theorems behind the $`\frac32+o(1)`$ result and the explicit error term, and how they combine. Proofs of those theorems are in the next two papers. |
+| [`writeup/latin_overview.pdf`](writeup/latin_overview.pdf) | 11 | **Overview (start here).** A full, self-contained proof of the $`O(n\ln n)`$ gap, then the key theorems behind the $`\frac32+o(1)`$ result and the explicit error term, and how they combine. Proofs of those theorems are in the next two papers. |
 | [`writeup/latin_squares.pdf`](writeup/latin_squares.pdf) | 31 | **Main paper.** Full proof of the theorem above: an entropy upper bound with error $`O(n\ln n)`$, the reduction of the coefficient to a problem on a Galton–Watson tree, the solution of that problem, the lower bound from Gurvits's inequality, and the intercalate bound. A remark lists the Lean theorem for each statement. |
 | [`writeup/latin_rate.pdf`](writeup/latin_rate.pdf) | 8 | **Explicit error term.** Replaces $`o(n\ln n)`$ by $`O(n(\ln n)^{11/12}(\ln\ln n)^{1/12})`$. **Unverified claim**: not formalized, not checked by a second reader. |
+| [`writeup/latin_rectangles.pdf`](writeup/latin_rectangles.pdf) | 6 | **Latin rectangles.** The Godsil–McKay formula gives the number $`L(k,n)`$ of $`k\times n`$ Latin rectangles up to a factor $`e^{o(n\ln n)}`$ for every $`k<n`$; comparison with the known results on Erdős Problem 725, which this does not solve. Formalized in Lean. |
 | [`writeup/latin_constants.pdf`](writeup/latin_constants.pdf) | 7 | **Companion note.** What the main proof does not use: explicit coefficients ($`2.76`$, $`2.32`$, $`1.953`$) from particular rules, Monte Carlo values, and $`\ln F_N \le \frac{N^2}{2}(\ln N-2)+0.93\,N\ln N+O(N)`$ for the number $`F_N`$ of 1-factorizations of $`K_N`$. Not formalized. |
 
 The two notes refer to numbered statements of the main paper. To rebuild them, compile

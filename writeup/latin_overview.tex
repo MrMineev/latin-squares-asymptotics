@@ -840,12 +840,58 @@ f_1(S_1')\,\Delta f_2(T)\big].\]
 Apply the Cauchy--Schwarz inequality to each of the $c$ terms.
 \end{proof}
 
+\section{Latin rectangles}
+
+A $k\times n$ Latin rectangle is a $k\times n$ array with entries in $\{1,\dots,n\}$ and no
+repeated symbol in a row or a column; $L(k,n)$ is their number, so $L_n=L(n,n)$. Erd\H{o}s
+Problem 725 \cite{EP} asks for a formula $A(k,n)$ with $L(k,n)/A(k,n)\to1$ for all $k\le n$.
+
+\paragraph{Known results.} With $(n)_k=n(n-1)\cdots(n-k+1)$, Godsil and McKay \cite{GM} proved
+for $k=o(n^{6/7})$ that
+\[L(k,n)\sim\mathrm{GM}(k,n)=(n!)^k\Big(\frac{(n)_k}{n^k}\Big)^n\Big(1-\frac kn\Big)^{-n/2}
+e^{-k/2},\]
+and Li \cite{Li} extended this to all $k=o(n)$. For $k$ proportional to $n$ we found only the
+classical bounds from the van der Waerden and Br\`egman theorems,
+\[(n!)^k\Big(\frac{(n)_k}{n^k}\Big)^n\ \le\ L(k,n)\ \le\ \prod_{d=n-k+1}^n(d!)^{n/d},\]
+whose logarithms differ by $\frac12\big(\ln\frac1{1-\alpha}-\alpha\big)n\ln n+O(n)$ for
+$k=\lfloor\alpha n\rfloor$, and by $\Theta(n\ln^2n)$ for $k=n$.
+
+\paragraph{The new result.} It is proved in \cite{rect} and formalized in Lean.
+
+\begin{theorem}\label{thm:rect}
+For all $0\le k<n$,
+\[\big|\ln L(k,n)-\ln\mathrm{GM}(k,n)\big|\le\tfrac{303}2\,n\ln n+198\,n,\]
+and $\ln L(k,n)=\ln\mathrm{GM}(k,n)+o(n\ln n)$ for every sequence $k=k(n)<n$.
+\end{theorem}
+
+So the formula of Godsil and McKay gives $L(k,n)$ up to a factor $e^{o(n\ln n)}$ for every number
+of rows. For $k=\lfloor\alpha n\rfloor$ this determines the coefficient of $n\ln n$ in
+$\ln L(k,n)$: the classical lower bound is correct up to $e^{o(n\ln n)}$. For $k=o(n)$ the
+theorem is much weaker than \cite{GM,Li}, and in no range does it give the factor $1+o(1)$ that
+Problem 725 asks for.
+
+\paragraph{Proof.} Let $P_d=d^{\,n}\,\frac{d!}{d^d}\big(\frac{d-1}d\big)^{(d-1)(n-d)}$. By the
+permanent inequality of Gurvits \cite{LS}, every Latin rectangle with $d$ unused symbols in each column can be
+extended by one row in at least $P_d$ ways, so $L(k+1,n)\ge L(k,n)\,P_{n-k}$. Using this for
+the first $k$ rows and for the last $n-k$ rows,
+\[\prod_{d=n-k+1}^nP_d\ \le\ L(k,n)\ \le\ \frac{L_n}{\prod_{d=1}^{n-k}P_d},\qquad\text{so}\qquad
+0\le\ln L(k,n)-\sum_{d=n-k+1}^n\ln P_d\le\ln L_n-\sum_{d=1}^n\ln P_d.\]
+The right side does not depend on $k$, and it is $o(n\ln n)$: this is the theorem for squares
+together with $\sum_{d\le n}\ln P_d\ge n^2(\ln n-2)+\frac32n\ln n-n$, which is how the lower
+bound for squares is proved. Finally
+$\sum_{d=n-k+1}^n\ln P_d=\ln\mathrm{GM}(k,n)+O(n)$ uniformly in $k<n$, by Stirling's formula.
+Any sharper bound for squares, such as the one of \cite{rate}, carries over to all rectangles
+in the same way.
+
 \begin{thebibliography}{99}
 \bibitem{main} \emph{The number of Latin squares:
 $\ln L_n=n^2(\ln n-2)+\big(\tfrac32+o(1)\big)\,n\ln n$}, accompanying paper
 (\texttt{writeup/latin\_squares.pdf}), with the Lean formalization in \texttt{lean/}.
 \bibitem{rate} \emph{An explicit error term for the number of Latin squares}, accompanying note
 (\texttt{writeup/latin\_rate.pdf}).
+\bibitem{rect} \emph{The number of Latin rectangles: the Godsil--McKay formula up to
+$e^{o(n\ln n)}$ for every number of rows}, accompanying note
+(\texttt{writeup/latin\_rectangles.pdf}).
 \bibitem{vLW} J. H. van Lint, R. M. Wilson, \emph{A Course in Combinatorics}, Cambridge
 University Press, 1992, Chapter 17.
 \bibitem{KKMP} L. Kopfov\'a, M. Kwan, R. Montgomery, K. Petrova, \emph{Asymptotic probabilities
@@ -866,6 +912,11 @@ Math. Monthly 117 (2010), 903--911.
 a given degree sequence}, Electron. J. Combin. 15 (2008), Note 13.
 \bibitem{FJS} A. Ferber, V. Jain, B. Sudakov, \emph{Number of $1$-factorizations of regular
 high-degree graphs}, Combinatorica 40 (2020), 315--344; arXiv:1803.10360.
+\bibitem{EP} T. F. Bloom, Erd\H{o}s Problem \#725, \url{https://www.erdosproblems.com/725}.
+\bibitem{GM} C. D. Godsil, B. D. McKay, \emph{Asymptotic enumeration of Latin rectangles},
+J. Combin. Theory Ser. B 48 (1990), 19--44.
+\bibitem{Li} E. Li, \emph{The Godsil--McKay asymptotic for Latin rectangles in the sublinear
+range of Erd\H{o}s Problem 725}, arXiv:2608.01671 (2026).
 \end{thebibliography}
 
 \end{document}
