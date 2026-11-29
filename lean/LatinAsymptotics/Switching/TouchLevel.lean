@@ -141,9 +141,11 @@ theorem cnt_link_touch_level (K : ℕ) (hK : K < n) {c c' f s g h h' : Fin n}
     (hh' : K + 1 ≤ h'.val) :
     (n - K - ({s, g, h, h'} : Finset (Fin n)).card) * cnt (m := m) (K + 1)
           (fun R ↦ Link R c c' s g ∧ TouchPair h h' c c' ⟨K, hK⟩ R)
-        ≤ (n - K - ({s, g, h, h'} : Finset (Fin n)).card) * cnt (m := m) (K + 1) (fun R ↦ Link R c c' s g ∧ TouchPair h h' c c' f R)
+        ≤ (n - K - ({s, g, h, h'} : Finset (Fin n)).card) *
+            cnt (m := m) (K + 1) (fun R ↦ Link R c c' s g ∧ TouchPair h h' c c' f R)
           + 2 * cnt (m := m) K (fun R ↦ Link R c c' s g ∧ TouchPair h h' c c' ⟨K, hK⟩ R) ∧
-    (n - K - ({s, g, h, h'} : Finset (Fin n)).card) * cnt (m := m) (K + 1) (fun R ↦ Link R c c' s g ∧ TouchPair h h' c c' f R)
+    (n - K - ({s, g, h, h'} : Finset (Fin n)).card) *
+        cnt (m := m) (K + 1) (fun R ↦ Link R c c' s g ∧ TouchPair h h' c c' f R)
         ≤ (n - K - ({s, g, h, h'} : Finset (Fin n)).card) * cnt (m := m) (K + 1)
             (fun R ↦ Link R c c' s g ∧ TouchPair h h' c c' ⟨K, hK⟩ R)
           + 2 * cnt (m := m) K (fun R ↦ Link R c c' s g ∧ TouchPair h h' c c' ⟨K, hK⟩ R) := by
