@@ -3,11 +3,11 @@ import LatinAsymptotics
 /-!
 # Main results
 
-The two main theorems, stated using only Mathlib and `Erdos725.L` from
+The main theorems, stated using only Mathlib and `Erdos725.L` from
 `google-deepmind/formal-conjectures`, where `Erdos725.L k n` is the number of `k × n` Latin
 rectangles. No definition of this project occurs in the statements.
 
-This file is built by `lake build`, which prints the axioms of both theorems. Each must be
+This file is built by `lake build`, which prints the axioms of all of them. Each must be
 exactly `propext`, `Classical.choice`, `Quot.sound`.
 -/
 
@@ -49,8 +49,33 @@ theorem latinRectangle_explicit (k n : ℕ) (hk : k < n) :
       ≤ 303 / 2 * (n : ℝ) * Real.log n + 198 * n :=
   LatinAsymptotics.log_L_sub_log_godsilMcKay_le k n hk
 
+/-- **Latin rectangles, sharper bound.** For `k ≤ n - 3` the Godsil–McKay formula gives
+$\ln L(k,n)$ up to $137\, n \ln\frac{n}{n-k}$. For `k ≤ (1 - η) n` this is `O(n)`. -/
+theorem latinRectangle_sharp (k n : ℕ) (hk : k + 3 ≤ n) :
+    |Real.log (Erdos725.L k n : ℝ)
+        - Real.log
+            ((n.factorial : ℝ) ^ k
+              * ((n.descFactorial k : ℝ) / (n : ℝ) ^ k) ^ n
+              * (1 - (k : ℝ) / n) ^ (-(n : ℝ) / 2)
+              * Real.exp (-(k : ℝ) / 2))|
+      ≤ 137 * n * Real.log ((n : ℝ) / ((n : ℝ) - k)) :=
+  LatinAsymptotics.log_L_sub_log_godsilMcKay_le_log k n hk
+
+/-- For at most `n / 2` rows the error is at most `274 k`. -/
+theorem latinRectangle_linear (k n : ℕ) (hk : k + 3 ≤ n) (hk2 : 2 * k ≤ n) :
+    |Real.log (Erdos725.L k n : ℝ)
+        - Real.log
+            ((n.factorial : ℝ) ^ k
+              * ((n.descFactorial k : ℝ) / (n : ℝ) ^ k) ^ n
+              * (1 - (k : ℝ) / n) ^ (-(n : ℝ) / 2)
+              * Real.exp (-(k : ℝ) / 2))|
+      ≤ 274 * k :=
+  LatinAsymptotics.log_L_sub_log_godsilMcKay_le_linear k n hk hk2
+
 end MainResults
 
 #print axioms MainResults.latinSquare_asymptotic
 #print axioms MainResults.latinRectangle_asymptotic
 #print axioms MainResults.latinRectangle_explicit
+#print axioms MainResults.latinRectangle_sharp
+#print axioms MainResults.latinRectangle_linear

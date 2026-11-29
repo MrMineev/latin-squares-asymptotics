@@ -20,13 +20,20 @@ $`\ln L_n = n^2(\ln n - 2) + O(n \ln^2 n)`$, so the theorem determines the next 
 ```
 
 where $`(n)_k = n(n-1)\cdots(n-k+1)`$. For all $`k<n`$ the difference is at most
-$`\frac{303}{2}\,n\ln n + 198\,n`$ in absolute value.
+$`\frac{303}{2}\,n\ln n + 198\,n`$ in absolute value. Away from squares the error is smaller:
+for all $`k\le n-3`$,
+
+```math
+\Big|\ln L(k,n) - \ln\left[(n!)^k \Big(\frac{(n)_k}{n^k}\Big)^{n} \Big(1-\frac{k}{n}\Big)^{-n/2} e^{-k/2}\right]\Big| \le 137\, n \ln\frac{n}{n-k},
+```
+
+which is $`O(n)`$ for $`k\le(1-\eta)n`$ and at most $`274\,k`$ for $`k\le n/2`$.
 
 The expression in brackets is the formula of Godsil and McKay. It is known to be asymptotically
 exact, $`L(k,n)\sim[\dots]`$, for $`k=o(n^{6/7})`$ (Godsil, McKay 1990) and for $`k=o(n)`$
 (Li 2026). Theorem 2 is much weaker than these where they apply, but it holds for every $`k<n`$:
-for $`k`$ proportional to $`n`$ it determines the coefficient of $`n\ln n`$ in $`\ln L(k,n)`$, which
-the classical bounds leave open. It does not solve Erdős Problem 725, which asks for $`L(k,n)`$
+for $`k`$ proportional to $`n`$ it gives $`L(k,n)`$ up to a factor $`e^{O(n)}`$, where the
+classical bounds leave the coefficient of $`n\ln n`$ in $`\ln L(k,n)`$ open. It does not solve Erdős Problem 725, which asks for $`L(k,n)`$
 up to a factor $`1+o(1)`$.
 
 Both theorems are stated in [`lean/MainResults.lean`](lean/MainResults.lean) using only Mathlib
@@ -49,6 +56,7 @@ the definition of `Erdos725.L` and the three standard axioms.
 | **Theorem 1**: $`\ln L_n = n^2(\ln n-2) + (\frac32+o(1))\,n\ln n`$ | proved | **proved**: `MainResults.latinSquare_asymptotic` |
 | **Theorem 2**: $`\ln L(k,n)=\ln \mathrm{GM}(k,n)+o(n\ln n)`$ for $`k<n`$, with $`\mathrm{GM}`$ the Godsil–McKay formula | proved, separate paper | **proved**: `MainResults.latinRectangle_asymptotic` |
 | Theorem 2 with constants: $`\lvert\ln L(k,n)-\ln \mathrm{GM}(k,n)\rvert \le \frac{303}{2}n\ln n+198\,n`$ for all $`k<n`$ | proved, separate paper | **proved**: `MainResults.latinRectangle_explicit` |
+| Theorem 2, sharper: $`\lvert\ln L(k,n)-\ln \mathrm{GM}(k,n)\rvert \le 137\,n\ln\frac{n}{n-k}`$ for $`k\le n-3`$; at most $`274\,k`$ for $`k\le n/2`$ | not written up | **proved**: `MainResults.latinRectangle_sharp`, `MainResults.latinRectangle_linear` |
 | $`n^2(\ln n-2)+\frac32 n\ln n - n \le \ln L_n \le n^2(\ln n-2)+153\,n\ln n+193\,n`$ for all $`n\ge 1`$ | proved | **proved**: `log_L_two_sided` |
 | Latin squares of order $`n`$ contain at most $`496\,n^2(1+\ln n)^2 L_n`$ intercalates in total | proved | **proved**: `intercalate_log_bound` |
 | Error term $`O\big(n(\ln n)^{11/12}(\ln\ln n)^{1/12}\big)`$ instead of $`o(n\ln n)`$ | **unverified claim**, separate note | not formalized |
@@ -135,7 +143,8 @@ theorem latinRectangle_asymptotic (k : ℕ → ℕ) (hk : ∀ n, 1 ≤ n → k n
 
 `f =o[atTop] g` is Mathlib's $`f(n)=o(g(n))`$ as $`n\to\infty`$, and `n.descFactorial k` is
 $`(n)_k`$. The same file has `latinRectangle_explicit`, the bound $`\frac{303}{2}n\ln n+198\,n`$
-for all $`k<n`$.
+for all $`k<n`$, and `latinRectangle_sharp`, `latinRectangle_linear`, the bounds
+$`137\,n\ln\frac{n}{n-k}`$ and $`274\,k`$.
 
 ### Build and verify
 
@@ -152,10 +161,12 @@ grep -rn "sorry" LatinAsymptotics LatinAsymptotics.lean MainResults.lean    # mu
 `lake build` must end with
 
 ```
-info: MainResults.lean:54:0: 'MainResults.latinSquare_asymptotic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: MainResults.lean:55:0: 'MainResults.latinRectangle_asymptotic' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: MainResults.lean:56:0: 'MainResults.latinRectangle_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
-Build completed successfully (9146 jobs).
+info: MainResults.lean:77:0: 'MainResults.latinSquare_asymptotic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: MainResults.lean:78:0: 'MainResults.latinRectangle_asymptotic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: MainResults.lean:79:0: 'MainResults.latinRectangle_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: MainResults.lean:80:0: 'MainResults.latinRectangle_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: MainResults.lean:81:0: 'MainResults.latinRectangle_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (9149 jobs).
 ```
 
 These three axioms are the standard ones of Lean and Mathlib. A proof with a gap would list

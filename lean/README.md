@@ -11,6 +11,8 @@ is introduced.
 | `MainResults.latinSquare_asymptotic` | `ln L(n,n) − (n² (ln n − 2) + (3/2) n ln n) = o(n ln n)` |
 | `MainResults.latinRectangle_asymptotic` | for `k n < n`: `ln L(k n, n) − ln[(n!)^k ((n)_k / n^k)^n (1 − k/n)^(−n/2) e^(−k/2)] = o(n ln n)` |
 | `MainResults.latinRectangle_explicit` | for `k < n`: the absolute value of the same difference is at most `(303/2) n ln n + 198 n` |
+| `MainResults.latinRectangle_sharp` | for `k ≤ n − 3`: the absolute value of the same difference is at most `137 n ln(n / (n − k))` |
+| `MainResults.latinRectangle_linear` | for `k ≤ n − 3` and `2k ≤ n`: the absolute value of the same difference is at most `274 k` |
 
 They are `LatinAsymptotics.mainStatement` (`LatinAsymptotics/Tree/PoFinal.lean`, for the definition
 `MainStatement` in `LatinAsymptotics/Statement.lean`), `LatinAsymptotics.latinRectangle_asymptotic` and
@@ -41,6 +43,17 @@ where `godsilMcKay k n = (n!)^k ((n)_k / n^k)^n (1 - k/n)^(-n/2) e^(-k/2)` is th
 `k < n`, `|ln L(k,n) − ln godsilMcKay k n| ≤ (303/2) n ln n + 198 n`. For `k = n` the formula is not
 defined and the statement is `mainStatement`. To check these, read `Erdos725.L`, `godsilMcKay` and the
 two statements. They follow from the finer statements below.
+
+A sharper bound away from squares is in `LatinAsymptotics/RectSharp.lean`: for `k + 3 ≤ n`,
+
+    |ln L(k,n) − ln godsilMcKay k n| ≤ 137 n ln(n / (n − k))        (`log_L_sub_log_godsilMcKay_le_log`)
+
+so the error is `O(n)` for `k ≤ (1 − η) n`, and at most `274 k` for `k ≤ n/2`
+(`log_L_sub_log_godsilMcKay_le_linear`). The proof adds one row at a time. The lower bound for one
+row is `L_succ_ge`. The upper bound is `log_L_succ_le_denseRow` (`Upper/RectStep.lean`): the dense row
+bound applied to the last row of a uniformly random `(k+1) × n` Latin rectangle. It needs a bound for
+the number of certain `4`-cycles through the last row, `sum_rect_QR_le` (`Upper/RectQ.lean`), which
+follows from the Cauchy–Schwarz inequality and the symmetry between the rows of a rectangle.
 
 For rectangles, `LatinAsymptotics/Rectangles.lean` and `LatinAsymptotics/RectanglesClosed.lean` prove the
 following for `Erdos725.L k n`, with no hypothesis. Write
@@ -131,6 +144,7 @@ No file contains `sorry`.
 | `Upper/Uncond.lean` | **`upper_bound_nlogn_unconditional`**, **`log_L_two_sided`**: the `O(n ln n)` upper bound with no hypothesis (uses `intercalates ≤ n³` instead of `IntercalateBound`) |
 | `LowerBound.lean` | `lower_bound`: for all `n ≥ 1`, `ln L(n,n) ≥ n²(ln n − 2) + (3/2) n ln n − n` |
 | `Rectangles.lean`, `RectanglesClosed.lean`, `GodsilMcKay.lean` | Latin rectangles: **`latinRectangle_asymptotic`**, `rect_lower`, `rect_upper`, **`rect_asymptotic`**, **`rect_closed_asymptotic`** (see the section above) |
+| `Upper/RectQ.lean`, `Upper/RectStep.lean`, `RectSharp.lean` | Latin rectangles, sharper bound: `sum_rect_QR_le`, `log_L_succ_le_denseRow`, **`log_L_sub_log_godsilMcKay_le_log`**, **`log_L_sub_log_godsilMcKay_le_linear`** |
 
 `lower_bound`, `upper_bound_nlogn`, `mainStatement_of_middleBound` and `mainStatement` depend only on the axioms `propext`,
 `Classical.choice`, `Quot.sound` (check with `#print axioms`).
