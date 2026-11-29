@@ -22,7 +22,7 @@ most `496 n² (1 + ln n)² L(n,n)` intercalates. It is proved in `Inter/`:
 ## Latin rectangles
 
 The main statement for rectangles is `latinRectangle_asymptotic` in `LatinAsymptotics/GodsilMcKay.lean`:
-for every `k : ℕ → ℕ` with `k n < n`,
+for every `k : ℕ → ℕ` with `k n < n` for all `n ≥ 1`,
 
     ln L(k n, n) - ln godsilMcKay (k n) n = o(n ln n),
 

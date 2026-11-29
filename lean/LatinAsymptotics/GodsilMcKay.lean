@@ -93,9 +93,9 @@ theorem log_L_sub_log_godsilMcKay_le (k n : ℕ) (hk : k < n) :
   rw [abs_le]
   constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
 
-/-- **Latin rectangles.** Let `k n < n` for all `n`. Then
+/-- **Latin rectangles.** Let `k n < n` for all `n ≥ 1`. Then
 `ln L(k n, n) = ln [(n!)^k ((n)_k / n^k)^n (1 - k/n)^(-n/2) e^(-k/2)] + o(n ln n)`. -/
-theorem latinRectangle_asymptotic (k : ℕ → ℕ) (hk : ∀ n, k n < n) :
+theorem latinRectangle_asymptotic (k : ℕ → ℕ) (hk : ∀ n, 1 ≤ n → k n < n) :
     (fun n : ℕ ↦ Real.log (Erdos725.L (k n) n : ℝ) - Real.log (godsilMcKay (k n) n))
       =o[atTop] fun n : ℕ ↦ (n : ℝ) * Real.log n := by
   rw [isLittleO_iff]
@@ -104,8 +104,8 @@ theorem latinRectangle_asymptotic (k : ℕ → ℕ) (hk : ∀ n, k n < n) :
     (tendsto_atTop.1 (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)) (1 / c)
   filter_upwards [rect_closed_asymptotic (c / 2) (half_pos hc), hlog, eventually_ge_atTop 1]
     with n hn hl hn1
-  have h1 := abs_le.1 (hn (k n) (hk n).le)
-  have h2 := abs_le.1 (log_godsilMcKay_closed (k n) n (hk n))
+  have h1 := abs_le.1 (hn (k n) (hk n hn1).le)
+  have h2 := abs_le.1 (log_godsilMcKay_closed (k n) n (hk n hn1))
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn1
   have h4 : (n : ℝ) / 2 ≤ c / 2 * ((n : ℝ) * Real.log n) := by
     have : 1 ≤ c * Real.log n := by
@@ -116,5 +116,11 @@ theorem latinRectangle_asymptotic (k : ℕ → ℕ) (hk : ∀ n, k n < n) :
     mul_le_mul_of_nonneg_left (le_abs_self _) hc.le
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_le]
   constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
+
+/-- Example: half as many rows as columns. -/
+example :
+    (fun n : ℕ ↦ Real.log (Erdos725.L (n / 2) n : ℝ) - Real.log (godsilMcKay (n / 2) n))
+      =o[atTop] fun n : ℕ ↦ (n : ℝ) * Real.log n :=
+  latinRectangle_asymptotic (fun n ↦ n / 2) fun n hn ↦ by omega
 
 end LatinAsymptotics
