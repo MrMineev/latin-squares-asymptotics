@@ -154,5 +154,7 @@ import LatinAsymptotics.Switching.Append
 import LatinAsymptotics.Switching.Symm
 import LatinAsymptotics.Switching.Swap
 import LatinAsymptotics.Switching.Chain
+import LatinAsymptotics.Switching.Link
+import LatinAsymptotics.Switching.Orbit
 
 /-! Root module of the formalization of the Latin square asymptotics. -/
