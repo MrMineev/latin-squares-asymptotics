@@ -167,5 +167,7 @@ import LatinAsymptotics.Switching.Touch
 import LatinAsymptotics.Switching.TouchCount
 import LatinAsymptotics.Switching.LinkBound
 import LatinAsymptotics.Switching.Overlap
+import LatinAsymptotics.Switching.TouchCongr
+import LatinAsymptotics.Switching.TouchLevel
 
 /-! Root module of the formalization of the Latin square asymptotics. -/
