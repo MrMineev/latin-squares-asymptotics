@@ -146,5 +146,8 @@ import LatinAsymptotics.Inter.Bound
 import LatinAsymptotics.Rectangles
 import LatinAsymptotics.RectanglesClosed
 import LatinAsymptotics.GodsilMcKay
+import LatinAsymptotics.Upper.RectQ
+import LatinAsymptotics.Upper.RectStep
+import LatinAsymptotics.RectSharp
 
 /-! Root module of the formalization of the Latin square asymptotics. -/
