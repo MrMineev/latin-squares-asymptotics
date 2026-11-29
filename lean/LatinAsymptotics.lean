@@ -172,5 +172,7 @@ import LatinAsymptotics.Switching.TouchLevel
 import LatinAsymptotics.Switching.Unroll
 import LatinAsymptotics.Switching.Ratio
 import LatinAsymptotics.Switching.TouchRatio
+import LatinAsymptotics.Switching.Rules
+import LatinAsymptotics.Switching.Canon
 
 /-! Root module of the formalization of the Latin square asymptotics. -/
