@@ -177,5 +177,6 @@ import LatinAsymptotics.Switching.Canon
 import LatinAsymptotics.Switching.TauApprox
 import LatinAsymptotics.Switching.LogSum
 import LatinAsymptotics.Switching.RowRatio
+import LatinAsymptotics.Switching.Dense
 
 /-! Root module of the formalization of the Latin square asymptotics. -/

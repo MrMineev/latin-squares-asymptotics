@@ -84,6 +84,19 @@ theorem latinRectangle_rowRatio (m n : ℕ) (hm : m < n) (hn : 3 ≤ n) :
         / ((n : ℝ) - 1) :=
   LatinAsymptotics.Switching.log_row_ratio hm hn
 
+/-- **Latin rectangles, bounded factor.** For `k < n`, `n ≥ 3` and `λ = n / (n - k)` the
+Godsil–McKay formula gives $\ln L(k,n)$ up to $9\lambda^4 e^{4\lambda}$. For `k ≤ (1 - η) n`
+this is a constant depending only on `η`. -/
+theorem latinRectangle_dense (k n : ℕ) (hk : k < n) (hn : 3 ≤ n) :
+    |Real.log (Erdos725.L k n : ℝ)
+        - Real.log
+            ((n.factorial : ℝ) ^ k
+              * ((n.descFactorial k : ℝ) / (n : ℝ) ^ k) ^ n
+              * (1 - (k : ℝ) / n) ^ (-(n : ℝ) / 2)
+              * Real.exp (-(k : ℝ) / 2))|
+      ≤ 9 * ((n : ℝ) / ((n : ℝ) - k)) ^ 4 * Real.exp (4 * ((n : ℝ) / ((n : ℝ) - k))) :=
+  LatinAsymptotics.Switching.log_L_sub_log_godsilMcKay_le_dense k n hk hn
+
 end MainResults
 
 #print axioms MainResults.latinSquare_asymptotic
@@ -92,3 +105,4 @@ end MainResults
 #print axioms MainResults.latinRectangle_sharp
 #print axioms MainResults.latinRectangle_linear
 #print axioms MainResults.latinRectangle_rowRatio
+#print axioms MainResults.latinRectangle_dense
