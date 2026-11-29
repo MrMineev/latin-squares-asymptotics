@@ -15,7 +15,7 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
-\title{The number of Latin rectangles:\\ the Godsil--McKay formula up to $e^{o(n\ln n)}$ for every number of rows}
+\title{The number of Latin rectangles:\\ the Godsil--McKay formula for every number of rows}
 \author{Daniel Alex Mineev}
 \date{November 2026}
 \begin{document}
@@ -28,19 +28,25 @@ squares of order $n$. Godsil and McKay proved that for $k=o(n^{6/7})$
 \[L(k,n)\sim(n!)^k\Big(\frac{(n)_k}{n^k}\Big)^n\Big(1-\frac kn\Big)^{-n/2}e^{-k/2},\]
 and Li extended this to $k=o(n)$. We show that the logarithms of the two sides differ by
 $o(n\ln n)$ for every $k<n$, uniformly in $k$; for all $1\le k<n$ the difference is at most
-$\frac{303}2\,n\ln n+198\,n$ in absolute value. For $k$ proportional to $n$ this determines the coefficient of
-$n\ln n$ in $\ln L(k,n)$, which the classical permanent bounds leave open. The proof is short:
+$\frac{303}2\,n\ln n+198\,n$ in absolute value. Away from squares we prove more: for all
+$k\le n-3$ the difference is at most $137\,n\ln\frac n{n-k}$ in absolute value. So for
+$k\le(1-\eta)n$ the formula gives $L(k,n)$ up to a factor $e^{O_\eta(n)}$, and for $k\le n/2$ up
+to a factor $e^{274k}$; the classical permanent bounds leave open even the coefficient of
+$n\ln n$ in $\ln L(k,n)$ when $k$ is proportional to $n$. The first result is short:
 by Gurvits's permanent inequality, $L(k,n)$ lies between a product of row-extension bounds and
 $L_n$ divided by the complementary product, and the two agree up to $e^{o(n\ln n)}$ by the
-asymptotic formula for $L_n$ of \cite{main}. All statements of this note are formally verified
+asymptotic formula for $L_n$ of \cite{main}. The second adds one row at a time, using the
+entropy bound of \cite{main} for rows with many free symbols; the new ingredient is a bound
+for the number of certain $4$-cycles in a random Latin rectangle, which follows from the
+Cauchy--Schwarz inequality. All theorems of this note are formally verified
 in Lean~4, for the count \texttt{Erdos725.L} of the Formal Conjectures library.
 
 \medskip\noindent\textbf{Authorship.} The proofs in this note and the accompanying Lean
 formalization were produced by Devin, an AI system built by Cognition AI, directed by the
 author. The author did not verify the written proofs line by line.
 
-\medskip\noindent\textbf{Status.} Theorems~\ref{thm:sandwich}, \ref{thm:prod}, \ref{thm:closed}
-and \ref{thm:GM} are certified by the Lean proof (Section~\ref{sec:lean}). The written text has
+\medskip\noindent\textbf{Status.} Theorems~\ref{thm:sandwich}, \ref{thm:prod}, \ref{thm:closed},
+\ref{thm:GM} and \ref{thm:sharp} are certified by the Lean proof (Section~\ref{sec:lean}). The written text has
 not been refereed or read by anyone else, and the comparison with the literature in
 Section~\ref{sec:known} rests on a search by the AI system, not on an expert's judgement.
 \end{abstract}
@@ -93,6 +99,18 @@ and for every sequence $k=k(n)<n$,
 \[\ln L(k,n)=\ln\mathrm{GM}(k,n)+o(n\ln n).\]
 \end{theorem}
 
+\begin{theorem}\label{thm:sharp}
+For all integers $0\le k\le n-3$,
+\[\big|\ln L(k,n)-\ln\mathrm{GM}(k,n)\big|\ \le\ 137\sum_{j=0}^{k-1}\frac n{n-j}\ \le\ 137\,n\ln\frac n{n-k}.\]
+In particular, for $0<\eta<1$ and $k\le(1-\eta)n$ the difference is at most
+$137\ln(1/\eta)\cdot n$ in absolute value, and for $k\le n/2$ it is at most $274\,k$.
+\end{theorem}
+
+Theorem~\ref{thm:sharp} is stronger than Theorem~\ref{thm:GM} when $n-k=n^{1-o(1)}$, and
+weaker when $n-k\le n^{1-c}$ for a constant $c>0$, where its bound is of order $n\ln n$ with a
+constant that is not small. The constant $137$ is not optimized (see
+Section~\ref{sec:sharp}).
+
 For $k=n$ the formula $\mathrm{GM}$ is not defined, while $F(n,n)=n\ln n!+n\ln\frac{n!}{n^n}
 +\frac12(nH_n-n)=n^2(\ln n-2)+\frac32n\ln n+O(n)$, and Theorem~\ref{thm:closed} is the theorem
 of \cite{main}.
@@ -126,6 +144,7 @@ $k=o(n^{6/7})$ & $L(k,n)\sim\mathrm{GM}(k,n)$ & Godsil, McKay \cite{GM}\\
 $k=o(n)$ & $L(k,n)\sim\mathrm{GM}(k,n)$ & Li \cite{Li}\\
 all $k\le n$ & classical permanent bounds \eqref{eq:classical} & \cite{vLW}\\
 all $k<n$ & $\ln L(k,n)=\ln\mathrm{GM}(k,n)+o(n\ln n)$ & Theorem~\ref{thm:GM}\\
+$k\le n-3$ & $|\ln L(k,n)-\ln\mathrm{GM}(k,n)|\le137\,n\ln\frac n{n-k}$ & Theorem~\ref{thm:sharp}\\
 $k=n$ & $\ln L_n=n^2(\ln n-2)+\frac32n\ln n+o(n\ln n)$ & \cite{main}\\
 \bottomrule
 \end{tabular}
@@ -140,8 +159,9 @@ when every column has $d$ unused symbols, $n!\,(d/n)^n\le m\le(d!)^{n/d}$, so th
 \end{equation}
 
 \paragraph{Sublinear $k$.} For $k=o(n)$ the theorem of Li gives $L(k,n)$ up to a factor
-$1+o(1)$. Theorem~\ref{thm:GM} gives it up to a factor $e^{o(n\ln n)}$ and adds nothing in this
-range.
+$1+o(1)$. Theorem~\ref{thm:sharp} gives it up to a factor $e^{274k}$ and adds nothing in this
+range. (The bounds \eqref{eq:classical} give it up to a factor
+$e^{O(k^2\ln n/n)}$, which is weaker than $e^{O(k)}$ only when $k\ge n/\ln n$.)
 
 \paragraph{Linear $k$.} Let $k=\lfloor\alpha n\rfloor$ with $0<\alpha<1$ fixed. By Stirling's
 formula the logarithm of the upper bound in \eqref{eq:classical} exceeds that of the lower
@@ -151,7 +171,12 @@ bound by
 so the classical bounds do not determine the coefficient of $n\ln n$. The lower bound in
 \eqref{eq:classical} is the first two factors of $\mathrm{GM}(k,n)$, and the remaining factors
 are $e^{O(n)}$; so Theorem~\ref{thm:GM} says that the classical lower bound is correct up to
-$e^{o(n\ln n)}$, and Br\`egman's bound is not. We found no statement of this in the literature;
+$e^{o(n\ln n)}$, and Br\`egman's bound is not. Theorem~\ref{thm:sharp} improves the error to
+$O(n)$: for $k\le\alpha n$,
+\[\big|\ln L(k,n)-\ln\mathrm{GM}(k,n)\big|\le137\ln\tfrac1{1-\alpha}\cdot n ,\]
+so the formula of Godsil and McKay gives $L(k,n)$ up to a factor $e^{O_\alpha(n)}$. An error of
+order $n$ is the limit of the method: the lower and upper bounds for a single row differ by a
+constant factor. We found no statement of either result in the literature;
 the repository accompanying \cite{Li} states that the linear range is not covered there.
 
 \paragraph{Nearly square.} For $n-k=o(n)$ the gap in \eqref{eq:classical} grows to
@@ -162,8 +187,8 @@ correct in the logarithm up to $o(n\ln n)$ until $k=n-1$, and Theorem~\ref{thm:c
 the form that remains valid at $k=n$.
 
 \paragraph{Distance to Problem 725.} The problem asks for an error $o(1)$ in $\ln L(k,n)$. The
-results above have error $o(n\ln n)$, so they determine the first two orders of $\ln L(k,n)$
-and do not solve the problem in any range. By Theorem~\ref{thm:sandwich}, every bound for the
+results above have error $o(n\ln n)$, and $O(n)$ for $k\le(1-\eta)n$, so they determine the
+first two orders of $\ln L(k,n)$ and do not solve the problem in any range. By Theorem~\ref{thm:sandwich}, every bound for the
 squares, $\Delta_n\le\varepsilon_n$, gives the same bound for all rectangles; the note
 \cite{rate} claims $\Delta_n=O\big(n(\ln n)^{11/12}(\ln\ln n)^{1/12}\big)$, which is not
 verified. The method does not give $\Delta_n=o(n)$, since already the lower bound for a single
@@ -261,10 +286,124 @@ So $|F(k,n)-\ln\mathrm{GM}(k,n)|\le\frac n2$, and the theorem follows from
 Theorem~\ref{thm:closed}.
 \end{proof}
 
+\section{Proof of Theorem~\ref{thm:sharp}}\label{sec:sharp}
+
+Here the upper bound for $L(k,n)$ is obtained by adding one row at a time, like the lower
+bound, and the squares are not used. We use the following notation of \cite{main}, Section~4.
+$G$ is a $d$-regular bipartite graph between a set $C$ of $n$ columns and a set $S$ of $n$
+symbols, $\sigma:C\to S$ is a perfect matching of $G$, $\pi=\sigma^{-1}$, $N(\cdot)$ denotes
+neighbourhoods in $G$, and
+\begin{itemize}
+\item $Q(G,\sigma)$ is the number of triples $(u,w',w)$ with $u\in C$,
+$w',w\in N(u)\setminus\{\sigma(u)\}$, $w\ne w'$ and $\pi(w')\sim w$;
+\item $Q^0(G,\sigma)$ is the number of pairs $(u,w')$ with $u\in C$,
+$w'\in N(u)\setminus\{\sigma(u)\}$ and $\pi(w')\sim\sigma(u)$.
+\end{itemize}
+Clearly $Q^0(G,\sigma)\le n(d-1)$.
+
+\begin{lemma}[$4$-cycles through a row of a rectangle]\label{lem:Q}
+Let $1\le m\le n$, let $X=(\sigma_1,\dots,\sigma_m)$ be an $m\times n$ Latin rectangle, $D=n-m$,
+and let $R$ be the bipartite graph in which a column $u$ is joined to a symbol $w$ when $w$
+does not occur in column $u$ of $X$. For a row $j$ let $Q_j(X)$ be the number of triples
+$(u,x,w)$ of two columns and a symbol with $u\sim w$, $x\sim w$ and $u\sim\sigma_j(x)$ in $R$.
+Then
+\[\sum_{j=1}^mQ_j(X)\ \le\ m\,D^3 .\]
+Consequently, if $X$ is a uniformly random $m\times n$ Latin rectangle, then
+$\mathbb E\,Q_j(X)\le D^3$ for every row $j$.
+\end{lemma}
+\begin{proof}
+$R$ is $D$-regular. For columns $u,x$ let $c(u,x)$ be the number of common neighbours of $u$
+and $x$ in $R$. Fix $u$ and $x$. The symbols $\sigma_1(x),\dots,\sigma_m(x)$ are distinct and
+are exactly the symbols not adjacent to $x$. So the number of rows $j$ with
+$u\sim\sigma_j(x)$ is the number of neighbours of $u$ that are not neighbours of $x$, which is
+$D-c(u,x)$. Summing over the $c(u,x)$ choices of $w$,
+\[\sum_jQ_j(X)=\sum_{u,x}c(u,x)\big(D-c(u,x)\big).\]
+Counting paths $u\,w\,x$ by their middle vertex, $\sum_{u,x}c(u,x)=nD^2$, and by the
+Cauchy--Schwarz inequality $\sum_{u,x}c(u,x)^2\ge\frac1{n^2}(nD^2)^2=D^4$. Hence
+$\sum_jQ_j(X)\le nD^3-D^4=mD^3$.
+
+Permuting the rows of a Latin rectangle gives a Latin rectangle with the same graph $R$, so
+the law of a uniformly random $X$ is invariant under permutations of the rows, and
+$\mathbb E\,Q_j(X)$ does not depend on $j$. Therefore $\mathbb E\,Q_j(X)=\frac1m\,\mathbb
+E\sum_{j'}Q_{j'}(X)\le D^3$.
+\end{proof}
+
+For the squares the corresponding bound, $\mathbb E\,Q\le d^3+d^2$ in
+\cite[Section~5]{main}, is derived from the symmetry between all $n$ rows of a Latin square.
+Lemma~\ref{lem:Q} uses only the rows that are present.
+
+\begin{proposition}[one row]\label{prop:step}
+Let $0\le k<n$ and $d=n-k\ge4$. Then
+\[\ln L(k+1,n)\ \le\ \ln L(k,n)+n(\ln d-1)+\ln d-\tfrac12\ln n+137\,\frac nd .\]
+\end{proposition}
+\begin{proof}
+Let $X=(\sigma_1,\dots,\sigma_{k+1})$ be a uniformly random $(k+1)\times n$ Latin rectangle,
+$P=(\sigma_1,\dots,\sigma_k)$ and $\sigma=\sigma_{k+1}$. $P$ is a $k\times n$ Latin rectangle,
+so its entropy is at most $\ln L(k,n)$, and
+\[\ln L(k+1,n)=H(X)=H(P)+H(\sigma\mid P)\le\ln L(k,n)+H(\sigma\mid P).\]
+Let $G$ be the graph of Lemma~\ref{lem:row} for $P$: it is $d$-regular, and $\sigma$ is a
+perfect matching of $G$. The proof of the dense row bound of \cite[Section~8]{main} bounds
+$H(\sigma\mid P)$ for such a pair $(G,\sigma)$. Steps A to E of that proof are statements
+about a fixed $d$-regular graph $G$ with a perfect matching $\sigma$, averaged over the law of
+$(P,\sigma)$. They use this law only at the end of Step~E, through the two bounds
+$\mathbb E\,Q(G,\sigma)\le d^3+d^2$ and $Q^0(G,\sigma)\le n(d-1)$. The second holds for every
+$(G,\sigma)$. For the first, a triple $(u,w',w)$ counted by $Q(G,\sigma)$ gives the triple
+$(u,\pi(w'),w)$, and this is a bijection onto the triples counted by $Q_{k+1}(X)$ in
+Lemma~\ref{lem:Q} with $m=k+1$: the graph $R$ of $X$ is $G$ without the edges of $\sigma$, so
+$w'\in N(u)\setminus\{\sigma(u)\}$ says $u\sim\sigma(x)$ in $R$ for $x=\pi(w')$;
+$w\in N(u)\setminus\{\sigma(u)\}$ says $u\sim w$ in $R$; and $\pi(w')\sim w$ in $G$ with
+$w\ne w'$ says $x\sim w$ in $R$. So
+\[\mathbb E\,Q(G,\sigma)=\mathbb E\,Q_{k+1}(X)\le(d-1)^3\le d^3+d^2 .\]
+Steps F and G of the proof are estimates of functions of $n$, $d$ and $s$ and do not involve
+the Latin square. Hence the conclusion of the dense row bound holds for
+$H(\sigma\mid P)$:
+$H(\sigma\mid P)\le n(\ln d-1)+\ln d-\frac12\ln n+29\,\frac nd$.
+\end{proof}
+
+The written proof gives the constant $29$. The Lean proof of the dense row bound has $137$,
+because some of its estimates are cruder, and we state the results with the constant that is
+verified.
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharp}]
+Let $0\le k\le n-4$, $d=n-k$, and
+\[\gamma=\ln\mathrm{GM}(k+1,n)-\ln\mathrm{GM}(k,n)=\ln n!+n\ln\frac dn+\frac n2\ln\frac d{d-1}-\frac12 .\]
+We show that
+\begin{equation}\label{eq:incr}
+\Big|\ln\frac{L(k+1,n)}{L(k,n)}-\gamma\Big|\le137\,\frac nd .
+\end{equation}
+By \eqref{eq:stir}, $n\ln n-n+\frac12\ln n\le\ln n!\le n\ln n-n+\frac12\ln n+1$, and
+$\frac1d\le\ln\frac d{d-1}\le\frac1{d-1}\le\frac2d$. So
+\[n(\ln d-1)+\tfrac12\ln n\ \le\ \gamma\ \le\ n(\ln d-1)+\tfrac12\ln n+\tfrac12+\frac nd .\]
+\emph{Upper bound.} By Proposition~\ref{prop:step} and $\ln d\le\ln n$,
+$\ln\frac{L(k+1,n)}{L(k,n)}\le n(\ln d-1)+\frac12\ln n+137\frac nd\le\gamma+137\frac nd$.
+
+\emph{Lower bound.} By Lemma~\ref{lem:row}, $\ln\frac{L(k+1,n)}{L(k,n)}\ge\ln P_d$. In
+$\ln P_d=n\ln d+\ln d!-d\ln d+(d-1)(n-d)\ln\frac{d-1}d$ we have
+$\ln\frac{d-1}d\ge-\frac1{d-1}$ and $\ln d!\ge d\ln d-d+\frac12\ln d$, so
+$\ln P_d\ge n(\ln d-1)+\frac12\ln d$. Since $\frac12\ln\frac nd\le\frac n{2d}$ and
+$\frac12\le\frac n{2d}$,
+\[\ln P_d\ \ge\ \gamma-\tfrac12\ln\frac nd-\tfrac12-\frac nd\ \ge\ \gamma-2\,\frac nd .\]
+This proves \eqref{eq:incr}. Since $L(0,n)=\mathrm{GM}(0,n)=1$, summing \eqref{eq:incr} over
+the rows $0,\dots,k-1$, which is allowed for $k-1\le n-4$, gives the first inequality of the
+theorem. The second is $\frac1{n-j}\le\ln\frac{n-j}{n-j-1}$, summed over $j<k$. If
+$k\le(1-\eta)n$, then $\ln\frac n{n-k}\le\ln\frac1\eta$. If $k\le n/2$, then
+$n\ln\frac n{n-k}\le\frac{nk}{n-k}\le2k$.
+\end{proof}
+
+\begin{remark}
+The upper bound in \eqref{eq:incr} has the constant of the dense row bound and the lower bound
+has the constant $2$. A numerical evaluation of the dense row bound of \cite[Section~8]{main}
+before its final estimates suggests that the constant $137$ is far from optimal; this is not proved. The restriction $k\le n-3$ comes from $d\ge4$ in
+Proposition~\ref{prop:step}. For the last rows, $d\le n^{1-c}$, the bound $137\,n/d$ per row is
+too weak to determine the coefficient of $n\ln n$, and the argument of \cite{main} for those
+rows, which uses the square, is needed; this is Theorem~\ref{thm:GM}.
+\end{remark}
+
 \section{The Lean formalization}\label{sec:lean}
 
 The statements are proved in Lean~4 with Mathlib, in the files
-\texttt{Rectangles.lean}, \texttt{RectanglesClosed.lean} and \texttt{GodsilMcKay.lean} of the
+\texttt{Rectangles.lean}, \texttt{RectanglesClosed.lean}, \texttt{GodsilMcKay.lean},
+\texttt{Upper/RectQ.lean}, \texttt{Upper/RectStep.lean} and \texttt{RectSharp.lean} of the
 project in \texttt{lean/}. $L(k,n)$ is \texttt{Erdos725.L k n} from the Formal Conjectures
 library, so no definition of a Latin rectangle is introduced. The theorems depend only on the
 axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}.
@@ -284,6 +423,10 @@ Theorem~\ref{thm:closed} & \texttt{sum\_log\_rectP\_closed}, \texttt{rect\_close
 Theorem~\ref{thm:GM} & \texttt{log\_L\_sub\_log\_godsilMcKay\_le},
 \texttt{latinRectangle\_asymptotic}\\
 Lemma~\ref{lem:row} & \texttt{card\_ext\_ge}, \texttt{L\_succ\_ge}\\
+Theorem~\ref{thm:sharp} & \texttt{abs\_log\_L\_sub\_le\_sum},
+\texttt{log\_L\_sub\_log\_godsilMcKay\_le\_log}, \texttt{log\_L\_sub\_log\_godsilMcKay\_le\_linear}\\
+Lemma~\ref{lem:Q} & \texttt{sum\_QR\_eq}, \texttt{sum\_QR\_le}, \texttt{sum\_rect\_QR\_le}\\
+Proposition~\ref{prop:step} & \texttt{log\_L\_succ\_le\_denseRow}\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -297,8 +440,15 @@ noncomputable def godsilMcKay (k n : ℕ) : ℝ :=
 theorem latinRectangle_asymptotic (k : ℕ → ℕ) (hk : ∀ n, 1 ≤ n → k n < n) :
     (fun n : ℕ ↦ Real.log (Erdos725.L (k n) n : ℝ) - Real.log (godsilMcKay (k n) n))
       =o[atTop] fun n : ℕ ↦ (n : ℝ) * Real.log n
+
+theorem log_L_sub_log_godsilMcKay_le_log (k n : ℕ) (hk : k + 3 ≤ n) :
+    |Real.log (Erdos725.L k n : ℝ) - Real.log (godsilMcKay k n)|
+      ≤ 137 * n * Real.log ((n : ℝ) / ((n : ℝ) - k))
 \end{verbatim}}
-The uniform statements are formalized in the form: for every $\varepsilon>0$, for all large
+The file \texttt{MainResults.lean} states these with the formula written out. The case
+$k\le(1-\eta)n$ of Theorem~\ref{thm:sharp} is not a separate Lean statement. In Lean the
+one-row bound is proved by Gibbs' inequality for a product of guessing distributions instead
+of entropy, as in \cite{main}. The uniform statements are formalized in the form: for every $\varepsilon>0$, for all large
 $n$ and all $k\le n$, the difference is at most $\varepsilon\,n\ln n$ in absolute value.
 Corollary~\ref{cor:linear} and the comparisons of Section~\ref{sec:known} are not formalized.
 

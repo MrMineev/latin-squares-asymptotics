@@ -51,10 +51,12 @@ rectangles. For every $k=k(n)<n$,
 \[\ln L(k,n)=\ln\Big[(n!)^k\Big(\frac{(n)_k}{n^k}\Big)^n\Big(1-\frac kn\Big)^{-n/2}e^{-k/2}\Big]
 +o(n\ln n),\]
 so the formula of Godsil and McKay, known to be asymptotically exact for $k=o(n)$, gives
-$L(k,n)$ up to a factor $e^{o(n\ln n)}$ for every number of rows. This is also formally verified
-in Lean~4; it is described in Section~5 and proved in \cite{rect}.
+$L(k,n)$ up to a factor $e^{o(n\ln n)}$ for every number of rows. Away from squares the error
+is smaller: for all $k\le n-3$ the two sides differ by at most $137\,n\ln\frac n{n-k}$, so for
+$k\le(1-\eta)n$ the formula gives $L(k,n)$ up to a factor $e^{O_\eta(n)}$. Both statements are
+also formally verified in Lean~4; they are described in Section~5 and proved in \cite{rect}.
 
-\medskip\noindent\textbf{Authorship.} This overview was written with AI assistance (Devin, an AI system built by Cognition AI). The author has worked through only the proof of the $O(n\ln n)$ gap in Section~1; Sections~2 and~3 summarize results produced by the AI system, which the author has not verified. The same holds for Section~5. The $\big(\frac32+o(1)\big)$ theorem and the rectangle theorem are certified by the Lean proof.
+\medskip\noindent\textbf{Authorship.} This overview was written with AI assistance (Devin, an AI system built by Cognition AI). The author has worked through only the proof of the $O(n\ln n)$ gap in Section~1; Sections~2 and~3 summarize results produced by the AI system, which the author has not verified. The same holds for Section~5. The $\big(\frac32+o(1)\big)$ theorem and the two rectangle theorems are certified by the Lean proof.
 \end{abstract}
 
 \tableofcontents
@@ -864,7 +866,7 @@ classical bounds from the van der Waerden and Br\`egman theorems,
 whose logarithms differ by $\frac12\big(\ln\frac1{1-\alpha}-\alpha\big)n\ln n+O(n)$ for
 $k=\lfloor\alpha n\rfloor$, and by $\Theta(n\ln^2n)$ for $k=n$.
 
-\paragraph{The new result.} It is proved in \cite{rect} and formalized in Lean.
+\paragraph{The new results.} They are proved in \cite{rect} and formalized in Lean.
 
 \begin{theorem}\label{thm:rect}
 For all $0\le k<n$,
@@ -878,7 +880,21 @@ $\ln L(k,n)$: the classical lower bound is correct up to $e^{o(n\ln n)}$. For $k
 theorem is much weaker than \cite{GM,Li}, and in no range does it give the factor $1+o(1)$ that
 Problem 725 asks for.
 
-\paragraph{Proof.} Let $P_d=d^{\,n}\,\frac{d!}{d^d}\big(\frac{d-1}d\big)^{(d-1)(n-d)}$. By the
+\begin{theorem}\label{thm:rectsharp}
+For all $0\le k\le n-3$,
+\[\big|\ln L(k,n)-\ln\mathrm{GM}(k,n)\big|\le137\,n\ln\frac n{n-k}.\]
+In particular the difference is at most $137\ln(1/\eta)\cdot n$ for $k\le(1-\eta)n$, and at most
+$274\,k$ for $k\le n/2$.
+\end{theorem}
+
+So for $k$ proportional to $n$ the formula of Godsil and McKay gives $L(k,n)$ up to a factor
+$e^{O(n)}$, where the classical bounds differ by $e^{\Theta(n\ln n)}$. This is still far from
+the factor $1+o(1)$ of Problem 725, and an error of order $n$ in $\ln L(k,n)$ is the limit of
+the method, because the lower and upper bounds for one row differ by a constant factor.
+Theorem~\ref{thm:rectsharp} is the stronger of the two when $n-k=n^{1-o(1)}$ and
+Theorem~\ref{thm:rect} when $n-k\le n^{1-c}$.
+
+\paragraph{Proof of Theorem~\ref{thm:rect}.} Let $P_d=d^{\,n}\,\frac{d!}{d^d}\big(\frac{d-1}d\big)^{(d-1)(n-d)}$. By the
 permanent inequality of Gurvits \cite{LS}, every Latin rectangle with $d$ unused symbols in each column can be
 extended by one row in at least $P_d$ ways, so $L(k+1,n)\ge L(k,n)\,P_{n-k}$. Using this for
 the first $k$ rows and for the last $n-k$ rows,
@@ -891,14 +907,32 @@ $\sum_{d=n-k+1}^n\ln P_d=\ln\mathrm{GM}(k,n)+O(n)$ uniformly in $k<n$, by Stirli
 Any sharper bound for squares, such as the one of \cite{rate}, carries over to all rectangles
 in the same way.
 
+\paragraph{Proof of Theorem~\ref{thm:rectsharp}.} Here the upper bound is also obtained row by
+row. Let $d=n-k\ge4$. The lower bound for one row is $L(k+1,n)\ge L(k,n)\,P_d$ as above. For the
+upper bound, the entropy bound for rows with many free symbols (the dense row bound of
+\cite{main}) is applied to the last row $\sigma$ of a uniformly random $(k+1)\times n$ Latin
+rectangle, given the first $k$ rows:
+\[\ln L(k+1,n)\le\ln L(k,n)+n(\ln d-1)+\ln d-\tfrac12\ln n+137\,\frac nd .\]
+The proof of that bound uses the Latin square only through one estimate: the expected number
+$Q$ of triples $(u,x,w)$, with $u,x$ columns and $w$ a symbol, such that $w$ is unused in $u$
+and in $x$ and $\sigma(x)$ is unused in $u$, must be at most about $d^3$. For squares this came
+from the symmetry between all $n$ rows. For rectangles it follows from the Cauchy--Schwarz
+inequality. Let $X$ be an $m\times n$ Latin rectangle, $D=n-m$, and $c(u,x)$ the number of
+symbols unused in both columns $u$ and $x$. Summing $Q$ over the choice of the row $\sigma$
+among the $m$ rows of $X$ gives
+\[\sum_{u,x}c(u,x)\big(D-c(u,x)\big)\ \le\ nD^3-D^4=mD^3,\]
+because $\sum_{u,x}c(u,x)=nD^2$ and so $\sum_{u,x}c(u,x)^2\ge D^4$. The rows of a uniformly
+random rectangle can be permuted, so the expectation of $Q$ for the last row is at most $D^3$.
+Finally both one-row bounds differ from $\ln\mathrm{GM}(k+1,n)-\ln\mathrm{GM}(k,n)$ by at most
+$137\,n/d$, and $\sum_{j<k}\frac n{n-j}\le n\ln\frac n{n-k}$.
+
 \begin{thebibliography}{99}
 \bibitem{main} \emph{The number of Latin squares:
 $\ln L_n=n^2(\ln n-2)+\big(\tfrac32+o(1)\big)\,n\ln n$}, accompanying paper
 (\texttt{writeup/latin\_squares.pdf}), with the Lean formalization in \texttt{lean/}.
 \bibitem{rate} \emph{An explicit error term for the number of Latin squares}, accompanying note
 (\texttt{writeup/latin\_rate.pdf}).
-\bibitem{rect} \emph{The number of Latin rectangles: the Godsil--McKay formula up to
-$e^{o(n\ln n)}$ for every number of rows}, accompanying note
+\bibitem{rect} \emph{The number of Latin rectangles: the Godsil--McKay formula for every number of rows}, accompanying note
 (\texttt{writeup/latin\_rectangles.pdf}).
 \bibitem{vLW} J. H. van Lint, R. M. Wilson, \emph{A Course in Combinatorics}, Cambridge
 University Press, 1992, Chapter 17.
