@@ -105,4 +105,39 @@ theorem cnt_link_occ_level (J : ℕ) (hJ : J < n) {c c' f s h : Fin n} (hc : J +
     rwa [Equiv.swap_apply_of_ne_of_ne hws.symm hxs.symm,
       Equiv.swap_apply_of_ne_of_ne hwh.symm hxh.symm] at l
 
+/-- **Matched versus free third column**, for the end symbol of the link. -/
+theorem cnt_link_occ_level_end (J : ℕ) (hJ : J < n) {c c' f s h : Fin n} (hc : J + 1 ≤ c.val)
+    (hc' : J + 1 ≤ c'.val) (hf : J + 1 ≤ f.val) (hfc : f ≠ c) (hfc' : f ≠ c')
+    (hs : J + 1 ≤ s.val) (hh : J + 1 ≤ h.val) :
+    cnt (m := m) (J + 1) (fun R ↦ Link R c c' s h ∧ Occ ⟨J, hJ⟩ h R)
+        = cnt (m := m) (J + 1) (fun R ↦ Link R c c' s h ∧ Occ f h R)
+          + cnt (m := m) J (fun R ↦ Link R c c' s h ∧ Link R f ⟨J, hJ⟩ ⟨J, hJ⟩ h) ∧
+    (n - J - 2) * cnt (m := m) J (fun R ↦ Link R c c' s h ∧ Link R f ⟨J, hJ⟩ ⟨J, hJ⟩ h)
+        ≤ cnt (m := m) J (fun R ↦ Link R c c' s h) := by
+  have hxc : (⟨J, hJ⟩ : Fin n) ≠ c := by rintro rfl; simp at hc
+  have hxc' : (⟨J, hJ⟩ : Fin n) ≠ c' := by rintro rfl; simp at hc'
+  have hxs : (⟨J, hJ⟩ : Fin n) ≠ s := by rintro rfl; simp at hs
+  have hxh : (⟨J, hJ⟩ : Fin n) ≠ h := by rintro rfl; simp at hh
+  constructor
+  · have key := cnt_matched_eq_of_inv (m := m) J hJ hf hh (LinkCol c c' s h)
+      (fun T R ↦ by
+        simp only [LinkCol, swapOn_of_ne hxc.symm hfc.symm, swapOn_of_ne hxc'.symm hfc'.symm])
+      (fun R ↦ by
+        have e1 : ∀ r, act (Equiv.swap ⟨J, hJ⟩ f) 1 R r c = R r c := fun r ↦ by
+          have := act_apply (Equiv.swap ⟨J, hJ⟩ f) 1 R r c
+          rwa [Equiv.swap_apply_of_ne_of_ne hxc.symm hfc.symm] at this
+        have e2 : ∀ r, act (Equiv.swap ⟨J, hJ⟩ f) 1 R r c' = R r c' := fun r ↦ by
+          have := act_apply (Equiv.swap ⟨J, hJ⟩ f) 1 R r c'
+          rwa [Equiv.swap_apply_of_ne_of_ne hxc'.symm hfc'.symm] at this
+        simp only [LinkCol, e1, e2])
+    have e : ∀ (K : ℕ) (P : PRect m n → Prop),
+        cnt K (fun R ↦ LinkCol c c' s h R ∧ P R) = cnt K (fun R ↦ Link R c c' s h ∧ P R) :=
+      fun K P ↦ cnt_congr fun R hR ↦ by rw [linkCol_iff (mem_Om.mp hR).1]
+    rwa [e, e, e] at key
+  · refine cnt_and_link_le (h := s) (fun R ↦ Link R c c' s h) (Nat.le_refl J) hxh
+      fun w _ hwh hws R hR ↦ ?_
+    have l := link_act_symbol (mem_Om.mp hR).1 (Equiv.swap w ⟨J, hJ⟩) c c' s h
+    rwa [Equiv.swap_apply_of_ne_of_ne hws.symm hxs.symm,
+      Equiv.swap_apply_of_ne_of_ne hwh.symm hxh.symm] at l
+
 end LatinAsymptotics.Switching
