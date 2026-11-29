@@ -1,0 +1,8 @@
+hamiltonian-cycles/research/code/hamdec
+*.aux
+*.log
+*.out
+*.toc
+writeup/figures/
+writeup/latin_overview-*
+*.pre

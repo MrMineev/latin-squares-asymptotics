@@ -1,0 +1,1812 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\title{The number of Latin squares:\\ $\ln L_n=n^2(\ln n-2)+\big(\tfrac32+o(1)\big)\,n\ln n$}
+\author{Daniel Alex Mineev}
+\date{November 2026}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Let $L_n$ be the number of Latin squares of order $n$. The classical bounds, from the van der
+Waerden permanent bound and Br\'egman's theorem, determine $L_n$ up to a factor
+$e^{\Theta(n\ln^2n)}$. We prove
+\[\ln L_n=n^2(\ln n-2)+\big(\tfrac32+o(1)\big)\,n\ln n .\]
+The lower bound, with error $O(n)$, is a direct consequence of Gurvits's permanent inequality.
+The upper bound is an entropy argument in three stages. First, Radhakrishnan's proof of
+Br\'egman's theorem is refined by a non-uniform guessing rule that is sensitive to $4$-cycles;
+with the exchangeability of the rows of a uniformly random Latin square this already gives
+$L_n=(n/e^2)^{n^2}e^{O(n\ln n)}$ (Theorem~\ref{thm:main}). Secondly, with alternating cycles for the
+last columns of a row and a better normalisation for the rows with $d\ge\varepsilon n$, the
+problem is reduced to the cost of a local guessing rule on a Galton--Watson tree
+(Theorem~\ref{thm:transfer}). Thirdly, the best such cost is computed by an analysis of the
+planted matching model on that tree (Theorem~\ref{thm:threehalves}). Short cycles are controlled
+by a bound $O(n^2\ln^2n)$ on the expected number of intercalates, proved in
+Section~\ref{sec:inter} by a switching argument.
+
+\medskip\noindent\textbf{Authorship.} The proofs in this paper and the accompanying Lean formalization were produced by Devin, an AI system built by Cognition AI, directed by the author. The author did not verify the written proofs line by line. The main theorem is certified by the Lean proof, which depends only on the definition of \texttt{Erdos725.L} and the three standard axioms.
+
+\medskip\noindent\textbf{Status.} The written proofs
+have not been refereed; the text has not been read by anyone else.
+Theorem~\ref{thm:threehalves} has been formalized in the Lean proof assistant with no hypothesis
+(Remark~\ref{rem:lean}, which lists the correspondence and the points where the formal proof
+takes a shorter route). The explicit constant in Theorem~\ref{thm:main} rests on
+computer-evaluated bounds for two integrals (Section~\ref{sec:const}) and is not formalized; it
+is not used for Theorem~\ref{thm:threehalves}. Explicit constants below $3.53$ for fixed rules,
+and a bound for $1$-factorizations of $K_N$, are in the companion note \cite{companion}.
+\end{abstract}
+
+\tableofcontents
+
+\section{The problem}\label{sec:problem}
+
+A \emph{Latin square} of order $n$ is an $n\times n$ array with entries in $\{1,\dots,n\}$ in
+which every symbol occurs exactly once in each row and in each column. Let $L_n$ be the number
+of Latin squares of order $n$; $\ln$ is the natural logarithm.
+
+\paragraph{The classical bounds.} Filling the square row by row, the number of ways to choose
+the next row is the permanent of a $0/1$ matrix with all row and column sums equal to $d$, where
+$d$ is the number of rows still to be filled. The van der Waerden bound (Egorychev; Falikman)
+gives at least $d^n\,n!/n^n$ choices and Br\'egman's theorem at most $(d!)^{n/d}$. Hence
+\cite[Chapter 17]{vLW}
+\begin{equation}\label{eq:classical}
+\frac{(n!)^{2n}}{n^{n^2}}\ \le\ L_n\ \le\ \prod_{k=1}^n(k!)^{n/k},
+\end{equation}
+and by Stirling's formula
+\begin{equation}\label{eq:classicallog}
+n^2(\ln n-2)+n\ln n+O(n)\ \le\ \ln L_n\ \le\ n^2(\ln n-2)+\tfrac14\,n\ln^2n+O(n\ln n).
+\end{equation}
+So $L_n=\big((1+o(1))\,n/e^2\big)^{n^2}$, but the two bounds differ by a factor
+$e^{\Theta(n\ln^2n)}$.
+
+\paragraph{Related work.} The bounds \eqref{eq:classical} are the best that we found in the
+literature for $L_n$.
+\begin{itemize}
+\item Kopfov\'a, Kwan, Montgomery and Petrova \cite[Section 1.4.1]{KKMP} (November 2026) write:
+``it is a notoriously difficult problem to obtain good estimates on the number of $n\times n$
+Latin squares''; the theorems of Egorychev--Falikman and Br\`egman ``led to the current
+state-of-the-art bounds on the number of $n\times n$ Latin squares'', namely
+$|\mathcal L_n|=(n/e^2)^{n^2}\exp(O(n\log^2n))$. McKay and Wanless \cite{MW} wrote earlier that
+``not even the asymptotic value'' of the number of reduced Latin squares is known.
+\item For Latin rectangles much more is known. With $L_{k,n}$ the number of $k\times n$ Latin
+rectangles, Godsil and McKay \cite{GM} proved
+\[L_{k,n}\sim(n!)^k\Big(\frac{n!}{(n-k)!\,n^k}\Big)^n\Big(1-\frac kn\Big)^{-n/2}e^{-k/2}
+\qquad(k=o(n^{6/7})),\]
+and Li \cite{Li} extended this to all $k=o(n)$, in the form
+$\ln L_{k,n}=\ln\big[(n!)^k\big(\tfrac{n!}{(n-k)!\,n^k}\big)^n\big]+\tfrac12\big(n(H_n-H_{n-k})-k\big)
++O(k^2/n^2)$ with $H_m=\sum_{i\le m}1/i$. These results do not cover $k$ of order $n$. If one
+puts $k=n$ in the last formula, where it is not proved, one gets
+$n^2(\ln n-2)+\frac32\,n\ln n+O(n)$, which agrees with Theorem~\ref{thm:threehalves}.
+\item Timashev \cite{Tim} proved an asymptotic formula for the permanent of a $0/1$ matrix with
+row and column sums $k$ when $n-k=o(n/\ln n)$, and formulated conjectures on the asymptotic
+behaviour of $L_n$.
+\item The lower bound of Proposition~\ref{prop:lower} is a consequence of the inequality of
+Gurvits \cite{LS}; we did not find it stated for Latin squares. For the upper bound, the entropy method was used before to
+reprove and to extend Br\`egman's theorem \cite{Rad}, with a uniformly random order of the
+columns; the non-uniform rules of this paper are what removes the factor $e^{\Theta(n\ln^2n)}$.
+\end{itemize}
+The search (arXiv and general web search) was done on 29 November 2026.
+
+\section{The result}
+
+Two constants enter. With $\varepsilon(\lambda)=\frac{1-e^{-\lambda}}{\lambda}$,
+$\cE_\infty(\lambda)=\varepsilon^2+\frac{(1-\varepsilon)^2}{\lambda}$ and $P_\lambda$ a Poisson
+variable of mean $\lambda$, let
+\begin{equation}\label{eq:JK}
+J=\int_0^1\ln\cE_\infty\,d\lambda+\int_1^\infty\Big(\ln\big(\lambda\cE_\infty\big)+\frac1\lambda\Big)d\lambda,
+\qquad
+K_1^*=\int_0^\infty\frac{\lambda}{\cE_\infty(\lambda)}\,\E\frac1{(1+P_\lambda)^2(2+P_\lambda)^2}\,d\lambda .
+\end{equation}
+Both integrals converge (Section~\ref{sec:const}); numerically $J\approx0.189$ and
+$K_1^*\approx1.321$, and upper Riemann sums give $J<0.191$ and $K_1^*<1.322$. Let
+$K_0^*=\ln2\pi+J<2.029$.
+
+\begin{theorem}[upper bound]\label{thm:main}
+\[\ln L_n\ \le\ n^2(\ln n-2)+\big(\tfrac32+K_0^*\big)\,n\ln n+O(n),\qquad \tfrac32+K_0^*<3.53 .\]
+Without any bound on the number of intercalates (that is, without Section~\ref{sec:inter}) the
+same proof gives the coefficient $\frac32+K_0^*+K_1^*<4.86$.
+\end{theorem}
+
+\begin{proposition}[lower bound]\label{prop:lower}
+\[L_n\ \ge\ \prod_{d=1}^n d^{\,n}\,\frac{d!}{d^d}\Big(\frac{d-1}{d}\Big)^{(d-1)(n-d)},\qquad
+\text{hence}\qquad \ln L_n\ \ge\ n^2(\ln n-2)+\tfrac32\,n\ln n+O(n).\]
+\end{proposition}
+
+Proposition~\ref{prop:lower} follows in a few lines from a published inequality of Gurvits. The classical lower bound
+\eqref{eq:classicallog} has coefficient $1$. The main result is that the upper coefficient can
+be brought down to $\frac32$.
+
+\begin{theorem}[Theorem~\ref{thm:threehalves}]
+$\ln L_n=n^2(\ln n-2)+\big(\tfrac32+o(1)\big)\,n\ln n$.
+\end{theorem}
+The proof occupies Sections~\ref{sec:improved}--\ref{sec:programme} and uses
+Sections~3--6, but not the numerical values of the constants $J$, $K_0^*$, $K_1^*$: they cancel.
+It has been formalized in Lean (Remark~\ref{rem:lean}). Theorem~\ref{thm:main} is proved first
+(Section~7) because its proof is short and contains the basic row bound. Bounds with explicit
+coefficients between $\frac32$ and $3.53$, obtained from particular guessing rules, and a bound
+for the number of $1$-factorizations of $K_N$ are in the companion note \cite{companion}.
+
+\paragraph{Idea.} Br\'egman's bound $(d!)^{n/d}$ exceeds $(d/e)^n$ by a factor
+$(2\pi d)^{n/2d}$, and the product of these factors over $d\le n$ is $e^{\frac14n\ln^2n+O(n\ln n)}$.
+The excess is attained only by disjoint unions of copies of $K_{d,d}$, which are full of
+$4$-cycles. In Radhakrishnan's entropy proof \cite{Rad} the entries of a row are revealed in a
+random order, and the next entry is guessed uniformly among the symbols still available.
+We guess instead symbol $w$ with probability proportional to $1/M_w$, where $M_w$ is the number
+of unrevealed columns that could still receive $w$. This gives ``Br\'egman minus a defect'', and
+the defect cancels the excess up to a term counting $4$-cycles through an edge of the row
+(Proposition~\ref{prop:row}). Finally, the rows of a uniformly random Latin square are
+exchangeable, and this alone shows that the expected number of such $4$-cycles in the graph of
+remaining choices is at most what a random regular bipartite graph would have
+(Lemma~\ref{lem:exch}). The only information on typical Latin squares that is used is a bound
+on the expected number of intercalates (Theorem~\ref{thm:inter}).
+
+\section{Entropy set-up}
+
+Entropies are in nats. We use the chain rule and Gibbs' inequality: for a random variable $Y$
+and information $I$, $H(Y\mid I)\le\E[-\ln q(Y\mid I)]$ for every conditional probability mass
+function $q(\cdot\mid I)$.
+
+A Latin square is a tuple $X=(\sigma_1,\dots,\sigma_n)$ of bijections $\sigma_i:C\to S$ from the
+set $C$ of columns to the set $S$ of symbols, $|C|=|S|=n$, with $\sigma_i(c)\ne\sigma_j(c)$ for
+$i\ne j$. Let $X$ be uniformly random. Then
+\begin{equation}\label{eq:chain}
+\ln L_n=H(X)=\sum_{i=1}^nH(\sigma_i\mid\sigma_1,\dots,\sigma_{i-1}).
+\end{equation}
+Let $G_i$ be the bipartite graph on $C\cup S$ in which $c\sim w$ if and only if
+$w\notin\{\sigma_1(c),\dots,\sigma_{i-1}(c)\}$. It is determined by the first $i-1$ rows; it is
+$d$-regular with $d=n-i+1$; $\sigma_i$ is a perfect matching of $G_i$; and
+$G_i=\sigma_i\cup\dots\cup\sigma_n$ as edge sets.
+
+\section{The row bound}
+
+Throughout this section $G$ is a $d$-regular bipartite graph on $C\cup S$, $|C|=|S|=n$, with
+$d\ge3$; $\sigma:C\to S$ is a perfect matching of $G$; $\pi=\sigma^{-1}$; and $N(\cdot)$ denotes
+neighbourhoods in $G$. Define
+\begin{itemize}
+\item $Q(G,\sigma)$: the number of triples $(u,w',w)$ with $u\in C$, $w',w\in
+N(u)\setminus\{\sigma(u)\}$, $w\ne w'$ and $\pi(w')\sim w$;
+\item $Q^0(G,\sigma)$: the number of pairs $(u,w')$ with $u\in C$, $w'\in
+N(u)\setminus\{\sigma(u)\}$ and $\pi(w')\sim\sigma(u)$.
+\end{itemize}
+Both count $4$-cycles $u\,w'\,y\,w$ of $G$ with $y=\pi(w')$; one of their edges (for $Q$) or two
+(for $Q^0$, where $w=\sigma(u)$) belong to $\sigma$.
+
+$B_k$ denotes a $\Bin(k,s)$ random variable and $\lambda=ds$. For $s\in(0,1)$ let
+\begin{gather*}
+e_1=\E\frac1{1+B_{d-1}}=\frac{1-(1-s)^d}{ds},\qquad e_2=\E\frac1{2+B_{d-2}},\\
+\cE(s)=e_1^2+e_2(1-e_1),\qquad b(s)=\frac1{\cE(s)},\\
+\beta(s)=\E\ln(1+B_{d-1}),\\
+\kappa(s)=\E\frac1{(2+B_{d-3})^2(3+B_{d-3})^2},\qquad
+\kappa_0(s)=\E\frac1{(1+B_{d-2})^2(2+B_{d-2})^2},\\
+\tau_d=\int_0^1\big(2\beta+\ln\cE\big)\,ds,\qquad A_d=\int_0^1b\,(1-s)\,s^2\kappa\,ds,\qquad
+A_d^0=\int_0^1b\,(1-s)\,s\,\kappa_0\,ds .
+\end{gather*}
+
+\begin{proposition}[row bound]\label{prop:row}
+Let $(P,G,\sigma)$ be jointly distributed, with $G$ a function of $P$, where $G$ is a
+$d$-regular bipartite graph on $C\cup S$, $d\ge3$, and $\sigma$ is a perfect matching of $G$.
+Then
+\[H(\sigma\mid P)\ \le\ n\,\tau_d+A_d\,\E\,Q(G,\sigma)+A_d^0\,\E\,Q^0(G,\sigma).\]
+\end{proposition}
+
+Since $\int_0^1\Pr[B_{d-1}=j]\,ds=\frac1d$ for every $j$, we have
+$\int_0^1\beta\,ds=\frac1d\sum_{j=0}^{d-1}\ln(1+j)=\frac{\ln d!}{d}$. So
+$n\tau_d=2\ln(d!)^{n/d}+n\int_0^1\ln\cE\,ds$: twice Br\'egman's exponent minus a correction.
+
+The proof uses the following lemma.
+
+\begin{lemma}[covariance]\label{lem:cov}
+Let $(\xi_i)$ be i.i.d.\ Bernoulli$(s)$, let $I_1,I_2$ be index sets with $|I_1|=|I_2|=k$ and
+$|I_1\cap I_2|=c$, let $S_j=\sum_{i\in I_j}\xi_i$, and let $f_1,f_2:\{0,\dots,k\}\to\mathbb R$.
+With $\Delta f(j)=f(j+1)-f(j)$,
+\[\Big|\E f_1(S_1)f_2(S_2)-\E f_1(B_k)\,\E f_2(B_k)\Big|\ \le\
+c\,s(1-s)\sqrt{\E\,\Delta f_1(B_{k-1})^2\ \E\,\Delta f_2(B_{k-1})^2}.\]
+\end{lemma}
+\begin{proof}
+Let $I_1\cap I_2=\{1,\dots,c\}$, let $\xi_i'$ be independent copies of the $\xi_i$, and let
+$S_2^{(j)}$ be $S_2$ with $\xi_1,\dots,\xi_j$ replaced by $\xi_1',\dots,\xi_j'$. Then
+$S_2^{(0)}=S_2$, and $S_2^{(c)}$ is independent of $S_1$ and distributed as $B_k$. So the left
+side equals $\big|\sum_{j=1}^c\E\big[f_1(S_1)\big(f_2(S_2^{(j-1)})-f_2(S_2^{(j)})\big)\big]\big|$.
+Fix $j$ and write $S_1=S_1'+\xi_j$, $S_2^{(j-1)}=T+\xi_j$, $S_2^{(j)}=T+\xi_j'$, where $(S_1',T)$
+is independent of $(\xi_j,\xi_j')$ and $S_1'$, $T$ are each distributed as $B_{k-1}$. Then
+$f_2(S_2^{(j-1)})-f_2(S_2^{(j)})=(\xi_j-\xi_j')\,\Delta f_2(T)$ and
+$f_1(S_1)=f_1(S_1')+\xi_j\,\Delta f_1(S_1')$. Since $\E[\xi_j-\xi_j']=0$ and
+$\E[(\xi_j-\xi_j')\xi_j]=s(1-s)$,
+\[\E\big[f_1(S_1)\big(f_2(S_2^{(j-1)})-f_2(S_2^{(j)})\big)\big]=s(1-s)\,\E\big[\Delta
+f_1(S_1')\,\Delta f_2(T)\big].\]
+Apply the Cauchy--Schwarz inequality to each of the $c$ terms.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:row}]
+\emph{Step 1: chain rule with a non-uniform guess.} Let $(t_c)_{c\in C}$ be i.i.d.\ uniform on
+$[0,1]$, independent of everything else. Revealing $\sigma(c)$ in increasing order of $t_c$,
+\[H(\sigma\mid P)=H(\sigma\mid P,t)=\sum_{u\in C}H\big(\sigma(u)\mid
+P,t,(\sigma(c))_{t_c<t_u}\big).\]
+Fix $u$. Let $U=\{c:t_c\ge t_u\}\ni u$ be the set of unrevealed columns, $R=C\setminus U$, and
+\[A=N(u)\setminus\sigma(R),\qquad M_w=|N(w)\cap U|,\qquad Z=\sum_{w\in A}\frac1{M_w},\qquad
+q(w)=\frac{1/M_w}{Z}\quad(w\in A).\]
+$A$, $M_w$ and $Z$ are functions of $(G,t,\sigma|_R)$; $\sigma(u)\in A$; and $M_w\ge1$ for
+$w\in A$ because $u\in N(w)\cap U$. By Gibbs' inequality,
+\begin{equation}\label{eq:gibbs}
+H(\sigma\mid P)\ \le\ \E\sum_{u\in C}\big(\ln M_{\sigma(u)}+\ln Z\big).
+\end{equation}
+Now fix $(G,\sigma)$ and $u$, and condition on $t_u=1-s$. Then the indicators
+$\xi_x=\mathbf 1[x\in U]$, $x\in C\setminus\{u\}$, are i.i.d.\ Bernoulli$(s)$, and $s$ is
+uniform on $[0,1]$. Write $w_0=\sigma(u)$ and $W=N(u)\setminus\{w_0\}$, so $|W|=d-1$. For
+$w\in W$ we have $\pi(w)\ne u$, $\pi(w)\in N(w)$, and $w\in A$ if and only if $\xi_{\pi(w)}=1$.
+So, with $N:=|A|$,
+\[M_w=1+\sum_{x\in N(w)\setminus\{u\}}\xi_x\ \ (w\in N(u)),\qquad
+N=1+\sum_{w\in W}\xi_{\pi(w)},\qquad Z=\frac1{M_{w_0}}+\sum_{w\in W}\frac{\xi_{\pi(w)}}{M_w}.\]
+Each of $M_{w_0}$ and $N$ is $1$ plus a sum of $d-1$ distinct variables $\xi_x$, so both are
+distributed as $1+B_{d-1}$; hence $\E\ln M_{w_0}=\E\ln N=\beta(s)$ and $\E\frac1{M_{w_0}}=\E\frac1N=e_1$.
+
+\emph{Step 2: $\E Z=1$.} For $w\in W$, $M_w-1$ is a sum of $d-1$ exchangeable variables, one of
+which is $\xi_{\pi(w)}$, so $\E[\xi_{\pi(w)}/M_w]=\frac1{d-1}\E[(M_w-1)/M_w]=\frac{1-e_1}{d-1}$.
+Also $\E[\xi_{\pi(w)}/M_w]=s\,e_2$, because given $\xi_{\pi(w)}=1$ the variable $M_w$ is
+distributed as $2+B_{d-2}$. Hence $(d-1)s\,e_2=1-e_1$, $\E Z=e_1+(1-e_1)=1$, and
+\begin{equation}\label{eq:E}
+\cE(s)=e_1^2+\frac{(1-e_1)^2}{(d-1)s}.
+\end{equation}
+(With the uniform guess one gets $\E\ln N=\beta$, which integrates to Br\'egman's bound. By
+Jensen's inequality and $\E Z=1$ we have $\E\ln Z\le0$, so \eqref{eq:gibbs} is never worse.)
+
+\emph{Step 3: a predictor for $Z$.} For $z,y>0$ we have $\ln z\le\ln y+z/y-1$. With $y=N/b$,
+$b=b(s)$:
+\begin{equation}\label{eq:pred}
+\E\ln Z\ \le\ \E\ln N-\ln b+b\,\E\Big[\frac ZN\Big]-1=\beta+\ln\cE+b\,\E\Big[\frac ZN\Big]-1.
+\end{equation}
+
+\emph{Step 4: bounding $b\,\E[Z/N]$.} \emph{The term $w_0$.} $N-1=\sum_{x\in\pi(W)}\xi_x$ and
+$M_{w_0}-1=\sum_{x\in N(w_0)\setminus\{u\}}\xi_x$ are sums of $d-1$ variables which share exactly
+$c_0:=|\{w'\in W:\pi(w')\sim w_0\}|$ of them. Lemma~\ref{lem:cov} with $k=d-1$ and
+$f_1=f_2=1/(1+\cdot)$, for which $\Delta f(j)=-\frac1{(1+j)(2+j)}$, gives
+\[\E\frac1{N\,M_{w_0}}\ \le\ e_1^2+c_0\,s(1-s)\,\kappa_0 .\]
+\emph{The terms $w\in W$.} $\E\frac{\xi_{\pi(w)}}{NM_w}=s\,\E\big[\frac1{NM_w}\,\big|\,\xi_{\pi(w)}=1\big]$.
+Given $\xi_{\pi(w)}=1$ we have $N=2+\sum_{x\in\pi(W\setminus\{w\})}\xi_x$ and
+$M_w=2+\sum_{x\in N(w)\setminus\{u,\pi(w)\}}\xi_x$: sums of $d-2$ variables sharing exactly
+$c_w:=|\{w'\in W\setminus\{w\}:\pi(w')\sim w\}|$ of them. Lemma~\ref{lem:cov} with $k=d-2$ and
+$f_1=f_2=1/(2+\cdot)$, for which $\Delta f(j)=-\frac1{(2+j)(3+j)}$, gives
+\[\E\frac{\xi_{\pi(w)}}{N\,M_w}\ \le\ s\,e_2^2+c_w\,s^2(1-s)\,\kappa .\]
+Summing, using $(d-1)s\,e_2^2=e_2(1-e_1)$ and writing $Q_u:=\sum_{w\in W}c_w$,
+\[b\,\E\Big[\frac ZN\Big]\ \le\ b\,\cE+b(1-s)\big(c_0s\kappa_0+Q_us^2\kappa\big)
+=1+b(1-s)\big(c_0s\kappa_0+Q_us^2\kappa\big).\]
+
+\emph{Step 5.} By \eqref{eq:pred},
+$\E[\ln M_{w_0}+\ln Z]\le2\beta+\ln\cE+b(1-s)(c_0s\kappa_0+Q_us^2\kappa)$. Integrate over
+$s\in(0,1)$, sum over $u$, noting that $\sum_uQ_u=Q(G,\sigma)$ and $\sum_uc_0(u)=Q^0(G,\sigma)$,
+and take the expectation over $(G,\sigma)$ in \eqref{eq:gibbs}.
+\end{proof}
+
+\section{$4$-cycles in the leftover of a random Latin square}
+
+An \emph{intercalate} of a Latin square is a $2\times2$ subarray (two rows, two columns) that
+contains only two symbols. Let $I(X)$ be the number of intercalates of $X$.
+
+\begin{lemma}[exchangeability]\label{lem:exch}
+Let $X=(\sigma_1,\dots,\sigma_n)$ be a uniformly random Latin square and $G_i$ as in
+Section~3. For the row $i$, with $d=n-i+1$,
+\[\E\,Q(G_i,\sigma_i)\ \le\ d^3+d^2,\qquad\E\,Q^0(G_i,\sigma_i)\ \le\ d^2+\frac{4d}{n^2}\,\E\,I(X).\]
+Moreover $Q^0(G,\sigma)\le n(d-1)$ for every $G$ and $\sigma$.
+\end{lemma}
+\begin{proof}
+The law of $X$ is invariant under permutations of the $n$ rows. So, conditionally on the
+unordered set $\mathcal D$ of the $n$ rows (pairwise edge-disjoint perfect matchings
+partitioning $K_{n,n}$), $\sigma_i$ is a uniformly random element $M^*$ of $\mathcal D$, and
+$G_i$ is the union of $M^*$ and a uniformly random $(d-1)$-subset of
+$\mathcal D\setminus\{M^*\}$. Fix $\mathcal D$. For $M\in\mathcal D$ and a set of edges that lie
+in exactly $j$ distinct matchings other than $M$,
+\begin{equation}\label{eq:prob}
+\Pr\big[M^*=M\text{ and all these edges lie in }G_i\big]
+=\frac1n\prod_{l<j}\frac{d-1-l}{n-1-l}\ \le\ \frac1n\Big(\frac dn\Big)^j .
+\end{equation}
+
+\emph{$Q$.} A triple counted by $Q$ is an edge $(y,w')$ of $\sigma$ together with a column
+$u\ne y$ and a symbol $w\ne w'$ such that $e_1=uw'$, $e_3=yw$ and $e_4=uw$ are edges of $G$ and
+$w\ne\sigma(u)$. None of $e_1,e_3,e_4$ lies in $\sigma$: $e_1$ and $e_3$ each meet the edge
+$yw'$ of $\sigma$ in exactly one vertex, and $e_4\notin\sigma$ because $w\ne\sigma(u)$. Fix
+$M\in\mathcal D$ and an edge $(y,w')$ of $M$; there are $n^2$ such choices. As $e_4$ meets both
+$e_1$ and $e_3$, it lies in a different matching from each of them. So either the three edges
+lie in three distinct matchings ($j=3$; at most $n^2$ pairs $(u,w)$), or $e_1$ and $e_3$ lie in
+a common matching $M'\ne M$ and $e_4$ in another ($j=2$; then $w=M'(y)$ is determined by $u$,
+so there are at most $n$ pairs). By \eqref{eq:prob},
+\[\E\,Q\ \le\ n^2\Big[n^2\cdot\frac1n\Big(\frac dn\Big)^3+n\cdot\frac1n\Big(\frac
+dn\Big)^2\Big]=d^3+d^2 .\]
+
+\emph{$Q^0$.} The bound $Q^0\le n(d-1)$ holds because there are $n(d-1)$ pairs $(u,w')$. A pair
+counted by $Q^0$ is an ordered pair of distinct edges $(u,w_0)$, $(y,w')$ of $\sigma$ such that
+$f_1=uw'$ and $f_2=yw_0$ are edges of $G$; neither lies in $\sigma$. Fix $M$ and $u$ ($n^2$
+choices). If $f_1,f_2$ lie in distinct matchings ($j=2$) there are at most $n$ choices of $y$.
+If they lie in a common matching $M'$ ($j=1$), then the rows $M,M'$ and the columns $u,y$ form
+an intercalate, and each intercalate arises from exactly $4$ choices of $(M,u)$. By
+\eqref{eq:prob}, and since $\frac{d-1}{n-1}\le\frac dn$,
+\[\E\big[Q^0\mid\mathcal D\big]\ \le\ n^2\cdot n\cdot\frac1n\Big(\frac dn\Big)^2+4\,I\cdot\frac1n\cdot\frac
+dn=d^2+\frac{4d}{n^2}\,I .\qedhere\]
+\end{proof}
+
+\begin{theorem}\label{thm:inter}
+For every $n\ge1$ and a uniformly random Latin square $X$ of order $n$,
+$\E\,I(X)\le496\,n^2(1+\ln n)^2$.
+\end{theorem}
+The proof is in Section~\ref{sec:inter}; it uses only Br\'egman's theorem and the lower bound for
+permanents of Section~\ref{sec:lowerproof}, and nothing from Sections~3--11. Write
+$\ell_n=(1+\ln n)^2$. Lemma~\ref{lem:exch} and Theorem~\ref{thm:inter} give
+\begin{equation}\label{eq:Q0}
+\E\,Q^0(G_i,\sigma_i)\ \le\ d^2+2000\,d\,\ell_n .
+\end{equation}
+The factor $\ell_n$ is harmless, because it always occurs divided by $d$: for $1\le d\le n$,
+\begin{equation}\label{eq:elln}
+\frac{\ell_n}{d}\ \le\ \frac n{d^2}+\frac{\ell_n^2}{n}=O\Big(1+\frac n{d^2}\Big),\qquad
+\sum_{d\le n}\frac{\ell_n}d\le(1+\ln n)^3=O(n)
+\end{equation}
+(if $d\le n/\ell_n$ then $\ell_n/d\le n/d^2$, and otherwise $\ell_n/d\le\ell_n^2/n$).
+
+\begin{remark}\label{rem:KSS}
+Kwan, Sah and Sawhney \cite{KSS} proved that for every constant $\delta>0$,
+$\Pr\big[I(X)\ge(1+\delta)n^2/4\big]\le\exp\big(-\Omega(n^{4/3}(\ln n)^{2/3})\big)$. Since
+$I(X)\le n^3$, this gives $\E\,I(X)\le n^2/2$ for all large $n$. With this theorem,
+Section~\ref{sec:inter} is not needed and the calculations simplify: \eqref{eq:Q0} becomes
+$\E\,Q^0\le d^2+2d$, the factor $\ell_n$ disappears everywhere, and \eqref{eq:elln} is not used.
+We do not use their theorem.
+\end{remark}
+
+
+\section{The constants}\label{sec:const}
+
+\paragraph{Binomial inverse moments.} For $B=B_k$ and an integer $r\ge1$, shifting the
+summation index by $r$ gives
+\[\E\prod_{i=1}^r\frac1{B+i}=\frac{\Pr[B_{k+r}\ge r]}{(k+1)\cdots(k+r)\,s^r}\ \le\
+\frac1{(k+1)\cdots(k+r)\,s^r}.\]
+Since $(j+2)(j+3)\ge(j+1)(j+4)$ and $(j+3)(j+4)\le6(j+1)(j+2)$ for $j\ge0$,
+\begin{equation}\label{eq:kappa}
+\kappa\le\min\Big(\frac1{36},\ \frac1{(d-2)(d-1)d(d+1)\,s^4}\Big),\qquad
+\kappa_0\le\min\Big(\frac14,\ \frac6{(d-1)d(d+1)(d+2)\,s^4}\Big).
+\end{equation}
+By \eqref{eq:E} and $\min_x\big[x^2+(1-x)^2/a\big]=\frac1{1+a}$,
+\begin{equation}\label{eq:b}
+b(s)\le1+(d-1)s\le1+ds,\qquad\text{and}\qquad b(s)\le2\ \text{ for }s\le1/d .
+\end{equation}
+
+\paragraph{Poisson limits.} Let $\varepsilon,\cE_\infty$ be as in \eqref{eq:JK},
+$b_\infty=1/\cE_\infty$, and $\kappa_0^\infty(\lambda)=\E\frac1{(1+P_\lambda)^2(2+P_\lambda)^2}$.
+As in \eqref{eq:b}, $\cE_\infty\ge\frac1{1+\lambda}$, so $b_\infty\le1+\lambda$. Since
+$\frac1{(1+j)^2(2+j)^2}\le\frac6{(j+1)(j+2)(j+3)(j+4)}$ and
+$\E\prod_{i=1}^4\frac1{P_\lambda+i}=\Pr[P_\lambda\ge4]\,\lambda^{-4}$,
+\begin{equation}\label{eq:kinf}
+\kappa_0^\infty(\lambda)\le\min\big(\tfrac14,\ 6\lambda^{-4}\big).
+\end{equation}
+So $K_1^*$ converges. For $J$: with $x=e^{-\lambda}$,
+$\lambda\cE_\infty=1-2\varepsilon+(1+\lambda)\varepsilon^2
+=1-\frac{2(1-x)}{\lambda}+\frac{(1+\lambda)(1-x)^2}{\lambda^2}$, which lies between
+$1-\frac1\lambda$ and $1-\frac1\lambda+\frac1{\lambda^2}+\frac{2x}{\lambda}$ for $\lambda\ge2$.
+Hence $\varphi(\lambda):=\ln(\lambda\cE_\infty)+\frac1\lambda$ satisfies
+\begin{equation}\label{eq:phi}
+|\varphi(\lambda)|\le2\lambda^{-2}\qquad(\lambda\ge2),
+\end{equation}
+and $J$ converges.
+
+\begin{lemma}[comparison with the Poisson limit]\label{lem:comp}
+Let $d\ge3$, $s\in(0,1)$ and $\lambda=ds$. Then
+\begin{enumerate}
+\item[(i)] $0\le e_1-\varepsilon\le\frac{e^{-\lambda}}{\lambda}$, and $e_1-\varepsilon\le s\,e^{-\lambda}$ if
+$s\le\frac12$;
+\item[(ii)] $\cE(s)\le\frac d{d-1}\big(\cE_\infty(\lambda)+2(e_1-\varepsilon)\big)$;
+\item[(iii)] $(1-s)\,b(s)\le b_\infty(\lambda)$;
+\item[(iv)] $\kappa_0(s)\le e^{2s}\,\kappa_0^\infty(\lambda)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) $e_1-\varepsilon=\frac{e^{-\lambda}-(1-s)^d}{\lambda}$, and $(1-s)^d\le e^{-\lambda}$. For
+$s\le\frac12$, $-\ln(1-s)-s\le s^2$, so
+$e^{-\lambda}-(1-s)^d=e^{-\lambda}\big(1-e^{-d(-\ln(1-s)-s)}\big)\le e^{-\lambda}ds^2$.
+
+(ii), (iii) Let $g(x)=x^2+\frac{(1-x)^2}{\lambda}$, so $\cE_\infty=g(\varepsilon)$ and, by
+\eqref{eq:E}, $g(e_1)\le\cE(s)\le\frac d{d-1}g(e_1)$. On $[\varepsilon,1]$ we have $g'(x)\le2$
+and $g'(x)\ge-\frac{2(1-\varepsilon)}{\lambda}\ge-1$, because $1-\varepsilon\le\frac\lambda2$.
+This gives (ii) and $\cE(s)\ge\cE_\infty-(e_1-\varepsilon)$. For (iii) it remains to show
+$e_1-\varepsilon\le s\,\cE_\infty$. If $s\le\frac12$, by (i) and $\cE_\infty\ge\frac1{1+\lambda}$,
+$e_1-\varepsilon\le s\,e^{-\lambda}\le s\,(1+\lambda)e^{-\lambda}\cE_\infty\le s\,\cE_\infty$. If
+$s>\frac12$ then $\lambda\ge\frac32$ and
+$e_1-\varepsilon\le\frac{(1+\lambda)e^{-\lambda}}{\lambda}\cE_\infty\le\frac{0.56}{\lambda}\cE_\infty\le
+s\,\cE_\infty$, because $\lambda s=\lambda^2/d\ge d/4\ge\frac34$.
+
+(iv) Let $f(j)=\frac1{(1+j)^2(2+j)^2}$, a convex function. For convex $f$ and a Bernoulli$(s)$
+variable $\xi$ we have $\E f(a+\xi)\le\E f(a+P_s)$ for every integer $a\ge0$, because
+$f(a+k)\ge f(a)+k\,(f(a+1)-f(a))$ for all integers $k\ge0$. Replacing the $d-2$ Bernoulli
+summands one at a time, $\kappa_0(s)=\E f(B_{d-2})\le\E f(P_{(d-2)s})$. Finally the probability
+mass function of $P_{\lambda-2s}$ is at most $e^{2s}$ times that of $P_\lambda$.
+\end{proof}
+
+\begin{lemma}\label{lem:K0}
+For $d\ge3$: $\ \tau_d\le\ln d-1+\dfrac{K_0^*}{d}+O\Big(\dfrac1{d^2}\Big)$, where
+$K_0^*=\ln2\pi+J$.
+\end{lemma}
+\begin{proof}
+By Stirling's formula, $\frac{2\ln d!}{d}\le2\ln d-2+\frac{\ln(2\pi d)}{d}+\frac1{6d^2}$. By
+Lemma~\ref{lem:comp}(ii) and $\cE_\infty\ge\frac1{1+\lambda}$,
+\[\ln\cE(s)\le\ln\frac d{d-1}+\ln\cE_\infty(\lambda)+2(1+\lambda)(e_1-\varepsilon).\]
+By Lemma~\ref{lem:comp}(i), $\int_0^{1/2}2(1+\lambda)(e_1-\varepsilon)\,ds\le
+\frac2{d^2}\int_0^\infty(1+\lambda)\lambda e^{-\lambda}\,d\lambda=\frac6{d^2}$, and the integral
+over $s>\frac12$ is at most $2(1+d)e^{-d/2}=O(d^{-2})$. Also
+$\ln\frac d{d-1}\le\frac1d+\frac1{d^2}$. Finally, by the definition of $J$ and \eqref{eq:phi},
+\[\int_0^1\ln\cE_\infty(ds)\,ds=\frac1d\Big[J-\int_d^\infty\varphi-\int_1^d\Big(\ln\lambda+\frac1\lambda\Big)d\lambda\Big]
+\le-\ln d+1-\frac{\ln d}{d}+\frac{J-1}{d}+\frac2{d^2}.\]
+So $\int_0^1\ln\cE\,ds\le-\ln d+1-\frac{\ln d}{d}+\frac Jd+O(d^{-2})$, and the claim follows.
+\end{proof}
+The term $+\frac{\ln d}{d}$ coming from $2\ln d!/d$ cancels against the term $-\frac{\ln d}{d}$
+coming from $\ln\cE$. This cancellation is what removes $\frac14n\ln^2n$.
+
+\begin{lemma}\label{lem:A}
+For $d\ge3$: $\ A_d\,(d^3+d^2)\le\ln d+O(1)$ and
+$A_d^0\le\dfrac{K_1^*}{d^2}+O\Big(\dfrac{\ln d}{d^3}\Big)$.
+\end{lemma}
+\begin{proof}
+Split the first integral at $s=1/d$ and use \eqref{eq:kappa}, \eqref{eq:b}:
+\[A_d\le\int_0^{1/d}\frac{2s^2}{36}\,ds+\int_{1/d}^1\frac{1+ds}{(d-2)(d-1)d(d+1)\,s^2}\,ds\le
+\frac1{54d^3}+\frac{1+\ln d}{(d-2)(d-1)(d+1)},\]
+because $\int_{1/d}^1(1+ds)s^{-2}\,ds=d-1+d\ln d$. Multiplying by $d^3+d^2$ gives
+$(1+\ln d)(1+O(1/d))+O(1)=\ln d+O(1)$. For $A_d^0$, Lemma~\ref{lem:comp}(iii),(iv) and
+$e^{2s}\le1+7s$ on $[0,1]$ give
+\[A_d^0\le\int_0^1b_\infty(ds)\,s\,(1+7s)\,\kappa_0^\infty(ds)\,ds\le
+\frac{K_1^*}{d^2}+\frac7{d^3}\int_0^d b_\infty\,\lambda^2\kappa_0^\infty\,d\lambda,\]
+and the last integral is $O(\ln d)$ by $b_\infty\le1+\lambda$ and \eqref{eq:kinf}.
+\end{proof}
+
+\paragraph{Numerical values.} The script \texttt{latin\_constants.py} (folder
+\texttt{research/code} of the accompanying notes) bounds $J$ and $K_1^*$ from above by Riemann
+sums in which, on each cell $[a,b]$ of a geometric grid, every factor is replaced by an upper
+bound obtained from monotonicity ($\varepsilon$ and $\kappa_0^\infty$ are decreasing), and the
+tails are bounded by $\varphi\le\lambda^{-2}+2e^{-\lambda}\lambda^{-1}$ and by
+$\kappa_0^\infty\le\lambda^{-4}+25\lambda^{-5}$. (The latter holds because
+$\frac{(j+3)(j+4)}{(j+1)(j+2)}\le1+\frac5{j+1}$ and $\frac{j+5}{j+1}\le5$, so
+$\frac1{(1+j)^2(2+j)^2}\le\prod_{i=1}^4\frac1{j+i}+25\prod_{i=1}^5\frac1{j+i}$.)
+It returns $J<0.19086$ and $K_1^*<1.32174$ in floating point;
+ordinary quadrature gives $0.18907$ and $1.32072$. The script \texttt{latin\_constants\_iv.py}
+repeats the same sums in interval arithmetic with outward rounding (\texttt{mpmath.iv}) and
+returns $J<0.19087$, $K_1^*<1.32175$, hence $K_0^*<2.02874$.
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+By \eqref{eq:chain}, we bound each row. For the last row, $H(\sigma_n\mid\text{past})=0$. For the
+row with $d=2$, the graph $G_{n-1}$ is a disjoint union of at most $n/2$ even cycles and has at
+most $2^{n/2}$ perfect matchings, so $H(\sigma_{n-1}\mid\text{past})\le\frac n2\ln2$. For the
+rows with $d\ge3$ we apply Proposition~\ref{prop:row} with $P=(\sigma_1,\dots,\sigma_{i-1})$,
+then Lemma~\ref{lem:exch}, \eqref{eq:Q0} and Lemmas~\ref{lem:K0}, \ref{lem:A}: for all large $n$,
+\[\ln L_n\ \le\ \frac n2\ln2+\sum_{d=3}^n\Big[n(\ln d-1)+\frac{K_0^*n}{d}+O\Big(\frac n{d^2}\Big)
++A_d\,(d^3+d^2)+A_d^0\,(d^2+2000\,d\,\ell_n)\Big].\]
+\begin{itemize}
+\item $\sum_{d=3}^nn(\ln d-1)=n\ln n!-n^2+O(n)=n^2(\ln n-2)+\frac12n\ln n+O(n)$.
+\item $\sum_{d\le n}\big(K_0^*n/d+O(n/d^2)\big)\le K_0^*\,n\ln n+O(n)$.
+\item $\sum_{d=3}^nA_d\,(d^3+d^2)\le\ln n!+O(n)=n\ln n+O(n)$.
+\item $\sum_{d=3}^nA_d^0\,(d^2+2000\,d\,\ell_n)=O(n)$, by Lemma~\ref{lem:A} ($A_d^0=O(d^{-2})$)
+and \eqref{eq:elln}.
+\end{itemize}
+Hence $\ln L_n\le n^2(\ln n-2)+\big(\frac32+K_0^*\big)n\ln n+O(n)$.
+
+Without Theorem~\ref{thm:inter}, use $Q^0\le n(d-1)$ instead of \eqref{eq:Q0}: the last sum
+becomes $\sum_dA_d^0\,n(d-1)\le K_1^*\,n\ln n+O(n)$. \qed
+
+\section{Two refinements of the row bound}\label{sec:improved}
+
+Theorem~\ref{thm:main} loses in two places which can be repaired with the same tools. First, for
+the columns revealed last, when the row is almost complete, the guessing rule is replaced by a
+count of alternating cycles (Sections~\ref{ss:trunc}--\ref{ss:rowA}). Secondly, for the rows with
+$d\ge\varepsilon n$ the predictor $N/b$ of Step~3 is replaced by $N/|U|$
+(Section~\ref{ss:dense}). Notation is that of Sections~4--6.
+
+\subsection{A truncated row bound}\label{ss:trunc}
+
+Let $G$, $\sigma$ be as in Section~4. A \emph{$\sigma$-alternating cycle with $\ell$ columns}
+is a cycle of $G$ of length $2\ell$, $\ell\ge2$, whose edges alternate between $\sigma$ and
+$G\setminus\sigma$; $a_\ell(G,\sigma)$ is their number.
+
+\begin{lemma}\label{lem:alt}
+If a graph $H$ has a perfect matching $\sigma$ and exactly $c$ $\sigma$-alternating cycles, then
+$\mathrm{pm}(H)\le2^c$.
+\end{lemma}
+\begin{proof}
+For a perfect matching $\tau$ of $H$, the symmetric difference $\sigma\triangle\tau$ is a set of
+vertex-disjoint $\sigma$-alternating cycles, and $\tau\mapsto\sigma\triangle\tau$ is injective.
+\end{proof}
+
+\begin{proposition}[truncated row bound]\label{prop:trunc}
+In the setting of Proposition~\ref{prop:row}, for every $s_0\in[0,1)$,
+\[H(\sigma\mid P)\le n\int_{s_0}^1(2\beta+\ln\cE)\,ds+A_d\,\E\,Q+A_d^0\,\E\,Q^0
++\ln2\sum_{\ell\ge2}s_0^{\ell}\,\E\,a_\ell(G,\sigma).\]
+\end{proposition}
+\begin{proof}
+Let $(t_c)$ be as in Step~1 of the proof of Proposition~\ref{prop:row}, $U_0=\{c:t_c\ge1-s_0\}$
+and $R_0=C\setminus U_0$. For fixed $t$, apply the chain rule to the columns of $R_0$ in
+increasing order of $t_c$ and keep the columns of $U_0$ as one block:
+\[H(\sigma\mid P)=\E\sum_{u:\,t_u<1-s_0}H\big(\sigma(u)\mid P,t,(\sigma(c))_{t_c<t_u}\big)
++H\big(\sigma|_{U_0}\mid P,t,\sigma|_{R_0}\big).\]
+\emph{First part.} Steps~1--5 of the proof of Proposition~\ref{prop:row} bound the term of $u$,
+for fixed $(G,\sigma,u)$ and conditionally on $t_u=1-s$, by an explicit function of $s$ whose
+integral over $s\in(0,1)$ and sum over $u$ is the right side of Proposition~\ref{prop:row}. That
+bound holds for each $s$ separately. Here $t_u<1-s_0$ means $s>s_0$, so we integrate over
+$(s_0,1)$ only; the integrands of $A_d$ and $A_d^0$ are non-negative.
+
+\emph{Second part.} Given $(P,t,\sigma|_{R_0})$, the graph
+$H=G[U_0\cup(S\setminus\sigma(R_0))]$ is known and $\sigma|_{U_0}$ is a perfect matching of it,
+so the conditional entropy is at most $\E\ln\mathrm{pm}(H)\le\ln2\cdot\E\,c(H)$ by
+Lemma~\ref{lem:alt}, where $c(H)$ is the number of $\sigma|_{U_0}$-alternating cycles of $H$.
+Since $S\setminus\sigma(R_0)=\sigma(U_0)$, these are the $\sigma$-alternating cycles of $G$ all of
+whose columns lie in $U_0$. The columns lie in $U_0$ independently with probability $s_0$, so
+$\E[c(H)\mid G,\sigma]=\sum_{\ell\ge2}s_0^\ell a_\ell(G,\sigma)$.
+\end{proof}
+
+\subsection{Alternating cycles in the leftover of a random Latin square}
+
+Let $X$, $G_i$, $d=n-i+1$ be as in Section~5. The \emph{row} of an edge of $K_{n,n}$ is the
+$\sigma_r$ containing it. A $\sigma_i$-alternating cycle is of \emph{type~1} if some row contains
+exactly one of its $\ell$ edges outside $\sigma_i$, and of \emph{type~2} otherwise;
+$a_\ell^{(1)},a_\ell^{(2)}$ are the corresponding counts. $S(L,k)$ denotes Stirling numbers of
+the second kind and $(x)_k$ falling factorials; recall $\sum_kS(L,k)(x)_k=x^L$, and that the
+number of words of length $L$ with exactly $k$ distinct letters from an alphabet of size $N$ is
+$S(L,k)(N)_k$.
+
+\begin{lemma}\label{lem:altcount}
+For $2\le d\le n$ and $\ell\ge2$,
+\[\E\,a^{(1)}_\ell(G_i,\sigma_i)\le d(d-1)^{\ell-1},\qquad
+\E\,a^{(2)}_\ell(G_i,\sigma_i)\le\frac n\ell\sum_{1\le m\le\ell/2}S(\ell-1,m)\,(d-1)_m
+\le\frac{n(d-1)^{\ell-1}}{\ell},\]
+and $\E\,a^{(2)}_2(G_i,\sigma_i)\le\frac{2d}{n^2}\E\,I(X)$, which is at most $992\,d\,\ell_n$ by
+Theorem~\ref{thm:inter}.
+\end{lemma}
+\begin{proof}
+As in the proof of Lemma~\ref{lem:exch}: given the unordered set $\mathcal D$ of rows and
+$M\in\mathcal D$, a set of edges lying in exactly $m$ rows other than $M$ is contained in $G_i$,
+and $\sigma_i=M$, with probability $\frac1n\frac{(d-1)_m}{(n-1)_m}$. Fix $\mathcal D$ and $M$.
+An $M$-alternating cycle of $K_{n,n}$ with $\ell$ columns is given by a sequence
+$(u_1,\dots,u_\ell)$ of distinct columns, its edges outside $M$ being $f_j=(u_{j+1},M(u_j))$,
+indices mod $\ell$; each cycle corresponds to exactly $\ell$ sequences, its rotations. Let
+$\rho_j\ne M$ be the row of $f_j$. Then $u_{j+1}=\rho_j^{-1}(M(u_j))$, so the sequence is
+determined by $u_1$ and the word $\rho_1\dots\rho_{\ell-1}$.
+
+\emph{Type 1.} Rotate so that $\rho_\ell$ occurs once among $\rho_1,\dots,\rho_\ell$. If the
+cycle meets $m$ rows other than $M$, the word $\rho_1\dots\rho_{\ell-1}$ has exactly $m-1$
+distinct letters. Summing over the $n$ choices of $M$ and of $u_1$,
+\[\E\,a_\ell^{(1)}\le\sum_m n\,S(\ell-1,m-1)(n-1)_{m-1}\frac{(d-1)_m}{(n-1)_m}
+=\sum_mS(\ell-1,m-1)(d-1)_{m-1}\frac{n(d-m)}{n-m}\le d\,(d-1)^{\ell-1},\]
+using $\frac{d-m}{n-m}\le\frac dn$.
+
+\emph{Type 2.} Every row occurs at least twice, so $m\le\ell/2$ and
+$\rho_\ell\in\{\rho_1,\dots,\rho_{\ell-1}\}$: the word $\rho_1\dots\rho_{\ell-1}$ has exactly $m$
+distinct letters. All $\ell$ rotations are of this kind, so for given $M$ the number of such
+cycles is at most $\frac1\ell\,n\,S(\ell-1,m)(n-1)_m$; multiply by
+$n\cdot\frac1n\frac{(d-1)_m}{(n-1)_m}$. The last inequality drops the restriction $m\le\ell/2$.
+For $\ell=2$ a type~2 cycle is an intercalate on the rows $M,\rho_1$, and each intercalate arises
+for two choices of $M$: $\E[a_2^{(2)}\mid\mathcal D]\le2I\cdot\frac1n\frac{d-1}{n-1}\le2Id/n^2$.
+\end{proof}
+
+\begin{corollary}\label{cor:alt}
+Fix $\theta\in(0,1)$ and let $s_0=\theta/d$. There is $d_0(\theta)$ such that for
+$d_0\le d\le n$ and all large $n$,
+\[\sum_{\ell\ge2}s_0^\ell\,\E\,a_\ell(G_i,\sigma_i)\le\frac{\theta^2}{1-\theta}+1
++O_\theta\Big(\frac n{d^2}\Big).\]
+\end{corollary}
+\begin{proof}
+Type~1: $\sum_{\ell\ge2}\theta^\ell d^{-\ell}d(d-1)^{\ell-1}\le\frac{\theta^2}{1-\theta}$. Type~2,
+$\ell=2$: at most $992\,\theta^2\ell_n/d=O(1+n/d^2)$ by \eqref{eq:elln}. Type~2, $\ell>L_0:=\lceil\ln d/\ln(1/\theta)\rceil$: by the
+last bound of Lemma~\ref{lem:altcount} the contribution is at most
+$\sum_{\ell>L_0}\frac nd\theta^\ell\le\frac{n\theta^{L_0}}{d(1-\theta)}\le\frac n{d^2(1-\theta)}$.
+Type~2, $3\le\ell\le L_0$: $S(\ell-1,m)\le m^{\ell-1}$ and $(d-1)_m\le d^{\lfloor\ell/2\rfloor}$
+give $\E a_\ell^{(2)}\le n\,\ell^{\ell}d^{\lfloor\ell/2\rfloor}$, hence a contribution of at most
+$n(\theta\ell)^\ell d^{-\lceil\ell/2\rceil}$. For $\ell=3,4$ this is $O(n/d^2)$. For
+$5\le\ell\le L_0$ it is at most $nL_0^\ell d^{-\lceil\ell/2\rceil}$, and if $L_0^2\le d/4$ the sum
+over these $\ell$ is $O(nL_0^5/d^3)=O_\theta(n/d^2)$.
+\end{proof}
+
+\subsection{The truncated integral and the resulting row bound}\label{ss:rowA}
+
+Let $\beta_\infty(\lambda)=\E\ln(1+P_\lambda)$ and
+\[I(\theta)=\int_0^\theta\big(2\beta_\infty(\lambda)+\ln\cE_\infty(\lambda)\big)\,d\lambda .\]
+
+\begin{lemma}\label{lem:I}
+For $d\ge4$ and $0<\theta\le1$:
+$\int_0^{\theta/d}(2\beta+\ln\cE)\,ds\ \ge\ \dfrac{I(\theta)}d-\dfrac{3\theta^2}{d^2}$.
+\end{lemma}
+\begin{proof}
+Let $f(j)=\ln(1+j)$, which is concave. For an integer $a\ge0$ and $\xi$ a Bernoulli$(s)$
+variable, $\E f(a+\xi)=f(a)+s\,\Delta f(a)\ge\E f(a+P_s)$, because $f(a+k)\le f(a)+k\,\Delta f(a)$.
+Replacing the $d-1$ summands of $B_{d-1}$ one by one gives $\beta(s)\ge\beta_\infty((d-1)s)$.
+Since $\frac{d}{d\mu}\beta_\infty(\mu)=\E\,\Delta f(P_\mu)\in[0,\ln2]$, we get
+$\beta(s)\ge\beta_\infty(ds)-s\ln2$. By Lemma~\ref{lem:comp} and its proof,
+$\cE(s)\ge\cE_\infty(\lambda)-(e_1-\varepsilon)\ge\cE_\infty(\lambda)-s$ for $s\le\frac12$, and
+$\cE_\infty\ge\frac1{1+\lambda}\ge\frac12$ for $\lambda\le1$; so $\ln\cE\ge\ln\cE_\infty-4s$ for
+$s\le\frac14$. Hence $2\beta+\ln\cE\ge(2\beta_\infty+\ln\cE_\infty)(ds)-6s$ on $[0,\theta/d]$;
+integrate.
+\end{proof}
+
+\begin{proposition}\label{prop:rowA}
+Fix $\theta\in(0,1)$. For $d_0(\theta)\le d\le n$ and all large $n$,
+\[H(\sigma_i\mid\sigma_1,\dots,\sigma_{i-1})\le n(\ln d-1)+\big(K_0^*-I(\theta)\big)\frac nd+\ln d
++O_\theta\Big(1+\frac n{d^2}\Big).\]
+\end{proposition}
+\begin{proof}
+Proposition~\ref{prop:trunc} with $s_0=\theta/d$. By Lemmas~\ref{lem:K0} and \ref{lem:I},
+$n\int_{s_0}^1(2\beta+\ln\cE)=n\tau_d-n\int_0^{s_0}\le n(\ln d-1)+(K_0^*-I(\theta))\frac nd+O(\frac
+n{d^2})$. By Lemmas~\ref{lem:exch}, \ref{lem:A} and \eqref{eq:Q0},
+$A_d\,\E Q+A_d^0\,\E Q^0\le\ln d+O(1+\ell_n/d)=\ln d+O(1+n/d^2)$ by \eqref{eq:elln}. The last term is bounded by Corollary~\ref{cor:alt}.
+\end{proof}
+\subsection{Dense rows: the predictor $N/|U|$}\label{ss:dense}
+
+\begin{proposition}[dense row bound]\label{prop:dense}
+For a uniformly random Latin square and $4\le d\le n$, $d=n-i+1$,
+\[H(\sigma_i\mid\sigma_1,\dots,\sigma_{i-1})\le n(\ln d-1)+\ln d-\tfrac12\ln n+29\,\frac nd .\]
+\end{proposition}
+Compared with Proposition~\ref{prop:row} the constant of $n/d$ is worse but the logarithmic term
+is $\ln d-\frac12\ln n$ instead of $\ln d$. For $d=n$ the bound reads $n(\ln n-1)+\frac12\ln
+n+O(1)$, which is $\ln n!+O(1)$.
+
+We need $e_3=\E\frac1{3+B_{d-3}}$, a version of Lemma~\ref{lem:cov} for unequal lengths, and
+some identities.
+
+\begin{lemma}\label{lem:cov2}
+In Lemma~\ref{lem:cov} let $|I_j|=k_j$, $j=1,2$, with $|I_1\cap I_2|=c$. Then
+\[\big|\E f_1(S_1)f_2(S_2)-\E f_1(B_{k_1})\,\E f_2(B_{k_2})\big|\le
+c\,s(1-s)\sqrt{\E\,\Delta f_1(B_{k_1-1})^2\ \E\,\Delta f_2(B_{k_2-1})^2}.\]
+\end{lemma}
+\begin{proof}
+The proof of Lemma~\ref{lem:cov} applies verbatim, with $S_1'$ distributed as $B_{k_1-1}$ and
+$T$ as $B_{k_2-1}$.
+\end{proof}
+
+\begin{lemma}\label{lem:binid}
+Let $d\ge4$ and $s\in(0,1)$.
+\begin{enumerate}
+\item[(i)] $(d-1)s\,e_2=1-e_1$ and $(d-2)s\,e_3=1-2e_2$.
+\item[(ii)] $0\le e_1-e_2\le\frac{1-s}{(d-1)d\,s^2}$ and
+$0\le e_2-e_3\le\frac{1-s}{(d-2)(d-1)s^2}$.
+\item[(iii)] $\kappa_3:=\E\frac1{(3+B_{d-4})^2(4+B_{d-4})^2}\le\kappa\le\kappa_0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) $\E[B_k\,g(B_k)]=ks\,\E\,g(1+B_{k-1})$; take $g(j)=\frac1{1+j}$, $k=d-1$, and
+$g(j)=\frac1{2+j}$, $k=d-2$. (ii) Write $B_{d-1}=B_{d-2}+\xi$ with $\xi$ an independent
+Bernoulli$(s)$ variable: $\frac1{1+B+\xi}-\frac1{2+B}=\frac{1-\xi}{(1+B)(2+B)}$, so
+$e_1-e_2=(1-s)\,\E\frac1{(1+B_{d-2})(2+B_{d-2})}=(1-s)\frac{\Pr[B_d\ge2]}{(d-1)d\,s^2}$. In the
+same way $e_2-e_3=(1-s)\,\E\frac1{(2+B_{d-3})(3+B_{d-3})}\le
+(1-s)\,\E\frac1{(1+B_{d-3})(2+B_{d-3})}\le\frac{1-s}{(d-2)(d-1)s^2}$. (iii)
+$B_{d-3}$ is stochastically at most $B_{d-4}+1$ and $j\mapsto\frac1{(2+j)^2(3+j)^2}$ is
+decreasing, which gives $\kappa\ge\kappa_3$; similarly $\kappa_0\ge\kappa$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:dense}]
+Let $G$, $\sigma$, $u$, $s$, $\xi$, $M_w$, $N$, $Z$, $w_0$, $W$ be as in Step~1 of the proof of
+Proposition~\ref{prop:row}, put $\xi_u=1$ and $T=|U|=\sum_{x\in C}\xi_x$. For $w\in W$ let
+$c_w=|\{w'\in W\setminus\{w\}:\pi(w')\sim w\}|$, and let $c_0$ be as in Step~4 there; so
+$\sum_u\sum_{w\in W}c_w=Q$ and $\sum_uc_0=Q^0$.
+
+\emph{Step A.} Write $\ln Z=\ln N-\ln T+\ln\frac{ZT}N$. Here $\E\ln N=\beta(s)$, and
+$\E\ln T=\beta_n(s):=\E\ln(1+B_{n-1})$, with $\int_0^1\beta_n\,ds=\frac{\ln n!}n$. By
+\eqref{eq:gibbs} and Jensen's inequality for the average over $(P,G,\sigma)$, $u$ and $\xi$,
+\begin{equation}\label{eq:dense1}
+H(\sigma\mid P)\le\frac{2n}d\ln d!-\ln n!+n\int_0^1\ln\Xi(s)\,ds,\qquad
+\Xi(s)=\frac1n\sum_u\E\Big[\frac{ZT}{N}\Big].
+\end{equation}
+
+\emph{Step B.} For $w\in N(u)$ let $T'_w=\sum_{x\notin N(w)}\xi_x$, so $T=M_w+T'_w$. Then
+$ZT=\sum_{w\in A}\frac{M_w+T'_w}{M_w}=N+\sum_{w\in A}\frac{T'_w}{M_w}$, that is
+\begin{equation}\label{eq:dense2}
+\frac{ZT}N=1+\frac{T'_{w_0}}{N\,M_{w_0}}+\sum_{w\in W}\xi_{\pi(w)}\frac{T'_w}{N\,M_w}.
+\end{equation}
+
+\emph{Step C: the terms $w\in W$.} Condition on $\xi_{\pi(w)}=1$ (probability $s$). Then $N-2$
+and $M_w-2$ are sums of $d-2$ of the remaining variables each, over $\pi(W\setminus\{w\})$ and
+$N(w)\setminus\{u,\pi(w)\}$, sharing $c=c_w$ of them. $T'_w$ is a sum over the $n-d$ columns
+outside $N(w)$: $d-2-c$ of them belong to the index set of $N$ and $n-2d+2+c$ to neither index
+set. For a column $x$ of the second kind, $\E[\xi_x/(NM_w)]=s\,\E\frac1{NM_w}\le s(e_2^2+c\,s(1-s)\kappa)$ by
+Lemma~\ref{lem:cov}. For $x$ of the first kind, condition on $\xi_x=1$: then $N-3$ is a sum of
+$d-3$ variables sharing $c$ with $M_w-2$, and Lemma~\ref{lem:cov2} with $f_1=\frac1{3+\cdot}$,
+$f_2=\frac1{2+\cdot}$ and Lemma~\ref{lem:binid}(iii) give
+$\E[\xi_x/(NM_w)]\le s(e_3e_2+c\,s(1-s)\kappa)$. Adding up and using
+$(d-2)s\,e_3=1-2e_2$, $c\ge0$ and $e_3\le e_2$,
+\[\E\Big[\frac{T'_w}{NM_w}\,\Big|\,\xi_{\pi(w)}=1\Big]\le
+e_2\big[s(n-2d+2)e_2+1-2e_2\big]+c_w\,s\big[e_2(e_2-e_3)+s(1-s)(n-d)\kappa\big].\]
+
+\emph{Step D: the term $w_0$.} In the same way ($N-1$ and $M_{w_0}-1$ have $d-1$ variables each,
+sharing $c_0$; $T'_{w_0}$ has $d-1-c_0$ variables in the index set of $N$ and $n-2d+1+c_0$
+outside; $(d-1)s\,e_2=1-e_1$; $\sqrt{\kappa\kappa_0}\le\kappa_0$),
+\[\E\Big[\frac{T'_{w_0}}{NM_{w_0}}\Big]\le
+e_1\big[s(n-2d+1)e_1+1-e_1\big]+c_0\,s\big[e_1(e_1-e_2)+s(1-s)(n-d)\kappa_0\big].\]
+
+\emph{Step E.} Sum \eqref{eq:dense2}, using $(d-1)s\,e_2=1-e_1$ for the $d-1$ terms $w\in W$:
+$\E_\xi\big[\frac{ZT}N\big]\le\Phi+c_0\,a_0+\big(\sum_{w\in W}c_w\big)a$, where
+\begin{gather*}
+\Phi(s)=1+e_1\big[1-e_1+s(n-2d+1)e_1\big]+(1-e_1)\big[1-2e_2+s(n-2d+2)e_2\big],\\
+a_0(s)=s\big[e_1(e_1-e_2)+s(1-s)(n-d)\kappa_0\big],\qquad
+a(s)=s^2\big[e_2(e_2-e_3)+s(1-s)(n-d)\kappa\big],
+\end{gather*}
+and $a_0,a\ge0$. Averaging over $u$ and $(G,\sigma)$ with $P=(\sigma_1,\dots,\sigma_{i-1})$ and
+using Lemma~\ref{lem:exch} ($\E Q\le d^3+d^2$, $Q^0\le n(d-1)$; Theorem~\ref{thm:inter} is not
+needed), $\Xi\le\Psi:=\Phi+(d-1)a_0+\frac{d^3+d^2}n\,a$.
+
+\emph{Step F: estimates.} Put $m=ds$, $\rho=n/d$, $\delta=d/n$. We claim
+\begin{equation}\label{eq:Psi}
+\Psi\le\rho\,(3+m)^3\ \ (0<s<1),\qquad
+\Psi\le\rho\Big[1-\frac{1-\delta}m+\frac{11}{m^2}+\frac{11}d\Big]\ \ (m\ge2).
+\end{equation}
+For the first: $e_1\le1$, $e_2\le\frac12$, $e_2(e_2-e_3)\le\frac14$, $\kappa\le\frac1{36}$,
+$\kappa_0\le\frac14$ and $sn=m\rho$ give $\Phi\le3+2m\rho$, $(d-1)a_0\le m(1+\frac{m\rho}4)$,
+$\frac{d^3+d^2}na\le\frac{m^2}{2\rho}+\frac{m^3}{18}$. For the second, expanding $\Phi$ with
+$s(d-1)(1-e_1)e_2=(1-e_1)^2$,
+\[\Phi=1+2e_1-2e_1^2-(2-s)(1-e_1)e_2-(d-1)s\,e_1^2+s(n-d)\,\cE .\]
+For $m\ge2$ we have $\frac{1-e^{-m}}m\le e_1\le\frac1m\le\frac12$ and $2e^{-m}\le\frac1m$, hence
+$2e_1-2e_1^2\le\frac2m$; $(1-e_1)e_2\ge\frac1m-\frac2{m^2}$, so
+$(2-s)(1-e_1)e_2\ge\frac2m-\frac1d-\frac4{m^2}$; $(d-1)s\,e_1^2\ge\frac1m-\frac1{md}-\frac1{m^2}$;
+and, by \eqref{eq:E}, $\cE\le\frac1m\big[1-\frac1m+\frac2{m^2}+\frac1{d-1}\big]$. With
+$s(n-d)=m(\rho-1)$,
+\[\Phi\le(\rho-1)\Big[1-\frac1m+\frac2{m^2}+\frac1{d-1}\Big]+1-\frac1m+\frac5{m^2}+\frac2d
+\le\rho\Big[1-\frac1m+\frac5{m^2}+\frac3d\Big].\]
+By Lemma~\ref{lem:binid}(ii), \eqref{eq:kappa} and $e_1\le\frac1m$:
+$(d-1)a_0\le\frac1{m^2}+\frac{6(n-d)}{d(d+1)(d+2)s^2}\le\frac{6\rho}{m^2}$, and, with
+$e_2\le\frac1{(d-1)s}$,
+\[\frac{d^3+d^2}n\,a\le\frac{1-s}s\cdot\frac d{n(d-1)(d-2)}\Big[\frac{d(d+1)}{d-1}+n-d\Big]
+\le\frac1m+\frac8d=\rho\,\frac\delta m+\frac8d .\]
+Adding the three bounds gives \eqref{eq:Psi}.
+
+\emph{Step G.} By \eqref{eq:Psi} and $\ln(1+x)\le x$:
+$\int_0^{2/d}\ln\Psi\le\frac2d(\ln\rho+3\ln5)$ and
+$\int_{2/d}^1\ln\Psi\le(1-\frac2d)\ln\rho-\frac{1-\delta}d\ln\frac d2+\frac{33}{2d}$, so
+\[\int_0^1\ln\Psi\,ds\le\ln\frac nd-\Big(\frac1d-\frac1n\Big)\ln d+\frac{27}d .\]
+Insert this in \eqref{eq:dense1} and use $\ln d!\le d\ln d-d+\frac12\ln(2\pi d)+\frac1{12d}$,
+$\ln n!\ge n\ln n-n+\frac12\ln(2\pi n)$:
+\[H(\sigma_i\mid\sigma_{<i})\le n(\ln d-1)+\ln d-\tfrac12\ln(2\pi n)+\frac nd\Big(\ln2\pi+27+\frac1{6d}\Big).\qedhere\]
+\end{proof}
+
+A direct numerical evaluation of $d\,\big(\int_0^1\ln\Psi-\ln\frac nd+(\frac1d-\frac1n)\ln
+d\big)$ for $n\le2000$ and $d/n\in[0.05,1]$ gives values in $[0,1.4]$, consistent with the
+bound $27$ (which is not optimized).
+
+\subsection{Summing over the rows}
+
+\begin{proposition}\label{thm:improved}
+For all fixed $\theta,\eta\in(0,1)$,
+\[\ln L_n\ \le\ n^2(\ln n-2)+\big(1+K_0^*-I(\theta)+\tfrac\eta2\big)\,n\ln n+O_{\theta,\eta}(n).\]
+\end{proposition}
+\begin{proof}
+Use \eqref{eq:chain}. For the rows with $d\ge\eta n$ apply
+Proposition~\ref{prop:dense}: since $\ln d\le\ln n$, the terms $\ln d-\frac12\ln n$ sum to at most
+$\frac{1-\eta}2n\ln n+\ln n$, and $\sum_{d\ge\eta n}29n/d=O_\eta(n)$. For the rows with
+$d_0(\theta)\le d<\eta n$ apply Proposition~\ref{prop:rowA}: the terms $\ln d$ sum to at most
+$\eta\,n\ln n$, the terms $(K_0^*-I(\theta))\frac nd$ to at most $(K_0^*-I(\theta))\,n\ln
+n+O(n)$, and the error terms to $O_\theta(n)$. The $O_\theta(1)$ rows with $d<d_0(\theta)$ are
+bounded by Br\'egman's theorem, $n(\ln d-1)+O_\theta(n)$ each. Finally
+$\sum_dn(\ln d-1)=n^2(\ln n-2)+\frac12n\ln n+O(n)$. The coefficient of $n\ln n$ is
+$\frac12+\frac{1-\eta}2+\eta+K_0^*-I(\theta)=1+K_0^*-I(\theta)+\frac\eta2$.
+\end{proof}
+Proposition~\ref{thm:improved} is not used below, but the proof of Theorem~\ref{thm:transfer}
+sums over the rows in the same way.
+
+\begin{remark}[where the remaining excess sits]\label{rem:excess}
+After Proposition~\ref{prop:dense} the rows with $d\ge\eta n$ contribute $\frac12n\ln n$, which
+is what the lower bound of Proposition~\ref{prop:lower} gives for them. The whole remaining
+excess, $K_0^*-I(1)-\frac12\approx1.25$, is the constant in front of $n/d$ on the rows with
+$n^{o(1)}\le d\le n^{1-o(1)}$: Proposition~\ref{prop:rowA} has $K_0^*-I(\theta)$ where the lower
+bound has $\frac12$.
+\end{remark}
+
+\section{Local rules: a transfer theorem}\label{sec:transfer}
+
+The rule $q\propto1/M_w$ of Proposition~\ref{prop:row} looks one step around the column $u$, and
+it is wasteful when few columns are unrevealed. We now allow, on the range $ds=O(1)$, any rule
+that looks a bounded number of steps around $u$, and show that it costs, in the leftover graph of a random Latin square and on the range
+$ds=O(1)$, what it costs on a tree. No sign or concavity property of the rule is used: all short
+cycles near $u$ are paid for by first moments.
+
+\subsection{Local rules and the coupling with the tree}
+
+Fix $(G,\sigma,u)$ and $s$ as in Step~1 of the proof of Proposition~\ref{prop:row}, and put
+$\xi_u=1$. Let $\tilde G$ be the universal cover of $G$ at $u$: its vertices are the
+non-backtracking walks in $G$ from $u$, each adjacent to its one-step extensions, and $\phi$ maps
+a walk to its end vertex. $\tilde G$ is the $d$-regular tree, with root $o$ (the empty walk);
+$\phi$ is bijective on neighbourhoods, so $\tilde\sigma=\phi^{-1}(\sigma)$ is a perfect matching
+of $\tilde G$. Vertices are \emph{column} or \emph{symbol vertices} according to their image;
+the \emph{partner} of a vertex is its $\tilde\sigma$-neighbour; depth is the distance from $o$.
+Given $\eta\in\{0,1\}^{\{\text{column vertices}\}\setminus\{o\}}$, a symbol vertex is
+\emph{available} if its partner is $o$ or has $\eta=1$.
+
+\emph{Exploration $\mathrm{Expl}_r(\eta)$.} Start with $R=\{o\}$ and process the column vertices
+of $R$ in a fixed order. For a column vertex $\tau\in R$ of depth $<r$ and each child $v$ of
+$\tau$: if the partner of $v$ is not $\tau$, it is a child $\tau'$ of $v$; \emph{consult}
+$\eta_{\tau'}$. For each available $v$ of depth $<r$, consult all children of $v$ not yet
+consulted, and put those with $\eta=1$ into $R$. The \emph{outcome} is the rooted tree spanned
+by $R$ and the available symbol vertices found, with a mark on the partner of $o$.
+
+(a) A column vertex $\tau$ is consulted if and only if $\eta=1$ on the set $\mathrm{Req}(\tau)$
+consisting of the column vertices $\ne o$ strictly between $o$ and $\tau$ and of the partners
+of the symbol vertices on the path from $o$ to $\tau$ that are children of these symbol vertices
+and different from $\tau$.
+
+(b) For $\eta=\xi\circ\phi$ the unmarked outcome is the unfolding to depth $r$ at $u$ of the
+residual graph $G[U\cup\sigma(U)]$, hence a function of $(G,t,\sigma|_R)$; the children of its
+root are the lifts of the symbols in $A$, and the marked one is the lift of $\sigma(u)$.
+
+A \emph{local rule of radius $r$} is a map $\psi$ which assigns to every finite rooted tree a
+probability distribution on the children of its root. Its cost on a marked tree is
+$\Psi=-\ln\psi(\text{marked child})\in[0,\infty]$. For $\epsilon\in(0,1)$ the
+\emph{$\epsilon$-mixed rule} guesses $\sigma(u)=w\in A$ with probability
+$q(w)=(1-\epsilon)\,\psi(\tilde w)+\epsilon/|A|$, $\psi$ being evaluated on the unmarked outcome
+for $\eta=\xi\circ\phi$. By (b) it may be used in Gibbs' inequality, and
+\[-\ln q(\sigma(u))\le\Psi_\epsilon:=\min\Big(\Psi+\ln\frac1{1-\epsilon},\ \ln\frac{|A|}\epsilon\Big).\]
+\emph{Tree model:} $\eta'$ i.i.d.\ Bernoulli$(s)$ on the column vertices $\ne o$ of the
+$d$-regular tree with a perfect matching (unique up to isomorphism); put
+$C^{\psi,\epsilon}_d(s)=\E\,\Psi_\epsilon(\mathrm{Expl}_r(\eta'))$.
+
+\begin{lemma}[coupling]\label{lem:couple}
+For $\eta=\xi\circ\phi$ there are i.i.d.\ Bernoulli$(s)$ variables $(\eta'_\tau)$ and an event
+$\mathrm{bad}$ such that $\mathrm{Expl}_r(\eta)=\mathrm{Expl}_r(\eta')$ outside $\mathrm{bad}$ and
+\[\Pr[\mathrm{bad}]\le\sum_{\tau\ne o:\,\phi(\tau)=u}s^{|\mathrm{Req}(\tau)|}
++2\sum_{\tau\ne\tau':\,\phi(\tau)=\phi(\tau')}s^{|\mathrm{Req}(\tau)\cup\mathrm{Req}(\tau')\cup\{\tau\}|},\]
+the sums being over column vertices of depth $\le r+1$ (ordered pairs in the second). Hence
+$\E_\xi[-\ln q(\sigma(u))]\le C_d^{\psi,\epsilon}(s)+\E\big[\ln\frac{|A|}\epsilon\mathbf 1_{\mathrm{bad}}\big]$.
+\end{lemma}
+\begin{proof}
+Run the exploration and answer its consultations one by one. If the $j$-th consulted vertex
+$\tau_j$ has an image $x\ne u$ which is not the image of an earlier consulted vertex, answer
+$\eta'_{\tau_j}=\xi_x$; otherwise ($\tau_j$ is a \emph{repeat}) answer with a new independent
+Bernoulli$(s)$ variable $\zeta_j$. Unconsulted vertices get new variables. Since $\tau_j$ is a
+function of the earlier answers, each answer is Bernoulli$(s)$ and independent of the earlier
+ones, so $\eta'$ is i.i.d. Let $\mathrm{bad}$ be the event that some repeat $\tau_j$ has
+$\phi(\tau_j)=u$, or $\xi_{\phi(\tau_j)}=1$, or $\zeta_j=1$. Outside $\mathrm{bad}$ the
+explorations of $\eta$ and $\eta'$ consult the same vertices with the same answers (both
+answers are $0$ at a repeat). If $\tau$ is a repeat with image $x\ne u$ and $\tau'$ the first
+consulted vertex with image $x$, then $\eta'_{\tau'}=\xi_x$, both are consulted in the
+exploration of $\eta'$, and $\eta'_\tau=1$ or $\eta'_{\tau'}=1$; by (a) this has probability at
+most $s^{|\mathrm{Req}(\tau)\cup\mathrm{Req}(\tau')\cup\{\tau\}|}+s^{|\mathrm{Req}(\tau)\cup\mathrm{Req}(\tau')\cup\{\tau'\}|}$.
+A repeat with image $u$ is consulted with probability $s^{|\mathrm{Req}(\tau)|}$. The last claim
+holds because $0\le-\ln q(\sigma(u))\le\Psi_\epsilon\le\ln\frac{|A|}\epsilon$.
+\end{proof}
+
+\subsection{Paying for the repeats}
+
+A \emph{pattern} is a pair $(k,E)$, $k\ge2$, where $E$ is a set of ordered pairs $(a,b)$ of
+distinct elements of $\{0,\dots,k-1\}$ such that the multigraph on $\{0,\dots,k-1\}$ with edges
+$\{a,b\}$, $(a,b)\in E$, is connected, and $|E|\ge k$. A \emph{copy} in $(G,\sigma)$ is a
+$k$-tuple of distinct columns $(c_0,\dots,c_{k-1})$ with $c_a\sim\sigma(c_b)$ in $G$ for all
+$(a,b)\in E$; $N_{k,E}(G,\sigma)$ is the number of copies.
+
+\begin{lemma}\label{lem:patterns}
+There are a finite set $\mathcal P_r$ of patterns with $k\le2r+3$ and a constant $c_r$ such that
+for all $(G,\sigma)$ and $s$:
+$\ \sum_{u\in C}\Pr_u[\mathrm{bad}]\le c_r\sum_{(k,E)\in\mathcal P_r}s^{k-1}N_{k,E}(G,\sigma)$.
+\end{lemma}
+\begin{proof}
+Take a term of Lemma~\ref{lem:couple}, given by $\tau\ne\tau'$ with common image $x$ (in the
+first sum $\tau'=o$, $x=u$). They are distinct non-backtracking walks $\omega,\omega'$ from $u$ to
+$x$ of length $\le r+1$. Let $V$ be the set of columns formed by $u$, the columns on
+$\omega\cup\omega'$ and $\pi(v)$ for the symbols $v$ on $\omega\cup\omega'$; $k=|V|$. Let $F$ be
+the set of edges outside $\sigma$ traversed by the walks; each is $(c,\sigma(c'))$ with
+$c\ne c'$ in $V$. The graph on $V\cup\sigma(V)$ with edge set $F\cup\{(c,\sigma(c)):c\in V\}$
+is connected, has $2k$ vertices and contains a cycle (two distinct non-backtracking walks with
+the same end points do not fit in a tree); so $k+|F|\ge2k$. Contracting the $\sigma$-edges and
+numbering $V$ with $u\mapsto0$ gives a pattern with $|E|=|F|\ge k$ and a copy of it with
+$c_0=u$. Every column of $V\setminus\{u,x\}$ is the image of a vertex of
+$\mathrm{Req}(\tau)\cup\mathrm{Req}(\tau')$: a column on a walk is a column ancestor, and for a
+symbol $v$ on a walk between consecutive columns $c,c'$, $\pi(v)$ is $c$, or $c'$, or the image
+of the partner-child of the lift of $v$. So the exponent in Lemma~\ref{lem:couple} is at least
+$k-1$. The pair $(\tau,\tau')$ is determined by $u$, the copy and the two walks inside the
+pattern.
+\end{proof}
+
+\begin{lemma}\label{lem:patcount}
+For a uniformly random Latin square, $G_i,\sigma_i$, $d=n-i+1$ as in Section~3, and a pattern
+$(k,E)$,
+\[\E\,N_{k,E}(G_i,\sigma_i)\le B_{|E|}\Big(d^k+n\,d^{k-2}+\frac{4d^{k-1}}{n^2}\,\E\,I(X)\Big),\]
+where $B_j$ is the number of partitions of a $j$-set. By Theorem~\ref{thm:inter} this is at most
+$B_{|E|}(d^k+nd^{k-2}+2000\,d^{k-1}\ell_n)$.
+\end{lemma}
+\begin{proof}
+As in the proof of Lemma~\ref{lem:altcount}, fix $\mathcal D$ and $M$; a copy in $(K_{n,n},M)$
+whose edges $(c_a,M(c_b))$ lie in exactly $m$ rows (all $\ne M$) is a copy in $(G_i,\sigma_i)$
+with $\sigma_i=M$ with probability at most $\frac1n(d/n)^m$. Fix the partition $\varpi$ of $E$
+into classes of edges in the same row, with $m$ classes. Note that if $c_a$ is known and the
+edge $(a,b)$ or $(b,a)$ has the known row $\rho$, then $c_b=M^{-1}\rho(c_a)$ or
+$c_b=\rho^{-1}M(c_a)$.
+
+(i) $m\ge k$: there are at most $n^k$ copies, and $n$ choices of $M$; contribution
+$\le n\cdot n^k\cdot\frac1n(d/n)^m\le d^k$.
+
+(ii) $m\le k-1$ and the pattern stays connected after deleting some class: take a spanning
+tree avoiding it. A copy is determined by $c_0$ and the rows of the $\le m-1$ classes meeting
+the tree: at most $n^m$ copies, contribution $\le d^m\le d^k$.
+
+(iii) $m\le k-2$: any spanning tree gives at most $n^{m+1}$ copies, contribution
+$\le n\,d^m\le n\,d^{k-2}$.
+
+(iv) $m=k-1$ and every class disconnects the pattern: a spanning tree $T$ then has exactly one
+edge in each class. Let $f\in E\setminus T$. For each tree edge $g$ on the cycle of $T+f$,
+$T-g+f$ is a spanning tree and must meet the class of $g$, so $f$ lies in the class of $g$.
+Hence the cycle is $\{f,g\}$ with $f=(a,b)$, $g=(b,a)$, and the edges $(c_a,M(c_b))$,
+$(c_b,M(c_a))$ lie in one row $\rho$: the rows $M,\rho$ and the columns $c_a,c_b$ form an
+intercalate. Given $M$ there are at most $2I_M$ choices of $(\rho,c_a,c_b)$, where $I_M$ is the
+number of intercalates using the row $M$, $\sum_MI_M=2I$, and the rest of the copy is determined
+by the rows of the other $k-2$ tree edges. Contribution
+$\le\sum_M2I_Mn^{k-2}\cdot\frac1n(d/n)^{k-1}=4I\,d^{k-1}/n^2$.
+\end{proof}
+
+\begin{lemma}\label{lem:payment}
+For fixed $r,\Lambda,\epsilon$ there is $c$ such that for a uniformly random Latin square, all
+large $n$ and all $d\le n$,
+\[\E\sum_{u\in C}\int_0^{\Lambda/d}\E_\xi\Big[\ln\frac{|A|}\epsilon\,\mathbf 1_{\mathrm{bad}}\Big]ds
+\le c\Big(\sqrt{n/d}+n\,d^{-3/2}\Big).\]
+\end{lemma}
+\begin{proof}
+By Lemmas~\ref{lem:patterns}, \ref{lem:patcount} and $\int_0^{\Lambda/d}s^{k-1}ds=\Lambda^k/(kd^k)$:
+$\E\sum_u\int_0^{\Lambda/d}\Pr_u[\mathrm{bad}]\,ds\le c'(1+n/d^2+\ell_n/d)\le c'''(1+n/d^2)$, by
+\eqref{eq:elln}. Since $|A|-1$ is
+$\Bin(d-1,s)$, $\E\ln^2(|A|/\epsilon)\le2\ln^2\frac1\epsilon+2(\lambda+\lambda^2)$, and
+$\sum_u\int_0^{\Lambda/d}\E\ln^2(|A|/\epsilon)\,ds\le c''n/d$. Apply the Cauchy--Schwarz
+inequality.
+\end{proof}
+
+\subsection{The tree constants and the theorem}
+
+In the tree model the outcome of the exploration is a multitype Galton--Watson tree cut at depth
+$r$. The marked child of the root has $\Bin(d-1,s)$ children (columns for which it is available
+but which are not its partner; call such columns \emph{choosers}). Every other available symbol
+has its partner as a child and $\Bin(d-2,s)$ further children, all choosers. A chooser has its
+own partner symbol, whose other children are again $\Bin(d-1,s)$ choosers, and $\Bin(d-2,s)$
+other available symbols. A column that is the partner of its parent has $\Bin(d-1,s)$ available
+symbols. The root has the marked child and $\Bin(d-1,s)$ other available symbols. All these
+numbers are independent. The \emph{Poisson tree} $\mathcal T_\lambda$ is the same with every
+binomial replaced by a Poisson variable of mean $\lambda$;
+$C^\psi_\infty(\lambda)=\E\,\Psi(\mathcal T_\lambda)$ and
+$C^{\psi,\epsilon}_\infty(\lambda)=\E\,\Psi_\epsilon(\mathcal T_\lambda)\le C^\psi_\infty(\lambda)+\ln\frac1{1-\epsilon}$.
+Let $\Phi_d=2\beta+\ln\cE$ and $\Phi_\infty(\lambda)=2\beta_\infty(\lambda)+\ln\cE_\infty(\lambda)$,
+so that $I(\theta)=\int_0^\theta\Phi_\infty$.
+
+\begin{lemma}[binomial and Poisson]\label{lem:pois}
+Let $d\ge3$, $s\in(0,1)$, $\lambda=ds$.\\
+(i) For $k\in\{d-1,d-2\}$, a $\Bin(k,s)$ variable and a Poisson variable of mean $\lambda$ can be
+coupled so that they differ with probability at most $s(\lambda+2)$.\\
+(ii) For $\Lambda\ge1$, $d\ge2\Lambda(1+\Lambda)$ and $s\le\Lambda/d$:
+$\Phi_d(s)\ge\Phi_\infty(ds)-(4+2\Lambda)s$.\\
+(iii) For fixed $r,\Lambda,\epsilon$ there is $c$ with
+$|C^{\psi,\epsilon}_d(s)-C^{\psi,\epsilon}_\infty(ds)|\le c\sqrt s$ for $s\le\Lambda/d$.
+\end{lemma}
+\begin{proof}
+(i) A Bernoulli$(s)$ and a Poisson$(s)$ variable can be coupled to differ with probability
+$s(1-e^{-s})\le s^2$; so $\Bin(k,s)$ and a Poisson variable of mean $ks$ differ with probability
+at most $ks^2$, and adding an independent Poisson variable of mean $(d-k)s\le2s$ changes the
+latter with probability at most $2s$.
+(ii) By the proof of Lemma~\ref{lem:I}, $\beta(s)\ge\beta_\infty(ds)-s\ln2$
+and $\cE(s)\ge\cE_\infty(\lambda)-s$; and $\cE_\infty\ge\frac1{1+\lambda}$, so
+$\cE\ge\cE_\infty(1-s(1+\Lambda))$ with $s(1+\Lambda)\le\frac12$, whence
+$\ln\cE\ge\ln\cE_\infty-2(1+\Lambda)s$.
+(iii) Couple the offspring numbers of the two trees by (i), independently. The tree cut at depth
+$r$ has bounded expected size, so the two trees differ on an event $D$ of probability $O(s)$;
+$\Psi_\epsilon\le\ln\frac{|A|}\epsilon$ has bounded second moment in both models; apply the
+Cauchy--Schwarz inequality to $\E[(\Psi_\epsilon+\tilde\Psi_\epsilon)\mathbf 1_D]$.
+\end{proof}
+
+\begin{lemma}[frame]\label{lem:frame}
+In the setting of Proposition~\ref{prop:row}, let $0\le s_0<s_1\le1$, and for every column $u$
+and every time $t_u=1-s$ with $s_0<s<s_1$ let $q$ be a probability distribution on $A$ that is
+determined by $(G,t,\sigma|_R)$. Then
+\[H(\sigma\mid P)\le\E\sum_{u\in C}\int_{s_0}^{s_1}\E_\xi\big[-\ln q(\sigma(u))\big]\,ds
++n\int_{s_1}^1\Phi_d\,ds+A_d\,\E Q+A_d^0\,\E Q^0+\ln2\sum_{\ell\ge2}s_0^\ell\,\E\,a_\ell(G,\sigma).\]
+\end{lemma}
+\begin{proof}
+As in the proof of Proposition~\ref{prop:trunc}, except that a column $u$ with
+$s_0<1-t_u<s_1$ is guessed by $q$; Gibbs' inequality applies because $q$ is determined by what
+has been revealed. The columns with $1-t_u\ge s_1$ are bounded by Steps~1--5 of the proof of
+Proposition~\ref{prop:row}, for each $s$ separately, and the integrands are non-negative.
+\end{proof}
+
+\begin{theorem}[transfer]\label{thm:transfer}
+Let $\psi$ be a local rule of radius $r$. For all fixed $0<\theta<1<\Lambda$ and $\epsilon>0$,
+\[\ln L_n\le n^2(\ln n-2)+\big(1+\kappa_\psi(\theta,\Lambda)+\epsilon\big)\,n\ln n+O(n),\qquad
+\kappa_\psi(\theta,\Lambda)=K_0^*-I(\Lambda)+\int_\theta^\Lambda C^\psi_\infty(\lambda)\,d\lambda .\]
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:frame} with $s_0=\theta/d$, $s_1=\Lambda/d$, guessing the
+columns with $s_0\le1-t_u<s_1$ by the $\epsilon'$-mixed rule. By Lemmas~\ref{lem:couple} and
+\ref{lem:payment} and Lemma~\ref{lem:pois}(iii), these columns cost at most
+$\frac nd\int_\theta^\Lambda C_\infty^{\psi,\epsilon'}d\lambda+O(\sqrt{n/d}+nd^{-3/2})$. Further,
+$n\int_{s_1}^1\Phi_d=n\int_{s_0}^1\Phi_d-n\int_{s_0}^{s_1}\Phi_d$, where the first term is
+bounded in the proof of Proposition~\ref{prop:rowA} and the second is at least
+$\frac nd\int_\theta^\Lambda\Phi_\infty-O(n/d^2)$ by Lemma~\ref{lem:pois}(ii). So for
+$d_0\le d\le n$
+\[H(\sigma_i\mid\sigma_{<i})\le n(\ln d-1)+\Big(\kappa_\psi(\theta,\Lambda)+\Lambda\ln\frac1{1-\epsilon'}\Big)\frac nd+\ln d
++O\Big(1+\sqrt{n/d}+\frac n{d^{3/2}}\Big).\]
+Sum over the rows as in the proof of Proposition~\ref{thm:improved};
+$\sum_d(\sqrt{n/d}+nd^{-3/2})=O(n)$. Choose $\epsilon'$ and $\eta$ small.
+\end{proof}
+
+So the coefficient of $n\ln n$ is at most $1+\inf_\psi\kappa_\psi$, a quantity defined on a
+Galton--Watson tree; by Proposition~\ref{prop:lower}, $\kappa_\psi\ge\frac12$ for every local
+rule.
+
+\emph{The cavity rules.} On a rooted tree compute messages from the leaves: a column vertex
+sends the reciprocal of the sum of the messages of its children, and so does a symbol vertex
+($1/0=\infty$, $1/\infty=0$); vertices of depth $r$ send $1$. The radius-$r$ cavity rule guesses
+a child of the root with probability proportional to its message. For $r=2$ the cost is $\ln\big(1+P\sum_{i\le P'}\frac1{1+R_i}\big)$ on the Poisson tree, with independent
+Poisson variables $P,P',R_i$ of mean $\lambda$. Explicit values of $\kappa_\psi$ for $r=2,3$ and
+Monte Carlo estimates for larger $r$ are in \cite{companion}; they are not used here.
+
+\section{The coefficient $\frac32$}\label{sec:programme}
+
+This section proves Theorem~\ref{thm:threehalves}: the coefficient of $n\ln n$ is
+$\frac32$. Nothing in it is used elsewhere. By Theorem~\ref{thm:transfer} the question is the
+value of $\inf_\psi\kappa_\psi$, a quantity defined on a Galton--Watson tree. The first subsection
+identifies the best local rules; after it the tree is replaced by the laws of likelihood ratios,
+and the argument has been formalized in Lean (Remark~\ref{rem:lean}). The numerical statements
+(which are not used in the proofs) refer to scripts in \texttt{research/code} of the
+accompanying notes.
+
+\subsection{The planted matching on the tree}
+
+The types in $\mathcal T_\lambda$ amount to a perfect matching of the tree: call a vertex of
+\emph{type U} if it is matched to its parent and of \emph{type D} if it is matched to a child.
+Comparing with the description in Section~\ref{sec:transfer}: a U-vertex has $\mathrm{Po}(\lambda)$
+children, all of type D; a D-vertex has one child of type U (its partner) and
+$\mathrm{Po}(\lambda)$ children of type D; the root is of type D and its partner is the marked
+child. Order the children of every vertex uniformly at random, let $P_U,P_D$ be the laws of the
+subtree (without types) below a U- and a D-vertex, $\mathcal T^{(r)}$ the tree cut at depth $r$,
+and $p_\lambda(k)=e^{-\lambda}\lambda^k/k!$. For a finite ordered tree $t$ of depth at most $r$
+call a matching of $t$ \emph{admissible} if it covers every vertex of depth $<r$.
+
+\begin{lemma}[the cavity rule is the posterior]\label{lem:posterior}
+Let $r\ge2$. Given $\mathcal T^{(r)}=t$, the matching inside $t$ has conditional law
+proportional to $\lambda^{-|\mu|}$ on the admissible matchings $\mu$ of $t$, and the conditional
+law of the marked child is the guess of the radius-$r$ cavity rule. Moreover, with
+$\ell^{(r)}_v=dP_U^{(r-|v|)}/dP_D^{(r-|v|)}$ the likelihood ratio of the subtree of $v$ cut at depth $r$,
+\begin{equation}\label{eq:ell}
+\ell^{(r)}_v=\frac{\lambda}{\sum_w\ell^{(r)}_w}\quad(|v|<r,\ \text{sum over the children of }v),\qquad
+\ell^{(r)}_v=1\quad(|v|=r),
+\end{equation}
+with values in $[0,\infty]$, and the posterior probability of a child $w$ of the root is
+$\ell^{(r)}_w/\sum_{w'}\ell^{(r)}_{w'}$.
+\end{lemma}
+\begin{proof}
+A vertex of depth $<r$ with $k$ children has this number of children with probability
+$p_\lambda(k)$ if it is of type U, and has it together with a given position of its partner with
+probability $p_\lambda(k-1)\cdot\frac1k=p_\lambda(k)/\lambda$ if it is of type D. Offspring are
+independent, so for an admissible $\mu$
+\[\Pr[\mathcal T^{(r)}=t,\ \text{matching}=\mu]=\prod_{|v|<r}p_\lambda(k_v)\cdot
+\lambda^{-\#\{\text{D-vertices of depth}<r\}},\]
+and the D-vertices of depth $<r$ correspond bijectively to the edges of $\mu$. This proves the
+first claim. The same computation for the subtree of $v$ gives
+$P_D(t_v)/P_U(t_v)=\lambda^{-1}\sum_wP_U(t_w)/P_D(t_w)$, which is \eqref{eq:ell}; a vertex of depth $r$
+carries no factor in either state. The root is matched to $w$ with conditional probability
+proportional to $P_U(t_w)\prod_{w'\ne w}P_D(t_{w'})$, i.e.\ to $\ell^{(r)}_w$. Finally
+$m=\lambda^{-1/2}\ell^{(r)}$ satisfies $m_v=1/\sum_wm_w$ with boundary value $\lambda^{-1/2}$. The map
+$x\mapsto1/\sum x$ is homogeneous of degree $-1$, so replacing the boundary value by $1$
+multiplies all messages at depth $j$ by $\lambda^{\pm1/2}$ with a sign depending only on the
+parity of $r-j$; the children of the root are all multiplied by the same factor, and the guess
+of the cavity rule, which is proportional to the messages of these children, is unchanged.
+\end{proof}
+
+\begin{proposition}\label{prop:bayes}
+\textup{(a)} Let $c_r(\lambda)$ be the cost of the radius-$r$ cavity rule on $\mathcal T_\lambda$.
+Then $c_r(\lambda)=H(\text{marked child}\mid\mathcal T^{(r)}_\lambda)\le C^\psi_\infty(\lambda)$ for every
+rule $\psi$ of radius $r$, $c_r$ is non-increasing in $r$, and with
+$c_*(\lambda):=\lim_rc_r(\lambda)$, for $0<\theta<1<\Lambda$
+\[\inf_\psi\kappa_\psi(\theta,\Lambda)=K_0^*-I(\Lambda)+\int_\theta^\Lambda c_*(\lambda)\,d\lambda .\]
+\textup{(b)} $c_r(\lambda)\le2\lambda^{\lceil r/2\rceil}$ for $\lambda\le1$, and $c_*(\lambda)=0$ for
+$\lambda\le1$.\\
+\textup{(c)} $I(\Lambda)=\Lambda\ln\Lambda-\Lambda+K_0^*+O(1/\Lambda)$ as $\Lambda\to\infty$.
+\end{proposition}
+\begin{proof}
+(a) The cost of a rule is the expectation of minus the logarithm of the probability it gives
+to the marked child. By Lemma~\ref{lem:posterior} the cavity rule is the conditional law given
+$\mathcal T^{(r)}$, so its cost is the conditional entropy, and every other function of
+$\mathcal T^{(r)}$ costs at least as much by Gibbs' inequality. Conditional entropy decreases
+as the conditioning increases, so $c_r$ decreases to a limit $c_*$. Since
+$c_*\le C^\psi_\infty$ for every $\psi$, and $c_r\le c_2\le\E\ln(1+P_\lambda)$
+is integrable on $[\theta,\Lambda]$, monotone convergence gives the formula. (Lemma~\ref{lem:conv}
+identifies $c_*$ in terms of a fixed point.)
+
+(b) Suppose an admissible matching $\mu'$ of $\mathcal T^{(r)}$ matches the root to a child
+$w_1$ other than the marked one. Then $w_1$ is of type D, and its partner $c_1$ (a child of
+$w_1$, of type U) is not covered by $w_1$ in $\mu'$. If $c_1$ has depth $<r$ it is covered by
+$\mu'$ through a child $w_2$, of type D, whose partner $c_2$ is again not covered by $w_2$;
+and so on. So there is a path $o,w_1,c_1,w_2,c_2,\dots$ reaching depth $r$ in which every $w_i$
+is a D-child of its predecessor and $c_i$ is the partner of $w_i$; in particular it contains
+$w_j$ with $j=\lceil r/2\rceil$. Let $E_r$ be the event that such a path exists. The root has
+$N-1\sim\mathrm{Po}(\lambda)$ D-children and every $c_i$ has $\mathrm{Po}(\lambda)$, so
+$\Pr[E_r\mid N]\le(N-1)\lambda^{j-1}$. Outside $E_r$ the posterior is a point mass, and its
+entropy is always at most $\ln N\le N-1$. Hence
+$c_r\le\E[(N-1)^2]\lambda^{j-1}=(\lambda+\lambda^2)\lambda^{j-1}\le2\lambda^j$ for $\lambda\le1$. For
+$\lambda<1$ this gives $c_*=0$; for $\lambda=1$ the paths form a critical Galton--Watson
+process, so $\Pr[E_r]\to0$ and $c_r\le\E[\ln N;E_r]\to0$.
+
+(c) Write $P=P_\Lambda$. Since $\frac d{d\lambda}\Pr[P_\lambda\ge j+1]=p_\lambda(j)$,
+\[\int_0^\Lambda\E\ln(1+P_\lambda)\,d\lambda=\sum_{j\ge0}\ln(1+j)\Pr[P\ge j+1]=\E\ln(P!) .\]
+For $k\ge1$, $\ln k!=k\ln k-k+\frac12\ln(2\pi k)+r_k$ with $0<r_k<\frac1{12k}$. By
+$\E[Pg(P)]=\Lambda\,\E g(P+1)$ we have $\E[P\ln P]=\Lambda\,\E\ln(1+P)$ and
+$\E[P^{-1};P\ge1]\le2\,\E\frac1{1+P}\le\frac2\Lambda$. Let $Y=(1+P)/\Lambda$. For $y\ge\frac12$,
+$|\ln y-(y-1)+\frac12(y-1)^2-\frac13(y-1)^3|\le4(y-1)^4$ by Taylor's formula; $\Pr[Y<\frac12]\le
+e^{-\Lambda/8}$ and there $|\ln Y|\le\ln\Lambda$. The central moments of $P$ of orders $2,3,4$ are
+$\Lambda,\Lambda,3\Lambda^2+\Lambda$, so $\E(Y-1)=\frac1\Lambda$, $\E(Y-1)^2=\frac1\Lambda+O(\Lambda^{-2})$ and
+$\E(Y-1)^3,\E(Y-1)^4=O(\Lambda^{-2})$. Hence $\E\ln(1+P)=\ln\Lambda+\frac1{2\Lambda}+O(\Lambda^{-2})$, and in the
+same way $\E[\ln P;P\ge1]=\ln\Lambda+O(1/\Lambda)$. Together,
+\[2\,\E\ln(P!)=2\Lambda\ln\Lambda-2\Lambda+1+\ln(2\pi\Lambda)+O(1/\Lambda).\]
+By the definition \eqref{eq:JK} of $J$ and \eqref{eq:phi},
+\[\int_0^\Lambda\ln\cE_\infty=J-\int_\Lambda^\infty\varphi-\int_1^\Lambda\Big(\ln\lambda+\frac1\lambda\Big)d\lambda
+=J-(\Lambda\ln\Lambda-\Lambda+1)-\ln\Lambda+O(1/\Lambda).\]
+Add the two displays and use $K_0^*=\ln2\pi+J$.
+\end{proof}
+
+\subsection{The laws of the likelihood ratio}\label{ss:laws}
+
+From here on no tree is used: everything is expressed through the laws of the likelihood ratios
+of Lemma~\ref{lem:posterior}, which are probability measures on the compact interval
+$[0,\infty]$ defined by a recursion. This is also the form in which the argument has been
+formalized (Remark~\ref{rem:lean}). We use the conventions $\lambda/0=\infty$, $\lambda/\infty=0$,
+$e^{-\tau\cdot\infty}=0$ and $\ln(1+\infty)=\infty$.
+
+For a probability measure $\nu$ on $[0,\infty]$ let $S_\lambda(\nu)$ be the law of the sum of
+$N\sim\mathrm{Po}(\lambda)$ independent variables of law $\nu$, and $U_\lambda(\nu)$ the law of
+$\lambda/\sigma$ with $\sigma\sim S_\lambda(\nu)$. Put $\nu^U_0=\nu^D_0=\delta_1$ and
+\begin{equation}\label{eq:rec}
+\nu^U_{j+1}=U_\lambda(\nu^D_j),\qquad
+\nu^D_{j+1}=\text{the law of }\frac\lambda{x+\sigma},\quad x\sim\nu^U_j,\ \sigma\sim S_\lambda(\nu^D_j)\ \text{independent}.
+\end{equation}
+By \eqref{eq:ell} and the description of the types, $\nu^U_j$ and $\nu^D_j$ are the laws of
+$\ell^{(r)}_v$ for a vertex $v$ of depth $r-j$ of type U and of type D. (They depend on $\lambda$;
+we write $\nu^{U}_{j,\lambda}$ when necessary.)
+
+\begin{lemma}[consistency]\label{lem:consistent}
+For every $j$: $\nu^D_j\{\infty\}=0$, and $\nu^U_j(dx)=x\,\nu^D_j(dx)$ on $[0,\infty)$. In
+particular $\nu^U_j\{0\}=0$ and $\int x\,d\nu^D_j\le1$.
+\end{lemma}
+\begin{proof}
+We prove a more general statement, which will be used three times. Let $\kappa_U,\kappa_D$ be
+probability measures on a measurable space $E$ and $L:E\to[0,\infty]$ measurable with
+$\kappa_D\{L=\infty\}=0$ and $\kappa_U=L\cdot\kappa_D$ on $\{L<\infty\}$; call such a triple
+\emph{consistent}. Let $F_k\ge0$ be measurable symmetric functions on $E^k$, $k\ge0$. Then
+\begin{equation}\label{eq:nishimori}
+\begin{aligned}
+&\sum_{k\ge0}p_\lambda(k)\int\!\!\int F_{k+1}(z,y)\,\frac{\lambda}{L(z)+\sum_iL(y_i)}\,
+\kappa_D^{\otimes k}(dy)\,\kappa_U(dz)\\
+&\qquad=\sum_{k\ge0}p_\lambda(k)\int F_k(y)\,\mathbf 1\Big[\sum_iL(y_i)\ne0\Big]\kappa_D^{\otimes k}(dy).
+\end{aligned}
+\end{equation}
+Indeed the term $k=0$ on the right vanishes, and in the term $k+1$ we write
+$\mathbf 1[\sum L\ne0]=\sum_iL(y_i)/\sum L$ (the sum is finite almost surely), use the symmetry
+to replace $\sum_iL(y_i)$ by $(k+1)L(y_0)$, replace $L(y_0)\kappa_D(dy_0)$ by $\kappa_U(dz)$ (where
+$L(z)=\infty$ the integrand on the left is $0$), and use $(k+1)p_\lambda(k+1)=\lambda p_\lambda(k)$.
+
+Now let $g$ map a finite family $y$ to a point of a space $E'$ and let $L'$ on $E'$ satisfy
+$L'(g(y))=\lambda/\sum_iL(y_i)$. Let $\kappa'_U$ be the law of $g(y)$ for $\mathrm{Po}(\lambda)$
+points from $\kappa_D$, and $\kappa'_D$ the law of $g(z,y)$ for one point $z\sim\kappa_U$ and
+$\mathrm{Po}(\lambda)$ points from $\kappa_D$. Then \eqref{eq:nishimori} with
+$F_k=\mathbf 1_s\circ g$ says $\int_sL'\,d\kappa'_D=\kappa'_U(s\cap\{L'<\infty\})$, and
+$\kappa'_D\{L'=\infty\}=0$ because $\kappa_U\{L=0\}=0$. So $(\kappa'_U,\kappa'_D,L')$ is again
+consistent. The lemma is the case $E=E'=[0,\infty]$, $L=L'=\mathrm{id}$, by induction on $j$.
+\end{proof}
+
+\emph{Pairings.} For probability measures $\alpha,\beta,\nu,\nu'$ on $[0,\infty]$ let
+\begin{gather*}K(\alpha,\beta)=\int\!\!\int\ln\Big(1+\frac bx\Big)\alpha(dx)\,\beta(db),\\
+\Psi_\lambda(\nu,\nu')=K\big(U_\lambda(\nu'),S_\lambda(\nu)\big),\qquad
+B_\lambda(\nu,\nu')=\E\ln\Big(1+\frac{\ell\ell'}\lambda\Big),\end{gather*}
+with $\ell\sim\nu$, $\ell'\sim\nu'$ independent; so
+$\Psi_\lambda(\nu,\nu')=\E\ln(1+\sigma\sigma'/\lambda)$ with $\sigma\sim S_\lambda(\nu)$, $\sigma'\sim S_\lambda(\nu')$. Both
+are symmetric. If $\nu,\nu'$ have means at most $1$, then, by $\ln(1+t)\le t$ and $\E\sigma\le\lambda$,
+\begin{equation}\label{eq:PsiB}
+\Psi_\lambda(\nu,\nu')\le\lambda,\qquad B_\lambda(\nu,\nu')\le\frac1\lambda .
+\end{equation}
+In the tree of depth $r$ the marked child of the root has likelihood ratio $x\sim\nu^U_{r-1}$
+and the ratios of the other children sum to $\sigma\sim S_\lambda(\nu^D_{r-1})$. By
+Lemma~\ref{lem:posterior} the cavity rule gives the marked child the probability $x/(x+\sigma)$, so
+\begin{equation}\label{eq:cr}
+c_r(\lambda)=\E\ln\Big(1+\frac\sigma x\Big)=K\big(\nu^U_{r-1},S_\lambda(\nu^D_{r-1})\big)
+=\Psi_\lambda\big(\nu^D_{r-1},\nu^D_{r-2}\big)\qquad(r\ge2).
+\end{equation}
+We also put $a_j(\lambda)=B_\lambda(\nu^D_j,\nu^D_{j+1})$ and
+\[G_j(\lambda)=c_{j+1}(\lambda)-\lambda\,a_j(\lambda)\qquad(j\ge1).\]
+
+\subsection{Monotonicity and the limit laws}
+
+Let $M(x)=x/(1+x)\in[0,1]$ and $\rho_j=\frac12(\nu^U_j+\nu^D_j)$. By
+Lemma~\ref{lem:consistent}, $\nu^U_j=2M\rho_j$ and $\nu^D_j=2(1-M)\rho_j$: under $\rho_j$, $M$ is the
+posterior probability of the type U. More generally, for a consistent triple and $f\ge0$,
+\begin{equation}\label{eq:bayes}
+\int M(L)\,f\,d(\kappa_U+\kappa_D)=\int f\,d\kappa_U .
+\end{equation}
+
+\begin{lemma}[convex order]\label{lem:mart}
+Let $\phi$ be convex on $[0,1]$ with bounded one-sided derivatives. Then
+$V^j_\phi(\lambda)=\int\phi(M)\,d\rho_{j,\lambda}$ is non-decreasing in $j$ and non-increasing in $\lambda$.
+\end{lemma}
+\begin{proof}
+\emph{In $j$.} Apply the recursion \eqref{eq:rec} to pairs: let $\pi^U_0,\pi^D_0$ be the laws of
+$(1,\lambda/N)$ and $(1,\lambda/(1+N))$, $N\sim\mathrm{Po}(\lambda)$, and let a parent with children marked
+$(a_i,b_i)$ have the mark $(\lambda/\sum a_i,\lambda/\sum b_i)$. By the proof of
+Lemma~\ref{lem:consistent} (with $L(a,b)=b$) the triple $(\pi^U_j,\pi^D_j,b)$ is consistent, and the
+marginals of $\pi^U_j$ are $\nu^U_j,\nu^U_{j+1}$, those of $\pi^D_j$ are $\nu^D_j,\nu^D_{j+1}$. Let
+$\pi=\frac12(\pi^U_j+\pi^D_j)$. For bounded measurable $g$, by \eqref{eq:bayes} for the pair and for
+its first marginal,
+\[\int g(a)M(b)\,d\pi=\tfrac12\int g\,d\nu^U_j=\int g(a)M(a)\,d\pi .\]
+So $\int g(M(a))\,(M(b)-M(a))\,d\pi=0$, and
+$\phi(M(b))\ge\phi(M(a))+\phi'(M(a))(M(b)-M(a))$ gives $V^{j+1}_\phi\ge V^j_\phi$.
+
+\emph{In $\lambda$.} Let $\lambda'=\lambda+\mu$. Give every vertex, in addition to its children,
+$\mathrm{Po}(\mu)$ \emph{new} children, whose subtrees are independent and have the law of a
+D-subtree for the rate $\lambda'$; mark a vertex by $(a,b)$, where
+$a=\lambda/\sum_{\rm old}a_i$ and $b=\lambda'/(\sum_{\rm old}b_i+Z)$, $Z$ being the sum of the ratios of
+the new children. By superposition of Poisson variables the second marginals of the laws
+$q^U_j,q^D_j$ of the marks are $\nu^U_{j,\lambda'},\nu^D_{j,\lambda'}$; the first marginals are
+$\nu^U_{j,\lambda},\nu^D_{j,\lambda}$; and the triple $(q^U_j,q^D_j,a)$ is consistent, by the same proof
+(the new children have the same law for both types and are integrated out). As before,
+$\int g(M(b))(M(a)-M(b))\,d\tfrac12(q^U_j+q^D_j)=0$, hence $V^j_\phi(\lambda)\ge V^j_\phi(\lambda')$.
+\end{proof}
+
+\begin{lemma}[limit laws]\label{lem:limit}
+For every $\lambda>0$ the measures $\rho_j$ converge weakly on $[0,\infty]$ to a probability
+measure $\rho_\lambda$. Let $\nu^U_\lambda=2M\rho_\lambda$ and $\nu_\lambda=2(1-M)\rho_\lambda$. Then
+$\nu^U_j\to\nu^U_\lambda$ and $\nu^D_j\to\nu_\lambda$ weakly; $\nu_\lambda\{\infty\}=0$,
+$\nu^U_\lambda(dx)=x\,\nu_\lambda(dx)$ on $[0,\infty)$, $\int x\,d\nu_\lambda\le1$;
+\begin{equation}\label{eq:fixed}
+\nu^U_\lambda=U_\lambda(\nu_\lambda),\qquad
+\nu_\lambda=\text{the law of }\frac\lambda{\lambda/\sigma'+\sigma}=\frac{\lambda\sigma'}{\lambda+\sigma\sigma'},\quad
+\sigma,\sigma'\sim S_\lambda(\nu_\lambda)\ \text{independent};
+\end{equation}
+and $V_\phi(\lambda)=\int\phi(M)\,d\rho_\lambda$ is non-increasing in $\lambda$ for every continuous convex
+$\phi$ on $[0,1]$.
+\end{lemma}
+\begin{proof}
+The moments $\int M^n\,d\rho_j$ are non-decreasing in $j$ (Lemma~\ref{lem:mart}) and bounded, so
+they converge. $M$ is a homeomorphism of $[0,\infty]$ onto $[0,1]$, so the polynomials in $M$
+are dense in $C[0,\infty]$; the space of probability measures on $[0,\infty]$ is compact, and
+all cluster points of $(\rho_j)$ have the same moments, so they coincide. The densities $2M$ and
+$2(1-M)$ are continuous, which gives the convergence of $\nu^U_j,\nu^D_j$ and the relation between
+the limits. The map $(x,y_1,\dots,y_k)\mapsto\lambda/(x+\sum y_i)$ is continuous on $[0,\infty]^{k+1}$,
+products of weakly convergent sequences converge, and the Poisson mixture is handled by
+dominated convergence; so \eqref{eq:rec} passes to the limit. The monotonicity of $V_\phi$ follows
+from Lemma~\ref{lem:mart} applied to $\phi(\eta+(1-2\eta)m)$, $\eta\downarrow0$.
+\end{proof}
+
+(In the language of trees, $\nu_\lambda$ and $\nu^U_\lambda$ are the laws of $dP_U/dP_D$ under $P_D$ and
+$P_U$; this is not used.) We define
+\begin{gather*}c_*(\lambda)=\Psi_\lambda(\nu_\lambda,\nu_\lambda),\qquad A(\lambda)=B_\lambda(\nu_\lambda,\nu_\lambda),\\
+F(\lambda,\nu)=\Psi_\lambda(\nu,\nu)-\lambda B_\lambda(\nu,\nu),\qquad G(\lambda)=F(\lambda,\nu_\lambda)=c_*(\lambda)-\lambda A(\lambda).\end{gather*}
+By \eqref{eq:PsiB}, $0\le c_*\le\lambda$, $0\le\lambda A\le1$ and $G\ge-1$. Lemma~\ref{lem:conv} below
+shows that this $c_*$ is the limit of $c_r$, as in Proposition~\ref{prop:bayes}.
+
+\subsection{Laplace form}
+
+For $x\in(0,\infty]$ and $b\in[0,\infty)$, Frullani's integral gives
+\begin{equation}\label{eq:frullani}
+\ln\Big(1+\frac bx\Big)=\int_0^\infty e^{-\tau x}\big(1-e^{-\tau b}\big)\frac{d\tau}\tau .
+\end{equation}
+Write $\hat\alpha(\tau)=\int e^{-\tau y}\alpha(dy)$. If $\alpha\{0\}=0$ and $\beta\{\infty\}=0$, then by
+Tonelli's theorem $K(\alpha,\beta)=\int_0^\infty\hat\alpha(1-\hat\beta)\,d\tau/\tau$. For a law $\nu$ with
+$\nu\{\infty\}=0$ let
+\[L_\nu=\hat\nu,\qquad E_\nu=\widehat{S_\lambda(\nu)}=e^{-\lambda(1-L_\nu)},\qquad
+U_\nu=\widehat{U_\lambda(\nu)},\qquad J_\nu(\tau)=\int e^{-\tau\lambda/\ell}\,\nu(d\ell).\]
+Then
+\begin{equation}\label{eq:laplace}
+\Psi_\lambda(\nu,\nu')=\int_0^\infty U_{\nu'}(1-E_\nu)\frac{d\tau}\tau,\qquad
+B_\lambda(\nu,\nu')=\int_0^\infty J_{\nu'}(1-L_\nu)\frac{d\tau}\tau,
+\end{equation}
+and by \eqref{eq:fixed} (if $\ell\sim\nu_\lambda$ then $\lambda/\ell$ is distributed as $x+\sigma$)
+\begin{equation}\label{eq:JUE}
+J_{\nu_\lambda}=U_{\nu_\lambda}E_{\nu_\lambda}.
+\end{equation}
+
+\begin{lemma}\label{lem:conv}
+Let $\alpha_j\to\alpha$ and $\beta_j\to\beta$ weakly on $[0,\infty]$, with $\int x^{-1}d\alpha_j\le a$ and
+$\int b\,d\beta_j\le b_0$ for all $j$. Then $K(\alpha_j,\beta_j)\to K(\alpha,\beta)$. Consequently, for
+every $\lambda>0$,
+\[c_r(\lambda)\to c_*(\lambda),\qquad a_j(\lambda)\to A(\lambda),\qquad G_j(\lambda)\to G(\lambda).\]
+\end{lemma}
+\begin{proof}
+For $\tau>0$ the function $y\mapsto e^{-\tau y}$ is continuous on $[0,\infty]$, so the transforms
+converge pointwise. Moreover $1-\hat\beta_j\le\min(1,\tau b_0)$ and $\hat\alpha_j\le\min(1,a/\tau)$, so the
+integrands are dominated by $(a+b_0)/(1+\tau^2)$ up to a constant. For the consequences use
+\eqref{eq:cr}: $\int x^{-1}d\nu^U_j=\E\sigma/\lambda\le1$ and $\E\sigma\le\lambda$; similarly for
+$a_j=K(\text{law of }\lambda/\ell',\nu^D_j)$, $\ell'\sim\nu^D_{j+1}$.
+\end{proof}
+
+\subsection{The second-order remainder}
+
+Let
+\[W(\lambda)=\int\sqrt{M(1-M)}\,d\rho_\lambda=\tfrac12\int\sqrt\ell\,\nu_\lambda(d\ell)\in[0,1].\]
+Since $-\sqrt{m(1-m)}$ is convex, $W$ is non-decreasing (Lemma~\ref{lem:limit}).
+
+\begin{lemma}\label{lem:co}
+Let $f$ be bounded and continuous on $[0,\infty)$ and twice differentiable on $(0,\infty)$ with
+$|f''(y)|\le Cy^{-3/2}$. Then for $\lambda<\lambda'$
+\[\Big|\int f\,d\nu_{\lambda'}-\int f\,d\nu_\lambda\Big|\le8C\,\big(W(\lambda')-W(\lambda)\big).\]
+\end{lemma}
+\begin{proof}
+$\int f\,d\nu_\lambda=2\int\Phi_f(M)\,d\rho_\lambda$ with the perspective
+$\Phi_f(m)=(1-m)f\big(\frac m{1-m}\big)$. The perspective of a convex function on $(0,\infty)$ is
+convex on $(0,1)$, and the perspective of $\sqrt y$ is $\sqrt{m(1-m)}$. As
+$(-4C\sqrt y)''=Cy^{-3/2}$, the functions $-4C\sqrt y\pm f$ are convex, so by
+Lemma~\ref{lem:limit} $\int\big(-4C\sqrt{M(1-M)}\pm\Phi_f(M)\big)d\rho_\lambda$ is non-increasing in $\lambda$.
+\end{proof}
+
+Fix $\lambda<\lambda'$ and let $\epsilon=W(\lambda')-W(\lambda)$. We compare the transforms of $\nu=\nu_\lambda$ and
+$\nu_*=\nu_{\lambda'}$, all taken for the rate $\lambda'$. Lemma~\ref{lem:co} with $f(y)=e^{-\tau y}$
+($|f''|y^{3/2}\le\sqrt\tau\,\sup_uu^{3/2}e^{-u}\le\sqrt\tau$) and with $f(y)=e^{-c/(s+y)}$, $c=\tau\lambda'$,
+$s\ge0$ ($|f''|y^{3/2}\le3/\sqrt c$ uniformly in $s$) gives
+\begin{equation}\label{eq:close}
+|L_\nu-L_{\nu_*}|\le8\sqrt\tau\,\epsilon,\qquad|J_\nu-J_{\nu_*}|\le\frac{24\,\epsilon}{\sqrt{\tau\lambda'}},\qquad
+|U_\nu-U_{\nu_*}|\le\lambda'\,\frac{24\,\epsilon}{\sqrt{\tau\lambda'}},\qquad|E_\nu-E_{\nu_*}|\le8\lambda'\sqrt\tau\,\epsilon;
+\end{equation}
+for $U$ one replaces the children one at a time (the second family with $s$ the sum of the other
+children) and uses $\E N=\lambda'$. All these differences are also at most $1$.
+
+\begin{lemma}[remainder]\label{lem:remainder}
+For $0<\lambda<\lambda'$,
+\[F(\lambda',\nu_\lambda)-F(\lambda',\nu_{\lambda'})\le K(\lambda')\,\big(W(\lambda')-W(\lambda)\big)^{3/2},\]
+where $K$ is an explicit function, bounded on compact subsets of $(0,\infty)$.
+\end{lemma}
+\begin{proof}
+Write $\Psi,B$ for $\Psi_{\lambda'},B_{\lambda'}$ and $\nu,\nu_*$ as above. By the symmetry of $\Psi$ and
+$B$ and \eqref{eq:laplace},
+\begin{align*}
+F(\lambda',\nu)-F(\lambda',\nu_*)&=T_1-\lambda'T_3+T_2,\\
+T_1&=\Psi(\nu,\nu)-2\Psi(\nu,\nu_*)+\Psi(\nu_*,\nu_*)=\int_0^\infty(U_\nu-U_{\nu_*})(E_{\nu_*}-E_\nu)\frac{d\tau}\tau,\\
+T_3&=B(\nu,\nu)-2B(\nu,\nu_*)+B(\nu_*,\nu_*)=\int_0^\infty(J_\nu-J_{\nu_*})(L_{\nu_*}-L_\nu)\frac{d\tau}\tau,\\
+T_2&=2\big[\Psi(\nu,\nu_*)-\Psi(\nu_*,\nu_*)\big]-2\lambda'\big[B(\nu,\nu_*)-B(\nu_*,\nu_*)\big]\\
+&=2\int_0^\infty J_{\nu_*}\big(1-e^{\lambda'd}+\lambda'd\big)\frac{d\tau}\tau\le0,
+\end{align*}
+where $d=L_\nu-L_{\nu_*}$ and the last identity uses \eqref{eq:JUE}:
+$U_{\nu_*}(E_{\nu_*}-E_\nu)=J_{\nu_*}(1-e^{\lambda'd})$. So only $|T_1|+\lambda'|T_3|$ has to be bounded.
+If $|p|\le\min(1,a\sqrt\tau)$ and $|q|\le\min(1,b/\sqrt\tau)$, then
+$|pq|\le a\sqrt b\,\tau^{1/4}$ for $\tau\le1$ and $|pq|\le\sqrt a\,b\,\tau^{-1/4}$ for $\tau\ge1$, hence
+$\int_0^\infty|pq|\,d\tau/\tau\le4(a\sqrt b+\sqrt a\,b)$. By \eqref{eq:close} this applies to $T_1$ and
+$T_3$ with $a,b$ proportional to $\epsilon$.
+\end{proof}
+
+\subsection{The derivative in the rate}
+
+\begin{lemma}\label{lem:stat}
+For $\lambda>0$ and $h\ge0$,
+\[F(\lambda+h,\nu_\lambda)-F(\lambda,\nu_\lambda)\ \ge\ h\,A(\lambda)\Big(2e^{-h}\frac\lambda{\lambda+h}-1\Big).\]
+\end{lemma}
+\begin{proof}
+Let $\nu=\nu_\lambda$, $\mu=\lambda+h$, let $\sigma,\sigma'\sim S_\lambda(\nu)$, $Z,Z'\sim S_h(\nu)$ and
+$\ell,\ell'\sim\nu$ be independent; then $\sigma+Z\sim S_\mu(\nu)$. Let
+$Q=\E\frac{\sigma\sigma'}{\lambda(\lambda+\sigma\sigma')}$.
+
+\emph{(i) $\Psi_\mu(\nu,\nu)+hQ\ge\Psi_\lambda(\nu,\nu)+2he^{-h}\frac\lambda\mu A(\lambda)$.} For $t<\infty$,
+\[\E\ln\Big(1+\frac{(\sigma+Z)t}\mu\Big)=\E\ln\Big(1+\frac{\sigma t}\mu\Big)+\E\ln\Big(1+\frac{Zt}{\mu+\sigma t}\Big)
+\ge\E\ln\Big(1+\frac{\sigma t}\mu\Big)+he^{-h}\,\E\ln\Big(1+\frac{\ell t}{\mu+\sigma t}\Big),\]
+keeping only the event that $Z$ consists of one term. Applying this in both variables, and
+using that $t\mapsto\ln(1+\ell t/(\mu+\sigma t))$ is non-decreasing,
+\[\Psi_\mu(\nu,\nu)\ge\E\ln\Big(1+\frac{\sigma\sigma'}\mu\Big)+2he^{-h}\,\E\ln\Big(1+\frac{\ell\sigma'}{\mu+\sigma\sigma'}\Big).\]
+Now $\ln(1+\frac w\mu)\ge\ln(1+\frac w\lambda)-\frac{hw}{\lambda(\lambda+w)}$ and
+$\ln(1+\frac a{\mu+w})\ge\frac\lambda\mu\ln(1+\frac a{\lambda+w})$, and by \eqref{eq:fixed}
+$\frac{\ell\sigma'}{\lambda+\sigma\sigma'}=\frac{\ell\ell''}\lambda$ with $\ell''=\frac{\lambda\sigma'}{\lambda+\sigma\sigma'}\sim\nu$, so the
+last expectation with $\lambda$ in place of $\mu$ is $A(\lambda)$.
+
+\emph{(ii) $\mu B_\mu(\nu,\nu)+hQ'\le(\lambda+h)A(\lambda)$, where $Q'=\E\frac{\ell\ell'}{\lambda+\ell\ell'}$.} The function
+$\mu\mapsto\mu\ln(1+w/\mu)$ is concave, so
+$\mu\ln(1+\frac w\mu)\le\lambda\ln(1+\frac w\lambda)+h\big[\ln(1+\frac w\lambda)-\frac w{\lambda+w}\big]$.
+
+\emph{(iii) $Q=Q'$.} By the Mecke formula $\E[\sigma f(\sigma)]=\lambda\,\E[\ell f(\sigma+\ell)]$,
+\[Q=\E\frac{\ell\sigma'}{\lambda+(\sigma+\ell)\sigma'}=\E\frac{\ell\ell''}{\lambda+\ell\ell''}=Q' .\]
+Subtracting (ii) from (i) and using $\Psi_\lambda(\nu,\nu)-\lambda A(\lambda)=F(\lambda,\nu)$ gives the lemma.
+\end{proof}
+
+\subsection{Monotonicity of $G$}
+
+\begin{lemma}[concavity; cf.\ the concavity of the Bethe entropy of matchings]\label{lem:concave}
+For $N\ge1$ the function
+$\Xi(x)=\sum_{j\le N}\big[-x_j\ln x_j+(1-x_j)\ln(1-x_j)\big]$ is concave on the simplex
+$\{x\in[0,1]^N:\sum_jx_j=1\}$. Consequently, for probability vectors $y,z$,
+\begin{equation}\label{eq:scoring}
+\sum_j\Big[y_j\ln\frac1{y_j}+(1-y_j)\ln\frac1{1-z_j}\Big]\le
+\sum_j\Big[y_j\ln\frac1{z_j}+(1-y_j)\ln\frac1{1-y_j}\Big].
+\end{equation}
+\end{lemma}
+\begin{proof}
+$\Xi$ is continuous, so consider the relative interior. With $f(x)=-x\ln x+(1-x)\ln(1-x)$,
+$f''(x)=\frac{2x-1}{x(1-x)}$. Let $\sum_jv_j=0$; we show $\sum_jf''(x_j)v_j^2\le0$. This is
+clear if all $x_j\le\frac12$. Otherwise exactly one coordinate, say $x_1$, exceeds $\frac12$.
+Let $\varphi(x)=\frac{x(1-x)}{1-2x}=\frac x2+\frac x{2(1-2x)}$ on $[0,\frac12)$; it is convex with
+$\varphi(0)=0$, hence superadditive. With $s=1-x_1=\sum_{j\ge2}x_j$ we have
+$1/f''(x_1)=\varphi(s)$ and $1/|f''(x_j)|=\varphi(x_j)$ for $j\ge2$, so by the Cauchy--Schwarz
+inequality
+\[v_1^2=\Big(\sum_{j\ge2}v_j\Big)^2\le\sum_{j\ge2}\varphi(x_j)\cdot\sum_{j\ge2}|f''(x_j)|v_j^2
+\le\varphi(s)\sum_{j\ge2}|f''(x_j)|v_j^2 ,\]
+which is the concavity. The tangent inequality
+$\Xi(y)\le\Xi(z)+\nabla\Xi(z)\cdot(y-z)$ is \eqref{eq:scoring}: since $\sum_j(y_j-z_j)=0$, its
+right-hand side equals $\sum_j[-y_j\ln z_j+(1-y_j)\ln(1-z_j)]$.
+\end{proof}
+
+\begin{lemma}\label{lem:Gmono}
+For every $j\ge1$: $G_j(\lambda)\le G_j(\lambda')$ for $0<\lambda\le\lambda'$, and $G_{j+1}(\lambda)\le G_j(\lambda)$.
+Consequently $G$ is non-decreasing on $(0,\infty)$, and $G\le G_j$ for every $j\ge1$.
+\end{lemma}
+\begin{proof}
+Let $\lambda'=\lambda+\mu$ and use the coupling of Lemma~\ref{lem:mart}: marks $(a,b)$ with laws
+$q^U_j,q^D_j$, consistent with respect to $a$. Consider a \emph{planted family}: a partner with
+mark $(a_0,b_0)\sim q^U_j$, $N\sim\mathrm{Po}(\lambda)$ further children with marks
+$(a_i,b_i)\sim q^D_j$, and an independent variable $Z\sim S_\mu(\nu^D_{j,\lambda'})$ (the new children).
+Let
+\[y_i=\frac{a_i}{\sum_{k=0}^Na_k},\qquad z_i=\frac{b_i}{\sum_{k=0}^Nb_k+Z}\quad(0\le i\le N),\qquad
+y_\star=0,\quad z_\star=\frac Z{\sum_{k=0}^Nb_k+Z},\]
+two probability vectors on $\{0,\dots,N,\star\}$. By the consistency and \eqref{eq:nishimori}
+(as in the proof of Lemma~\ref{lem:consistent}), $y$ is the posterior of the position of the
+partner: for symmetric $f\ge0$,
+\[\E\sum_{i\le N}y_i\,f(\text{mark }i;\text{the others})=\E f(\text{mark }0;\text{the others}).\]
+Take expectations in \eqref{eq:scoring}. By this identity, the superposition of Poisson
+variables, the Mecke formula for the $N$ non-partner children and \eqref{eq:rec},
+\begin{align*}
+\E\sum_iy_i\ln\frac1{y_i}&=\E\ln\Big(1+\frac{\sum_{i\ge1}a_i}{a_0}\Big)=c_{j+1}(\lambda),\\
+\E\sum_iy_i\ln\frac1{z_i}&=\E\ln\Big(1+\frac{\sum_{i\ge1}b_i+Z}{b_0}\Big)=c_{j+1}(\lambda'),\\
+\E\sum_i(1-y_i)\ln\frac1{1-y_i}&=\E\sum_{i\ge1}\ln\Big(1+\frac{a_i}{\sum_{k\ne i}a_k}\Big)
+=\lambda\,\E\ln\Big(1+\frac\ell{a_0+t}\Big)=\lambda\,a_j(\lambda),
+\end{align*}
+where $\ell\sim\nu^D_j$, $t\sim S_\lambda(\nu^D_j)$, and $\lambda/(a_0+t)\sim\nu^D_{j+1}$. In the same way the
+terms $i\ge1$ of $\E\sum(1-y_i)\ln\frac1{1-z_i}$ give $\lambda\,a_j(\lambda')$, and the term $\star$ is
+\[\E\ln\Big(1+\frac Z{b_0+\sum_{i\ge1}b_i}\Big)\ \ge\ \mu\,\E\ln\Big(1+\frac{\ell}{b_0+\sum_{i\ge1}b_i+Z}\Big)=\mu\,a_j(\lambda')\]
+with $\ell\sim\nu^D_{j,\lambda'}$ independent: by the Mecke formula with $f(s)=s^{-1}\ln(1+s/c)$,
+$\E\ln(1+Z/c)=\mu\,\E\big[\frac\ell{Z+\ell}\ln(1+\frac{Z+\ell}c)\big]$, and
+$\ln(1+\frac\ell{c+Z})\le\frac\ell{Z+\ell}\ln(1+\frac{Z+\ell}c)$ by the concavity of the logarithm. Together,
+$c_{j+1}(\lambda)+\lambda'a_j(\lambda')\le c_{j+1}(\lambda')+\lambda a_j(\lambda)$, which is $G_j(\lambda)\le G_j(\lambda')$.
+
+For the second inequality use instead the pairs $(a,b)$ of likelihood ratios of depths $j$ and
+$j+1$ from the proof of Lemma~\ref{lem:mart}, which are consistent with respect to $b$, with
+$y_i=b_i/\sum b_k$, $z_i=a_i/\sum a_k$ and no new children: the same computation gives
+$c_{j+2}+\lambda a_j\le c_{j+1}+\lambda a_{j+1}$. The consequences follow from Lemma~\ref{lem:conv}.
+\end{proof}
+
+\subsection{The Bethe inequality}
+
+\begin{proposition}[Bethe inequality]\label{prop:BIineq}
+Let $0<\theta\le\Lambda$, $0<h\le1$, $\epsilon_0>0$, and let $\bar K$ be an upper bound of the function
+$K$ of Lemma~\ref{lem:remainder} on $[\theta,\Lambda+1]$. Then
+\[\int_\theta^\Lambda c_*(\lambda)\,d\lambda\ \le\ (\Lambda+h)\,G(\Lambda+h)+\theta+2h+\Lambda\bar K\sqrt{\epsilon_0}+\frac h{\epsilon_0}
++2h\Big(1+\frac1\theta\Big)(\Lambda-\theta).\]
+\end{proposition}
+\begin{proof}
+Let $\epsilon_h(\lambda)=W(\lambda+h)-W(\lambda)\ge0$ and $\gamma_h(\lambda)=2e^{-h}\frac\lambda{\lambda+h}-1$. Writing
+\[G(\lambda+h)-G(\lambda)=\big[F(\lambda+h,\nu_{\lambda+h})-F(\lambda+h,\nu_\lambda)\big]+\big[F(\lambda+h,\nu_\lambda)-F(\lambda,\nu_\lambda)\big]\]
+and using Lemmas~\ref{lem:remainder} and \ref{lem:stat} when $\epsilon_h(\lambda)\le\epsilon_0$ (then
+$\epsilon_h^{3/2}\le\sqrt{\epsilon_0}\,\epsilon_h$), and Lemma~\ref{lem:Gmono} otherwise, we get for
+$\lambda\in[\theta,\Lambda]$
+\begin{equation}\label{eq:Gmon}
+h\,A(\lambda)\,\gamma_h(\lambda)\,\mathbf 1[\epsilon_h(\lambda)\le\epsilon_0]\ \le\ G(\lambda+h)-G(\lambda)+\bar K\sqrt{\epsilon_0}\,\epsilon_h(\lambda).
+\end{equation}
+Let $C=\Lambda\bar K\sqrt{\epsilon_0}+h/\epsilon_0$ and $\Phi(u)=uG(u)+CW(u)$. We claim that
+\[h\,c_*(\lambda)\le\Phi(\lambda+h)-\Phi(\lambda)+2h^2\Big(1+\frac1\theta\Big)\qquad(\theta\le\lambda\le\Lambda).\]
+Indeed $\Phi(\lambda+h)-\Phi(\lambda)=\lambda\big(G(\lambda+h)-G(\lambda)\big)+hG(\lambda+h)+C\epsilon_h(\lambda)$ and
+$c_*=G+\lambda A$. If $\epsilon_h(\lambda)\le\epsilon_0$, then by \eqref{eq:Gmon} and $G(\lambda+h)\ge G(\lambda)$ the
+right-hand side is at least $h\lambda A\gamma_h+hG(\lambda)$, and
+$h\lambda A(1-\gamma_h)\le2h(h+h/\lambda)$ because $\lambda A\le1$. If $\epsilon_h(\lambda)>\epsilon_0$, it is at least
+$hG(\lambda)+(h/\epsilon_0)\epsilon_0\ge hG(\lambda)+h\lambda A(\lambda)$. Integrating the claim over $[\theta,\Lambda]$ (the functions
+$G$ and $W$ are monotone, and $c_*$ is a pointwise limit of the measurable functions $c_r$),
+\[h\int_\theta^\Lambda c_*\le\int_\Lambda^{\Lambda+h}\Phi-\int_\theta^{\theta+h}\Phi+2h^2\Big(1+\frac1\theta\Big)(\Lambda-\theta).\]
+Finally $uG(u)\le(\Lambda+h)G(\Lambda+h)+h$ for $u\in[\Lambda,\Lambda+h]$ (as $G$ is non-decreasing and
+$G\ge-1$), $0\le W\le1$, and $\Phi(u)\ge-u\ge-(\theta+h)$ on $[\theta,\theta+h]$.
+\end{proof}
+
+\subsection{Large rates}
+
+\begin{proposition}\label{prop:largeL}
+For $\lambda\ge1$,
+\[G(\lambda)\le\ln\lambda-1+\frac1{2\lambda}+\frac{14}{\lambda^2}.\]
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:Gmono}, $G\le G_1=\Psi_\lambda(\nu^D_1,\delta_1)-\lambda B_\lambda(\nu^D_1,\nu^D_2)$, which is
+explicit: $\nu^U_1$ is the law of $\lambda/N'$ and $\nu^D_1$ the law of $\lambda/(1+N)$, with
+$N,N'\sim\mathrm{Po}(\lambda)$. Let $\hat U$ and $L$ be the Laplace transforms of $\nu^U_1$ and
+$\nu^D_1$. If $\ell\sim\nu^D_2$, then $\lambda/\ell$ is distributed as $x+\sigma$ with $x\sim\nu^U_1$,
+$\sigma\sim S_\lambda(\nu^D_1)$, so its transform is $\hat Ue^{-\lambda(1-L)}$, and by \eqref{eq:laplace}
+\[G_1(\lambda)=\int_0^\infty\hat U(\tau)\,\varphi_0\big(\lambda(1-L(\tau))\big)\frac{d\tau}\tau,\qquad
+\varphi_0(x)=1-e^{-x}(1+x).\]
+The function $\varphi_0$ is increasing on $[0,\infty)$, and
+$\varphi_0(b)-\varphi_0(a)\ge a(b-a)e^{-b}$ for $0\le a\le b$. Since $\nu^D_1$ has mean at most $1$, the
+tangent of $e^{-\tau y}$ at $y=1$ gives $L(\tau)\ge e^{-\tau}$. With $s=1-e^{-\tau}$ we have
+$s\ge\tau e^{-\tau}$ and $\tau-s\ge\frac12\tau^2e^{-\tau}$, hence
+\[\varphi_0\big(\lambda(1-L)\big)\le\varphi_0(\lambda s)\le\varphi_0(\lambda\tau)-\tfrac12\lambda^2\tau^3e^{-(\lambda+2)\tau}.\]
+For $u\in(0,\infty)$, by \eqref{eq:frullani} and $\int_0^\infty\tau^2e^{-a\tau}d\tau=2/a^3$,
+\[\int_0^\infty e^{-u\tau}\Big[\varphi_0(\lambda\tau)-\tfrac12\lambda^2\tau^3e^{-(\lambda+2)\tau}\Big]\frac{d\tau}\tau
+=\ln\Big(1+\frac\lambda u\Big)-\frac\lambda{u+\lambda}-\frac{\lambda^2}{(\lambda+2+u)^3}.\]
+Integrating over $u=\lambda/N'$ (the event $N'=0$ contributes nothing),
+\[G_1(\lambda)\le\sum_{k\ge1}p_\lambda(k)\,b_k,\qquad
+b_k=\ln(1+k)-\frac k{1+k}-\frac{\lambda^2}{(\lambda+2+\lambda/k)^3}.\]
+Let $t=(k-\lambda)/(1+\lambda)>-1$. From $\ln(1+k)=\ln(1+\lambda)+\ln(1+t)$,
+$\ln(1+t)\le t-\frac{t^2}2+\frac{t^3}3$ and
+$(1+\frac2\lambda+\frac1k)^{-3}\ge1-\frac6\lambda-\frac6{k+1}$ we get
+\[b_k\le R_k:=\ln(1+\lambda)+t-\frac{t^2}2+\frac{t^3}3-1-\frac1\lambda\Big(1-\frac6\lambda\Big)+\Big(1+\frac6\lambda\Big)\frac1{k+1},\]
+and $R_0\ge0$. The centred moments of $\mathrm{Po}(\lambda)$ of orders $2$ and $3$ are both $\lambda$,
+and $\E\frac1{N+1}=\frac{1-e^{-\lambda}}\lambda$, so
+\[G_1(\lambda)\le\ln(1+\lambda)-1-\frac1\lambda+\frac6{\lambda^2}-\frac\lambda{2(1+\lambda)^2}+\frac\lambda{3(1+\lambda)^3}
++\Big(1+\frac6\lambda\Big)\frac1\lambda .\]
+Finally $\ln(1+\lambda)\le\ln\lambda+\frac1\lambda$, $\frac1{2\lambda}-\frac\lambda{2(1+\lambda)^2}\le\frac1{\lambda^2}$ and
+$\frac\lambda{3(1+\lambda)^3}\le\frac1{3\lambda^2}$.
+\end{proof}
+
+\subsection{The coefficient}
+
+\begin{theorem}\label{thm:threehalves}
+\[\ln L_n=n^2(\ln n-2)+\big(\tfrac32+o(1)\big)\,n\ln n .\]
+\end{theorem}
+\begin{proof}
+Let $\epsilon>0$. By Proposition~\ref{prop:bayes}(a),(c), for $0<\theta<1<\Lambda$,
+\[\inf_\psi\kappa_\psi(\theta,\Lambda)=K_0^*-I(\Lambda)+\int_\theta^\Lambda c_*
+=\int_\theta^\Lambda c_*-\Lambda\ln\Lambda+\Lambda+\rho(\Lambda),\qquad\rho(\Lambda)=O(1/\Lambda).\]
+By Proposition~\ref{prop:BIineq} and Proposition~\ref{prop:largeL} (applied at $\Lambda+h$), and
+since $(\Lambda+h)\ln(\Lambda+h)\le\Lambda\ln\Lambda+h(\Lambda+2)$ for $h\le1$,
+\[\int_\theta^\Lambda c_*\le\Lambda\ln\Lambda-\Lambda+\frac12+\frac{14}\Lambda+\theta
++h\Big(\Lambda+4+\frac1{\epsilon_0}+2\Big(1+\frac1\theta\Big)\Lambda\Big)+\Lambda\bar K\sqrt{\epsilon_0}.\]
+Choose $\theta\le\epsilon/5$, then $\Lambda$ with $14/\Lambda+|\rho(\Lambda)|\le2\epsilon/5$, then $\epsilon_0$ with
+$\Lambda\bar K\sqrt{\epsilon_0}\le\epsilon/5$ ($\bar K$ depends only on $\theta$ and $\Lambda$), and then $h$ so
+small that the term with $h$ is at most $\epsilon/5$. Then
+$\inf_\psi\kappa_\psi(\theta,\Lambda)\le\frac12+\epsilon$, so there is a local rule $\psi$ with
+$\kappa_\psi(\theta,\Lambda)\le\frac12+2\epsilon$, and Theorem~\ref{thm:transfer} gives
+$\ln L_n\le n^2(\ln n-2)+(\frac32+3\epsilon)n\ln n+O_\epsilon(n)$. The lower bound is
+Proposition~\ref{prop:lower}.
+\end{proof}
+
+\begin{remark}\label{rem:lean}
+(a) Theorem~\ref{thm:threehalves} has been formalized in Lean~4 with Mathlib, with no
+hypothesis (\texttt{lean/LatinAsymptotics/Tree/PoFinal.lean}, theorem
+\texttt{mainStatement}; the number $L_n$ is \texttt{Erdos725.L n n} of the
+library \texttt{formal-conjectures}). Proposition~\ref{prop:lower} is \texttt{lower\_bound}. Theorem~\ref{thm:inter} is
+\texttt{intercalate\_log\_bound}, and Lemmas~\ref{lem:compl} and \ref{lem:switch} are
+\texttt{sum\_restr\_le} and \texttt{switch\_exp}. For the row bounds: Steps~2--5 of
+Proposition~\ref{prop:row} are \texttt{BGraph.row\_cost\_le}, Lemma~\ref{lem:exch} is
+\texttt{sum\_Qrow\_le} and \texttt{sum\_Q0row\_le}, Lemma~\ref{lem:alt} and the second part of
+Proposition~\ref{prop:trunc} are \texttt{BGraph.extCount\_le} and \texttt{BGraph.block\_cost\_le},
+Proposition~\ref{prop:dense} is \texttt{sum\_integral\_dense\_le}, Lemma~\ref{lem:frame} is
+\texttt{log\_L\_le\_frame\_dense}, Lemma~\ref{lem:patcount} is \texttt{sum\_copies\_le},
+Lemma~\ref{lem:couple} and Lemma~\ref{lem:payment} are in \texttt{Transfer/} (\texttt{sum\_coll\_le},
+\texttt{transfer}), and Lemma~\ref{lem:pois}(iii) is \texttt{treeCost\_poisson}. The sum over the
+rows is \texttt{log\_L\_le\_final}. Theorem~\ref{thm:main} with its constant is not formalized;
+the formal proof has the two-sided bound \texttt{log\_L\_two\_sided} with a larger constant. The formal proof follows this section from
+Subsection~\ref{ss:laws} on: the measures $\nu^U_j,\nu^D_j$ are \texttt{nuU}, \texttt{nuD},
+Lemma~\ref{lem:consistent} is \texttt{nu\_consistent}, Lemma~\ref{lem:remainder} is
+\texttt{rem\_bound}, Lemma~\ref{lem:stat} is \texttt{deriv\_lower}, Lemma~\ref{lem:Gmono} is
+\texttt{Fr\_mono} and \texttt{Gs\_le\_Gd}, Proposition~\ref{prop:BIineq} is \texttt{bethe\_int} and
+Proposition~\ref{prop:largeL} is \texttt{Gs\_large}. The formal proof does not use trees: instead of
+Lemma~\ref{lem:posterior} and Proposition~\ref{prop:bayes} it shows directly that the cost of the
+(smoothed, truncated) cavity rule in the recursion of Section~\ref{sec:transfer} is at most
+$c_r(\lambda)$ as given by \eqref{eq:cr}, and it replaces the constants $K_0^*$, $I(\Lambda)$ by the
+elementary bound $\Phi_d(s)\le\ln(ds)+16/(ds)^2$.\\
+(b) The proof gives no rate: the radius $r(\epsilon)$ of the cavity rule is not controlled, because
+$c_r\to c_*$ is used only through dominated convergence. An error term $O(n)$ in
+Theorem~\ref{thm:threehalves} would need a rate here and in Theorem~\ref{thm:transfer}.\\
+(c) We do not know whether the \emph{Bethe identity}
+$\int_0^\Lambda c_*(\lambda)\,d\lambda=\Lambda c_*(\Lambda)-\Lambda^2A(\Lambda)$ holds; Proposition~\ref{prop:BIineq} is an
+approximate form of the inequality ``$\le$''. Numerically (population dynamics, not certified)
+the two sides agree within $5\cdot10^{-4}$ for $\Lambda\le4$.\\
+(d) By Theorem~\ref{thm:transfer} and Proposition~\ref{prop:lower}, $\inf_\psi\kappa_\psi\ge\frac12$, so
+the inequalities in the proof are asymptotically equalities.
+\end{remark}
+
+\subsection{Summary of the argument}
+
+\begin{center}
+\begin{tabular}{p{0.7\textwidth}p{0.22\textwidth}}
+\hline
+Step & Where\\
+\hline
+Local rules are analysed on the Poisson tree $\mathcal T_\lambda$ & Theorem~\ref{thm:transfer}\\
+The best local rules cost $c_r$; normalisation & Proposition~\ref{prop:bayes}\\
+Laws of the likelihood ratio; $\nu^U=\ell\cdot\nu^D$ & Lemma~\ref{lem:consistent}\\
+Convex order in the depth and in $\lambda$; limit laws; $c_r\to c_*$ & Lemmas~\ref{lem:mart}--\ref{lem:conv}\\
+Second-order remainder in Laplace form & Lemmas~\ref{lem:co}, \ref{lem:remainder}\\
+Derivative of the Bethe functional in the rate & Lemma~\ref{lem:stat}\\
+$G=c_*-\lambda A$ is non-decreasing and at most its value at finite depth & Lemmas~\ref{lem:concave}, \ref{lem:Gmono}\\
+$\int_\theta^\Lambda c_*\le(\Lambda+h)G(\Lambda+h)+\theta+{}$small & Proposition~\ref{prop:BIineq}\\
+$G(\lambda)\le\ln\lambda-1+\frac1{2\lambda}+\frac{14}{\lambda^2}$ & Proposition~\ref{prop:largeL}\\
+Coefficient $\frac32$ & Theorem~\ref{thm:threehalves}\\
+\hline
+\end{tabular}
+\end{center}
+The chain has
+been checked by the Lean proof assistant, with no hypothesis (Remark~\ref{rem:lean}); the text of this paper has not
+been read independently.
+
+\section{Proof of Proposition~\ref{prop:lower}}\label{sec:lowerproof}
+
+Gurvits's inequality, in the form given by Laurent and Schrijver \cite[(6)]{LS}, states that
+for a doubly stochastic $n\times n$ matrix $A$ with $\lambda_A(i)$ nonzero entries in column $i$,
+\[\operatorname{per}A\ \ge\ \prod_{i=1}^ng\big(\min\{i,\lambda_A(i)\}\big),\qquad
+g(0)=1,\quad g(k)=\Big(\frac{k-1}{k}\Big)^{k-1}.\]
+Let $G$ be a $d$-regular bipartite graph with $n$ vertices on each side and apply this to its
+biadjacency matrix divided by $d$. Since $\prod_{i=1}^dg(i)=d!/d^d$, the number of perfect
+matchings of $G$ is at least
+\[d^{\,n}\,\frac{d!}{d^d}\Big(\frac{d-1}{d}\Big)^{(d-1)(n-d)} .\]
+For $d=n$ this is $n!$, and for fixed $d$ it is Schrijver's bound. Filling the square row by
+row gives the product in Proposition~\ref{prop:lower}. For the asymptotics,
+$(d-1)\ln\big(1-\frac1d\big)=-1+\frac1{2d}+O(d^{-2})$, so the logarithm of the product is
+\[\sum_{d=1}^n\Big[n\ln d+\ln d!-d\ln d-(n-d)+\frac{n-d}{2d}+O\Big(\frac n{d^2}\Big)\Big].\]
+Here $\sum_dn\ln d=n\ln n!=n^2\ln n-n^2+\frac12n\ln n+O(n)$;
+$\sum_d\ln d!-\sum_dd\ln d=(n+1)\ln n!-2\sum_dd\ln d=-\frac12n^2+\frac12n\ln n+O(n)$, using
+$\sum_{d\le n}d\ln d=\frac12n^2\ln n-\frac14n^2+\frac12n\ln n+O(\ln n)$;
+$\sum_d(n-d)=\frac12n^2+O(n)$; and $\sum_d\frac{n-d}{2d}=\frac12n\ln n+O(n)$. The total is
+$n^2(\ln n-2)+\frac32n\ln n+O(n)$. \qed
+
+\begin{remark}[small $n$]\label{rem:small}
+The product of Proposition~\ref{prop:lower} is close to $L_n$ already for small $n$:
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule
+$n$ & 6 & 7 & 8 & 9 & 10 & 11\\
+\midrule
+$\ln L_n$ & 20.52 & 31.75 & 46.14 & 63.88 & 85.19 & 110.27\\
+logarithm of the product in Proposition~\ref{prop:lower} & 19.66 & 30.59 & 44.62 & 62.00 & 82.93 & 107.62\\
+$\ln\big((n!)^{2n}/n^{n^2}\big)$ & 14.45 & 24.00 & 36.59 & 52.46 & 71.83 & 94.91\\
+\bottomrule
+\end{tabular}
+\end{center}
+The difference in the first two rows grows by about $0.38$ per step, which is compatible with
+the coefficient of $n\ln n$ being exactly $\frac32$; ten data points do not decide this.
+\end{remark}
+
+\section{The number of intercalates: proof of Theorem~\ref{thm:inter}}\label{sec:inter}
+
+A $k\times n$ \emph{Latin rectangle} is a sequence $(\rho_0,\dots,\rho_{k-1})$ of permutations
+of $[n]$ (the rows, as maps from columns to symbols) with $\rho_a(c)\ne\rho_b(c)$ for $a\ne b$
+and all $c$. Let $L_{k,n}$ be their number, so $L_{n,n}=L_n$. The rows that can be added to a
+$k\times n$ Latin rectangle are the perfect matchings of a $d$-regular bipartite graph with
+$d=n-k$. By Br\'egman's theorem \cite{Bregman} and by Section~\ref{sec:lowerproof}, their number
+$e$ satisfies
+\begin{equation}\label{eq:extbounds}
+m_d:=d^{\,n}\,\frac{d!}{d^d}\Big(\frac{d-1}{d}\Big)^{(d-1)(n-d)}\ \le\ e\ \le\ (d!)^{n/d}=:M_d .
+\end{equation}
+
+\begin{lemma}[completions]\label{lem:compl}
+Let $1\le k\le n$, let $X$ be a uniformly random Latin square of order $n$, $X_{\le k}$ its first
+$k$ rows, and $R$ a uniformly random $k\times n$ Latin rectangle. For every function $f\ge0$ of
+$k\times n$ Latin rectangles,
+\[\E f(X_{\le k})\ \le\ e^{\,n(1+\ln n)^2}\,\E f(R).\]
+\end{lemma}
+\begin{proof}
+Let $N(Q)$ be the number of Latin squares whose first $k$ rows are $Q$. Adding the rows one at
+a time and using \eqref{eq:extbounds}, $\prod_{d=1}^{n-k}m_d\le N(Q)\le\prod_{d=1}^{n-k}M_d$ for
+every $Q$. Since $\ln d!\ge d\ln d-d$ and $(d-1)\ln(1-\frac1d)\ge-1$, we have
+$\ln m_d\ge n(\ln d-1)$; since $\ln d!\le d\ln d-d+1+\ln d$, we have
+$\ln M_d\le n(\ln d-1)+n\frac{1+\ln d}{d}$. So
+\[\frac{\max_QN(Q)}{\min_QN(Q)}\le\exp\Big(n\sum_{d=1}^n\frac{1+\ln d}d\Big)\le e^{\,n(1+\ln n)^2}.\]
+Finally $\E f(X_{\le k})=\sum_Qf(Q)N(Q)/L_n$ and $L_n\ge L_{k,n}\min_QN(Q)$.
+\end{proof}
+
+For a Latin rectangle $R=(\rho_0,\dots,\rho_k)$ and $1\le i\le k$ let
+$\tau_i=\rho_0^{-1}\rho_i$, a permutation of the columns without fixed points. The columns
+$c\ne c'$ and the rows $0,i$ form an intercalate if and only if $\tau_i(c)=c'$ and
+$\tau_i(c')=c$. Let $P_i=\{c:\tau_i^2(c)=c\}$ be the set of columns in such intercalates and
+\[T(R)=\sum_{i=1}^k|P_i| ,\]
+twice the number of intercalates of $R$ that use the row $0$.
+
+\begin{lemma}[switching]\label{lem:switch}
+Let $k\ge0$ and $4(k+1)\le n$, and let $R$ be a uniformly random $(k+1)\times n$ Latin rectangle.
+Then $\E\,2^{T(R)}\le(120k+1)\,2^{120k}$.
+\end{lemma}
+\begin{proof}
+A \emph{switch} is a triple $S=(i,x,y)$ with $1\le i\le k$ and columns $x\ne y$. Let $R^S$ be the
+array obtained from $R$ by exchanging the entries of the row $i$ in the columns $x$ and $y$; the
+switch is \emph{valid} for $R$ if $R^S$ is a Latin rectangle. Then $S$ is valid for $R^S$ and
+$(R^S)^S=R$, so $(R,S)\mapsto(R^S,S)$ is an involution of the set $\mathcal V$ of pairs with $S$
+valid for $R$. With $w(R)=2^{T(R)}$ this gives
+\begin{equation}\label{eq:invol}
+\sum_{(R,S)\in\mathcal V}\big(w(R)-w(R^S)\big)=0 .
+\end{equation}
+The switch replaces $\tau_i$ by $\tau_i'=\tau_i\circ(x\,y)$ and leaves the other $\tau_j$
+unchanged. Write $\tau=\tau_i$. We use three facts about a permutation $\tau$ without fixed
+points and its set $P$ of points in $2$-cycles.
+
+(a) \emph{$|P'|\le|P|+4$.} If $c\in P'\setminus P$, then the orbit $c,\tau'(c),\tau'^2(c)=c$
+meets $\{x,y\}$, so $c\in\{x,y,\tau^{-1}(x),\tau^{-1}(y)\}$.
+
+(b) \emph{If $S$ is valid, $\tau^2(x)\ne y$ and $\tau^2(y)\ne x$, then $P'\subseteq P$.} Call $S$
+\emph{creating} if $\tau^2(x)=y$ or $\tau^2(y)=x$. A valid switch has $\tau(y)\ne x$ and
+$\tau(x)\ne y$, because $\tau(y)=x$ means $\rho_i(y)=\rho_0(x)$, and the switch would put this
+symbol into the column $x$. Suppose $c\in P'\setminus P$. If $c\notin\{x,y\}$ then
+$\tau(c)\in\{x,y\}$, say $\tau(c)=x$; then $\tau'(c)=x$ and $c=\tau'(x)=\tau(y)$, so
+$\tau^2(y)=x$. If $c=x$ then $\tau'(x)=\tau(y)$, which is not $x$ by validity, and not $y$ since $\tau$ has
+no fixed point; so $x=\tau'(\tau(y))=\tau^2(y)$. The case $c=y$ is symmetric.
+
+(c) \emph{If $S$ is valid and $x\in P$, then $S$ is not creating and $x\notin P'$.}
+Indeed $\tau^2(x)=x\ne y$, and $\tau^2(y)=x$ would give $y=x$. If $x\in P'$, then, as in (b),
+$\tau'(x)=\tau(y)\notin\{x,y\}$ and $x=\tau^2(y)$, which is impossible.
+
+Fix $R$. By (b), $w(R^S)\le w(R)$ for every valid switch that is not creating. By (a),
+$w(R^S)\le16\,w(R)$ for every switch. By (c) and (b), $w(R^S)\le\frac12w(R)$ for every valid
+switch with $x\in P_i$; call these \emph{destroying}. There are at most $2kn$ creating
+switches ($y=\tau_i^2(x)$ or $x=\tau_i^2(y)$). For given $i$ and $x$, the switch $(i,x,y)$ is
+valid unless $y=x$, or $\rho_i(y)$ occurs in the column $x$ of another row, or $\rho_i(x)$ occurs
+in the column $y$ of another row; this excludes at most $1+2k$ values of $y$. So there are at
+least $T(R)(n-1-2k)\ge T(R)\,n/2$ destroying switches, and
+\[\sum_{S:(R,S)\in\mathcal V}\big(w(R)-w(R^S)\big)\ \ge\ w(R)\Big(\frac12\cdot\frac{T(R)\,n}2-15\cdot2kn\Big)
+=\frac n4\,w(R)\big(T(R)-120k\big).\]
+By \eqref{eq:invol}, $\sum_Rw(R)\big(T(R)-120k\big)\le0$. For every integer $T\ge0$,
+$2^T\le(120k+1)2^{120k}+2^T(T-120k)$: if $T>120k$ the last term is at least $2^T$, and if
+$T\le120k$ then $2^T(1+120k-T)\le2^{120k}(120k+1)$. Summing over $R$ gives the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:inter}]
+If $n<16$, use $I(X)\le n^3\le16n^2$. Let $n\ge16$ and $k=\lfloor n/4\rfloor-1$, so that
+$4(k+1)\le n\le8k$. By Lemma~\ref{lem:compl} with $f=2^T$ and Lemma~\ref{lem:switch},
+\[\E\,2^{T(X_{\le k+1})}\le e^{\,n(1+\ln n)^2}(120k+1)2^{120k},\]
+and by Jensen's inequality $\ln2\cdot\E\,T(X_{\le k+1})\le n(1+\ln n)^2+240k$. For rows $a\ne b$
+of $X$ let $t_{ab}$ be the number of columns in intercalates on these two rows. The law of $X$
+is invariant under permutations of the rows, so $\E\,t_{ab}$ does not depend on $(a,b)$, and
+$\E\,T(X_{\le k+1})=k\,\E\,t_{ab}$. Since $I(X)=\frac12\sum_{a<b}t_{ab}$,
+\[\E\,I(X)\le\frac{n^2}{4}\cdot\frac{n(1+\ln n)^2+240k}{k\ln2}
+\le\frac{n^2}{4\ln2}\big(8(1+\ln n)^2+240\big)\le496\,n^2(1+\ln n)^2.\qedhere\]
+\end{proof}
+
+\begin{remark}
+The argument of Lemma~\ref{lem:switch} is a simple case of the switchings of \cite{KSS}. The
+loss $e^{n(1+\ln n)^2}$ of Lemma~\ref{lem:compl} is the reason for the factor $(1+\ln n)^2$; the
+theorem of \cite{KSS} removes it by a large-deviation argument.
+\end{remark}
+
+\section{Remarks}
+
+\begin{remark}[the upper bounds are asymptotic]\label{rem:asym}
+Br\'egman's product exceeds $n^2(\ln n-2)$ by $\frac14n\ln^2n+\big(\frac12+\frac12\ln2\pi\big)n\ln
+n+O(n)$ in the exponent. Theorem~\ref{thm:main} gives an excess of $3.53\,n\ln n+O(n)$, which is
+smaller only when $\frac14\ln n\gtrsim2.11$, that is for $n$ in the thousands if the $O(n)$
+terms are ignored; we have not made them explicit.
+\end{remark}
+
+\begin{remark}[consistency checks]
+The following were verified by computer, with the scripts \texttt{latin\_check.py} and
+\texttt{latin\_constants.py}; they test consistency and are not part of the proof.
+(i) Proposition~\ref{prop:row}, in the form
+$\ln\operatorname{per}(G)\le n\tau_d+A_d\,\E Q+A_d^0\,\E Q^0$ with $\sigma$ a uniform perfect
+matching, for ten small regular bipartite graphs, including disjoint unions of $K_{d,d}$, where
+Br\'egman's bound is tight. (ii) The first bound of Lemma~\ref{lem:exch} for all Latin squares
+of order $4$ and a sample of those of order $5$. (iii) Proposition~\ref{prop:lower} against the
+exact values of $L_2,\dots,L_{11}$. (iv) The row bound for general graphs of \cite{companion}, with $M$ uniform, for a few
+small regular graphs. (v) The numerically integrated $d(\tau_d-\ln d+1)$ and $d^2A_d^0$ against
+$K_0^*$ and $K_1^*$ for $d\le400$.
+\end{remark}
+
+\begin{remark}[where the constant is lost]
+The coefficient of $n\ln n$ is at least $\frac32$ and at most $\frac32+K_0^*$. Per row with
+$d$ rows left, the lower bound has $\frac n{2d}+\frac12\ln d$ beyond $n(\ln d-1)$, and the
+upper bound has $K_0^*\frac nd+\ln d$. The term $K_0^*n/d$ comes from the inequality
+$\ln z\le\ln y+z/y-1$ with a predictor depending on $N$ only, and from $\ln2\pi$ in Stirling's
+formula. The term $\ln d$ comes from the $4$-cycle count $\E Q\approx d^3$ and is intrinsic to
+the method, since the Cauchy--Schwarz step in Lemma~\ref{lem:cov} is essentially tight.
+\end{remark}
+
+\begin{remark}[open questions]
+Determine the coefficient of $n\ln n$ in $\ln L_n-n^2(\ln n-2)$; it is $\frac32$ by Theorem~\ref{thm:threehalves}; the next question is the term of order $n$, which needs a rate in
+Section~\ref{sec:programme}, and whether the Bethe identity of Remark~\ref{rem:lean}(c) holds.
+\end{remark}
+
+\begin{thebibliography}{99}
+\bibitem{vLW} J. H. van Lint, R. M. Wilson, \emph{A Course in Combinatorics}, Cambridge
+University Press, 1992, Chapter 17.
+\bibitem{KKMP} L. Kopfov\'a, M. Kwan, R. Montgomery, K. Petrova, \emph{Asymptotic probabilities
+in random Latin squares}, arXiv:2611.24564 (2026).
+\bibitem{MW} B. D. McKay, I. M. Wanless, \emph{On the number of Latin squares}, Ann. Comb. 9
+(2005), 335--344.
+\bibitem{GM} C. D. Godsil, B. D. McKay, \emph{Asymptotic enumeration of Latin rectangles},
+J. Combin. Theory Ser. B 48 (1990), 19--44.
+\bibitem{Li} E. Li, \emph{The Godsil--McKay asymptotic for Latin rectangles in the sublinear
+range of Erd\H{o}s Problem 725}, arXiv:2608.01671 (2026).
+\bibitem{Tim} A. N. Timashev, \emph{On permanents of random doubly stochastic matrices and on
+asymptotic estimates for the number of Latin rectangles and Latin squares}, Diskret. Mat. 14
+(2002), no. 4, 65--86; Discrete Math. Appl. 12 (2002), 431--452.
+\bibitem{Rad} J. Radhakrishnan, \emph{An entropy proof of Bregman's theorem}, J. Combin. Theory
+Ser. A 77 (1997), 161--164.
+\bibitem{Bregman} L. M. Br\`egman, \emph{Certain properties of nonnegative matrices and their
+permanents}, Dokl. Akad. Nauk SSSR 211 (1973), 27--30.
+\bibitem{Egorychev} G. P. Egorychev, \emph{The solution of van der Waerden's problem for
+permanents}, Adv. Math. 42 (1981), 299--305.
+\bibitem{Falikman} D. I. Falikman, \emph{Proof of the van der Waerden conjecture regarding the
+permanent of a doubly stochastic matrix}, Mat. Zametki 29 (1981), 931--938.
+\bibitem{KSS} M. Kwan, A. Sah, M. Sawhney, \emph{Large deviations in random Latin squares},
+Bull. Lond. Math. Soc. 54 (2022), 1420--1438; arXiv:2106.11932.
+\bibitem{LS} M. Laurent, A. Schrijver, \emph{On Leonid Gurvits's proof for permanents}, Amer.
+Math. Monthly 117 (2010), 903--911.
+\bibitem{companion} \emph{Explicit constants for the number of Latin squares, and a bound for
+$1$-factorizations}, companion note (\texttt{latin\_constants.pdf} in the same folder).
+\end{thebibliography}
+\end{document}

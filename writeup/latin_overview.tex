@@ -1,0 +1,871 @@
+\documentclass{article}
+\usepackage[margin=1.5cm]{geometry}
+\usepackage{hyperref}
+\usepackage{float}
+
+\usepackage{asymptote}
+
+\usepackage{graphicx} % Required for inserting images
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{conj}{Conjecture}
+\newtheorem{lemma}{Lemma}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\cE}{\mathcal{E}}
+
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\mult}{mult}
+\DeclareMathOperator{\tot}{Tot}
+
+\title{Improved Asymptotics for Latin Squares}
+\author{Daniel Alex Mineev}
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $L_n$ be the number of Latin squares of order $n$. The classical bounds, from the van der
+Waerden permanent bound and Br\'egman's theorem, determine $L_n$ up to a factor
+$e^{\Theta(n\ln^2n)}$. We prove
+\[n^2(\ln n-2)+\tfrac32\,n\ln n-n\ \le\ \ln L_n\ \le\ n^2(\ln n-2)+c\,n\ln n+O(n)\]
+for an explicit constant $c$, so $L_n=(n/e^2)^{n^2}e^{\Theta(n\ln n)}$, and then that the lower
+bound gives the right coefficient,
+\[\ln L_n=n^2(\ln n-2)+\big(\tfrac32+o(1)\big)\,n\ln n .\]
+Both statements are formally verified in Lean~4. Finally we describe a claimed explicit rate,
+which is not formalized:
+\[\ln L_n=n^2(\ln n-2)+\tfrac32\,n\ln n+O\big(n\,(\ln n)^{11/12}(\ln\ln n)^{1/12}\big).\]
+Section~1 gives the proof of the $O(n\ln n)$ gap in full. Sections~2 and~3 are overviews: they
+state the key theorems behind the two sharper results and show how they combine; the proofs of
+these theorems are in the accompanying papers \cite{main,rate}.
+
+\medskip\noindent\textbf{Authorship.} This overview was written with AI assistance (Devin, an AI system built by Cognition AI). The author has worked through only the proof of the $O(n\ln n)$ gap in Section~1; Sections~2 and~3 summarize results produced by the AI system, which the author has not verified. The $\big(\frac32+o(1)\big)$ theorem is certified by the Lean proof.
+\end{abstract}
+
+\tableofcontents
+
+This paper will take the entropy-based perspective on Latin squares, redefining it as a collection of bijections $\{\sigma_i\}_{i \in [1, n]}$ from $C$ to $S$ (finite sets, both of size $n$) such that $\sigma_i(x) \neq \sigma_j(x)$ for any $i, j \in [1, n]$, where each $\sigma_i$ represents the $i$th row as a bijection between the numbers $\{1, \ldots, n\}$ and the columns! Choosing an arbitrary Latin square $X$ uniformly at random gives that,
+\[
+\ln L_n = H(X) = \sum_{i = 1}^{n} H(\sigma_i | \sigma_1, \ldots, \sigma_{i - 1})
+\]
+where $H(X)$ denotes the Shannon entropy of the random variable. Observe that $H(\sigma_{n} | \sigma_1, \ldots, \sigma_{n - 1}) = 0$ since the last color is forced. The $H(\sigma_{n - 1} | \sigma_1, \ldots, \sigma_{n - 2})$ may be bounded by using that $G_{n - 1}$ is a $2$-regular bipartite graph, thus it consists of at most $n/2$ even cycles and consequently $\ln 2^{n/2} = \frac{n}{2} \ln 2$.
+
+\section{$O(n \ln n)$ gap}
+
+This section will focus on the following proving the following result,
+\begin{theorem}\label{lnn-gap}
+Let $L_n$ denote the number of Latin squares of order $n$. For every integer $n \geq 1$,
+\[
+n^2(\ln n - 2) + \frac{3}{2}\, n \ln n - n
+\;\leq\; \ln L_n \;\leq\;
+n^2(\ln n - 2) + 153\, n \ln n + 193\, n .
+\]
+In particular,
+\[
+\ln L_n = n^2(\ln n - 2) + \Theta(n \ln n).
+\]
+\end{theorem}
+The theorem is unconditional and has been formally verified in Lean~4. The constant $153$ is unoptimized, in fact it can be improved quite substantially with a number of different techniques, however since the next section is focused on showing that it may be optimized to $\frac{3}{2} + o(1)$ I see no reason to overcomplicate the proof.
+
+\subsection{Constants}
+
+Throughout the proof many constants are used, this is a quick table reference to them. Let $B_k$ denote a $\text{Bin}(k,s)$ random variable.
+\begin{table}[H]
+\centering
+\label{constant-table}
+\renewcommand{\arraystretch}{1.8} % Adds vertical space for fractions
+\begin{tabular}{ll}
+$e_1 = \E\left[\frac{1}{1+B_{d-1}}\right]$ & $e_2 = \E\left[\frac{1}{2+B_{d-2}}\right]$ \\
+$\cE(s) = e_1^2 + e_2(1-e_1)$ & $b(s) = \frac{1}{\cE(s)}$ \\
+$\beta(s) = \E[\ln(1+B_{d-1})]$ & $\kappa(s) = \E\left[\frac{1}{(2+B_{d-3})^2(3+B_{d-3})^2}\right]$ \\
+$\kappa_0(s) = \E\left[\frac{1}{(1+B_{d-2})^2(2+B_{d-2})^2}\right]$ & $\tau_d = \int_0^1 \big(2\beta+\ln\cE\big)\,ds$ \\
+$A_d = \int_0^1 b\,(1-s)\,s^2\kappa\,ds$ & $A_d^0 = \int_0^1 b\,(1-s)\,s\,\kappa_0\,ds$ \\
+\end{tabular}
+\end{table}
+
+\subsection{Overview}
+
+Let us define $G_i$ (a bipartite graph with $V(G_i) = C \cup S$) as the \textit{available option graph} after $i$ steps, or more formally $G_i = \sigma_{i + 1} \cup \ldots \cup \sigma_n$, where one interprets each $\sigma_j$ as a perfect matching from $C$ to $S$.
+
+The idea of counting the number of matchings through the following two quantities,
+\begin{itemize}
+    \item $Q^0(G, \sigma)$ -  The number of pairs $(u, w')$ such that $\sigma^{-1}(w') \sim \sigma(u)$.
+    \item $Q(G, \sigma)$ - The number of triples $(u, w, w')$ such that $w, w' \neq \sigma(u)$ and $\sigma^{-1}(w') \sim w$.
+\end{itemize}
+
+\begin{center}
+    \begin{asy}
+unitsize(1cm);
+
+// Define styles (pens)
+pen matching = linewidth(1.5) + blue;
+pen nonmatching = linewidth(0.8) + black;
+pen bg = gray(0.92);
+pen dotstyle = linewidth(4) + black;
+
+// Helper function to draw vertices
+void drawVertex(pair p, string lbl, align a) {
+    dot(p, dotstyle);
+    label(lbl, p, a);
+}
+
+// ==========================================
+// Unified Backgrounds for Sets C and S
+// ==========================================
+// Draw single continuous boxes for both subgraphs, extended further left
+fill(box((-1.8, -0.4), (7.5, 0.4)), bg);
+fill(box((-1.8, 1.6), (7.5, 2.4)), bg);
+
+// Single S and C labels moved further to the left for more space
+label("\Large \textbf{$C$}", (-1.3, 0));
+label("\Large \textbf{$S$}", (-1.3, 2));
+
+
+// ==========================================
+// Drawing for Q(G, \sigma)
+// ==========================================
+pair y1 = (0,0);
+pair u1 = (2,0);
+pair wp1 = (0,2);
+pair w1 = (1.5,2);
+pair su1 = (3,2);
+
+// Edges in the Perfect Matching \sigma (Thick, Blue)
+draw(y1--wp1, matching);
+label("$\sigma$", (y1+wp1)/2, W, blue);
+draw(u1--su1, matching);
+label("$\sigma$", (u1+su1)/2, E, blue);
+
+// Other edges in the 4-cycle (Standard, Black)
+draw(u1--wp1, nonmatching);
+draw(u1--w1, nonmatching);
+draw(y1--w1, nonmatching);
+
+// Draw vertices and labels
+drawVertex(y1, "$y=\pi(w')$", S);
+drawVertex(u1, "$u$", S);
+drawVertex(wp1, "$w'$", N);
+drawVertex(w1, "$w$", N);
+drawVertex(su1, "$\sigma(u)$", N);
+
+// Title
+label("\large \textbf{$Q(G, \sigma)$}", (1.5, -0.9));
+
+
+// ==========================================
+// Drawing for Q^0(G, \sigma)
+// ==========================================
+real dx = 4.8; // Reduced horizontal shift for a compact layout
+
+pair y2 = (dx+0,0);
+pair u2 = (dx+2,0);
+pair wp2 = (dx+0,2);
+pair w2 = (dx+2,2);
+
+// Edges in the Perfect Matching \sigma (Thick, Blue)
+draw(y2--wp2, matching);
+label("$\sigma$", (y2+wp2)/2, W, blue);
+draw(u2--w2, matching);
+label("$\sigma$", (u2+w2)/2, E, blue);
+
+// Other edges in the 4-cycle (Standard, Black)
+draw(u2--wp2, nonmatching);
+draw(y2--w2, nonmatching);
+
+// Draw vertices and labels
+drawVertex(y2, "$y=\pi(w')$", S);
+drawVertex(u2, "$u$", S);
+drawVertex(wp2, "$w'$", N);
+drawVertex(w2, "$w=\sigma(u)$", N);
+
+// Title
+label("\large \textbf{$Q^0(G, \sigma)$}", (dx+1, -0.9));
+    \end{asy}
+\end{center}
+
+\begin{proposition}[Row Bound]\label{prop:row}
+Let $(P,G,\sigma)$ be jointly distributed, with $G$ a function of $P$, where $G$ is a
+$d$-regular bipartite graph on $C\cup S$, $d\ge3$, and $\sigma$ is a perfect matching of $G$.
+Then
+\[H(\sigma\mid P)\ \le\ n\,\tau_d+A_d\,\E\,Q(G,\sigma)+A_d^0\,\E\,Q^0(G,\sigma).\]
+\end{proposition}
+
+\begin{proposition}[Exchangeability]\label{lem:exch}
+Let $X=(\sigma_1,\dots,\sigma_n)$ be a uniformly random Latin square. For the row $i$, with $d=n-i+1$,
+\[\E\,Q(G_{i-1},\sigma_i)\ \le\ d^3+d^2.\]
+Moreover $Q^0(G,\sigma)\le n(d-1)$ for every $d$-regular $G$ and perfect matching $\sigma$ of $G$.
+\end{proposition}
+
+Thus, letting $H_d = H(\sigma_i \mid \sigma_1, \ldots, \sigma_{i-1})$ (where $d = n - i + 1$) the main inequality used in this section is,
+\[
+\boxed{\ H_d \leq
+\underbrace{n(\ln d - 1)}_{\text{main term}}
++ \underbrace{\bigl( K_0^* + K_1^* \bigr) \frac{n}{d}}_{\text{from } \tau_d \text{ and } Q^0}
++ \underbrace{\ln d}_{\text{from } Q}
++ O\Bigl( \frac{n \ln d}{d^2} \Bigr) + O(1) \ }
+\]
+
+\begin{lemma}\label{lem:term-ineq}
+    The following inequalities on the coefficients hold,
+    \begin{enumerate}
+        \item For $d\ge3$: $\ \tau_d\le\ln d-1+\dfrac{K_0^*}{d}+O\Big(\dfrac1{d^2}\Big)$, where
+    $K_0^*=\ln2\pi+J$.
+        \item For $d\ge3$: $\ A_d\,(d^3+d^2)\le\ln d+O(1)$ and
+        $A_d^0\le\dfrac{K_1^*}{d^2}+O\Big(\dfrac{\ln d}{d^3}\Big)$.
+    \end{enumerate}
+\end{lemma}
+This constant inequality (\textit{Lemma~\ref{lem:term-ineq}}) is nothing particularly interesting and for the exact proof refer to the \textbf{AI generated} writeup in the accompanying files.
+
+These inequalities together produce a tighter gap,
+\begin{multline*}
+\ln L_n = \sum_{i = 1}^n H(\sigma_i | \sigma_1, \ldots, \sigma_{i - 1}) \leq H(\sigma_n |\sigma_1, \ldots, \sigma_{n - 1}) + H(\sigma_{n - 1} | \sigma_1, \ldots, \sigma_{n - 2}) + \sum_{d \geq 3} \biggl( n \tau_d + A_d \E Q(G, \sigma) + A_d^0 \E Q^0(G, \sigma) \biggr)
+\\ \leq \frac{n}{2} \ln 2 + \sum_{d \geq 3} \biggl( n(\ln d - 1) + \frac{nK_0^{*}}{d} + O\left( \frac{n}{d^2} \right) + A_d(d^3 + d^2) + A_d^0 \, n(d - 1) \biggr)
+\\ \leq \frac{n}{2} \ln 2 + \sum_{d \geq 3} \biggl( n(\ln d - 1) + \frac{nK_0^{*}}{d} + \ln d + \frac{nK_1^{*}}{d} + O\left( \frac{n \ln d}{d^2} \right) + O(1) \biggr)
+\\ = \frac{n}{2} \ln 2 + n^2(\ln n- 2) + \frac{1}{2} n \ln n + K_0^* n \ln n + \ln n! + K_1^* n \ln n + O(n)
+\\ = \boxed{n^2(\ln n - 2) + \left(\frac{3}{2} + K_0^* + K_1^* \right) n \ln n + O(n)}
+\end{multline*}
+where it was used that $\ln n! = n \ln n - n + \frac12 \ln n + O(1)$ (Stirling), so that
+$\sum_{d \geq 3} n(\ln d - 1) = n \ln n! - n^2 + O(n) = n^2(\ln n - 2) + \frac12 n \ln n + O(n)$
+and $\sum_{d \geq 3} \ln d = \ln n! + O(1) = n \ln n + O(n)$; that
+$\sum_{d = 1}^n \frac1d = \ln n + O(1)$; and that $\sum_{d \geq 1} \frac{\ln d}{d^2} < \infty$.
+The first two terms are bounded by $0 + \frac{n}{2} \ln 2$, as shown at the start.
+
+\subsection{Row Bound}
+
+Let $t$ be some ordering then $H(\sigma | P) = H(\sigma |P, t) =\sum_{u \in C} H(\sigma(u) | P, t, (\sigma(c))_{t_c < t_u})$ and let $U = \{c : t_c \geq t_u\}$. The idea is to \textit{select a value} based on its \textit{popularity among other still searching columns}, this is done by taking the probability distribution $q(w) = (1/M_w)/Z$ where $M_w = |N(w) \cap U|$ and $Z = \sum_{w \in A} 1/M_w$ (where $A$ is the set of available values) is a normalization constant. By Gibb's inequality (let $p(w) = \mathbb{P}(\sigma(u) = w | P, t)$),
+\begin{equation} \label{gibbs-ineq}
+\sum_{u \in C} H(\sigma(u) | P, t, (\sigma(c))_{t_c < t_u}) \leq \sum_{u \in C} \E_p[-\ln q(\sigma(u))] = \E_p \left[ \sum_{u \in C} \left( \ln M_{\sigma(u)} + \ln Z \right) \right]
+\end{equation}
+
+\begin{lemma}
+    Let us fix $G$, $\sigma$ and $u$, then $\E Z = 1$ (where $t$ is the only random variable).
+\end{lemma}
+\begin{center}
+    \begin{asy}
+        // Notation of the row bound: one column u at time t_u.
+settings.outformat = "pdf";
+settings.tex = "pdflatex";
+unitsize(1cm);
+defaultpen(fontsize(10pt));
+
+real xC = 0, xS = 6.5, rad = 0.13;
+
+pen matchPen = blue + 1.4;          // edges of the matching sigma
+pen uPen     = red + 1.6;           // the edge u -- sigma(u)
+pen gPen     = black + 0.6;         // other edges of G at u
+pen mPen     = heavygreen + 0.8 + dashed;  // edges counted by M_w
+pen boxPen   = gray(0.45) + 0.6 + linetype("4 3");
+
+// columns (left)
+pair r1 = (xC, 8.0), r2 = (xC, 6.9);                     // revealed
+pair u  = (xC, 5.0), p1 = (xC, 3.7), p3 = (xC, 2.4), x = (xC, 1.1);  // unrevealed
+// symbols (right)
+pair s1 = (xS, 8.0);
+pair w0 = (xS, 5.9), w1 = (xS, 4.5), w2 = (xS, 3.1), w3 = (xS, 1.7);
+pair sx = (xS, 0.3);
+
+// boxes
+path roundbox(pair a, pair b) {
+  real e = 0.25;
+  return (a.x+e,a.y)--(b.x-e,a.y){right}..{up}(b.x,a.y+e)--(b.x,b.y-e){up}..{left}(b.x-e,b.y)
+    --(a.x+e,b.y){left}..{down}(a.x,b.y-e)--(a.x,a.y+e){down}..{right}cycle;
+}
+filldraw(roundbox((xC-0.55, 6.4), (xC+0.55, 8.5)), gray(0.93), boxPen);
+filldraw(roundbox((xC-0.55, 0.6), (xC+0.55, 5.5)), rgb(1,0.96,0.88), boxPen);
+filldraw(roundbox((xS-0.55, 1.2), (xS+0.55, 5.0)), rgb(0.92,0.95,1), boxPen);
+label("$R$: revealed, $t_c<t_u$", (xC-0.55, 8.8), E);
+label("$U$: unrevealed, $t_c\ge t_u$", (xC-0.55, 0.3), E);
+label("$W=N(u)\setminus\{w_0\}$", (xS+1.35, 3.1), E);
+label("$C$ (columns)", (xC, 9.6));
+label("$S$ (symbols)", (xS, 9.6));
+
+// edges of G at u
+draw(u--w1, gPen); draw(u--w2, gPen); draw(u--w3, gPen);
+// edges counted by M_{w_1}
+draw(p1--w1, matchPen);
+draw(x--w1, mPen);
+draw(r1--w1, gray(0.6) + 0.8 + dashed);
+// matching
+draw(r1--s1, matchPen);
+draw(r2--w2, matchPen);
+draw(p3--w3, matchPen);
+draw(x--sx, matchPen);
+draw(u--w0, uPen);
+
+// vertices
+void colU(pair z) { filldraw(circle(z, rad), white, black + 0.8); }
+void colR(pair z) { filldraw(circle(z, rad), gray(0.35), black + 0.8); }
+colR(r1); colR(r2); colU(u); colU(p1); colU(p3); colU(x);
+filldraw(circle(u, rad), red, black + 0.8);
+void sym(pair z, pen f) { filldraw(shift(z) * scale(rad) * ((-1,-1)--(1,-1)--(1,1)--(-1,1)--cycle), f, black + 0.8); }
+sym(s1, white); sym(sx, white);
+sym(w0, palegreen); sym(w1, palegreen); sym(w3, palegreen);
+sym(w2, gray(0.75));
+// w_2 is not available
+draw((w2 + (-0.2,-0.2))--(w2 + (0.2,0.2)), black + 0.9);
+draw((w2 + (-0.2,0.2))--(w2 + (0.2,-0.2)), black + 0.9);
+
+// labels
+label("$u$", (xC-0.7, u.y), W);
+label("$\pi(w_1)$,\ $\xi=1$", (xC-0.7, p1.y), W);
+label("$\pi(w_3)$,\ $\xi=1$", (xC-0.7, p3.y), W);
+label("$\pi(w_2)$,\ $\xi=0$", (xC-0.7, r2.y), W);
+label("$w_0=\sigma(u)$", (xS+0.7, w0.y), E);
+label("$w_1$", (xS+0.6, w1.y), E);
+label("$w_2$", (xS+0.6, w2.y), E);
+label("$w_3$", (xS+0.6, w3.y), E);
+label("$M_{w_1}=|N(w_1)\cap U|=3$", (3.6, -0.55), heavygreen);
+draw((3.6, -0.3)--(3.9, 2.55), heavygreen + 0.4, Arrow(4));
+
+// legend
+real ly = -1.3;
+draw((-3.2, ly)--(-2.4, ly), uPen);     label("$u\,\sigma(u)$", (-2.3, ly), E);
+draw((-0.6, ly)--(0.2, ly), matchPen);  label("matching $\sigma$", (0.3, ly), E);
+draw((3.1, ly)--(3.9, ly), gPen);       label("other edges at $u$", (4.0, ly), E);
+ly = -2.0;
+sym((-2.8, ly), palegreen);  label("$A=N(u)\setminus\sigma(R)$, available; $N=|A|=3$", (-2.5, ly), E);
+sym((5.9, ly), gray(0.75));
+draw(((5.9, ly) + (-0.2,-0.2))--((5.9, ly) + (0.2,0.2)), black + 0.9);
+draw(((5.9, ly) + (-0.2,0.2))--((5.9, ly) + (0.2,-0.2)), black + 0.9);
+label("already used, $\notin A$", (6.2, ly), E);
+    \end{asy}
+\end{center}
+\begin{proof}
+    Let $\sigma(u) = w_0$. Observe that one may write $Z$ in terms of indicator functions as $Z = \frac{1}{M_{w_0}} + \sum_{w \in W} \frac{\xi_{\sigma^{-1}(w)}}{M_w}$ where $W = N(u) \setminus \{\sigma(u)\}$ and $\xi_{a} = 1[a \in U]$. A similar rewrite may be done with $M_w$,
+    \[
+    M_w = |N(w) \cap U| = \sum_{x \in N(w)} \xi_x = 1 + \sum_{x \in N(w) \setminus \{u\}} \xi_x
+    \]
+    Thus, $M_w$ is the sum a constant and $d -1$ i.i.d. Bernoulli random variables and thus,
+    \[
+    \mathbb{E} \left[ \frac{\xi_{\pi(w)}}{M_w} \right] = \frac{1}{d - 1} \mathbb{E} \left[ \frac{M_w - 1}{M_w} \right] = \frac{1}{d - 1} \left( 1 - \E \left[ \frac{1}{M_w} \right]\right) = \frac{1}{d - 1} \left( 1 - \E \left[ \frac{1}{1 + B_{d - 1, s}}\right]\right) = \frac{1 - e_1}{d - 1}
+    \]
+    where $e_1 = \E \left[ \frac{1}{1 + B_{d - 1, s}} \right]$ ($s$ is the probability that $\xi_w$ is $1$). Thus,
+    \[
+    \mathbb{E} Z = e_1 + |W| \cdot \frac{1 - e_1}{d - 1} = e_1 + (1 - e_1) = 1
+    \]
+    where $1/M_{w_0}$ per definition has an expectation of $e_1$.
+\end{proof}
+
+Let us fix $G$, $\sigma$ and $u$, then since $\ln z \leq \ln y +z/y - 1$ (because $x \geq \ln x + 1$) a bound on $\E \ln Z$ may be obtained with $y = N/b(s)$ (where $N = |A|$),
+\begin{equation}\label{decomp_exp}
+\mathbb{E}[\ln Z] \leq \mathbb{E}\left[ \ln \frac{N}{b(s)} \right] + \E \left[ \frac{Z \cdot b(s)}{N} \right] - 1 = \E[ \ln N] - \ln b(s) + b(s)\E\left[\frac{Z}{N} \right] - 1
+\end{equation}
+Observe that $\E \left[ \frac{Z}{N} \right] = \E \left[ \frac{1}{N M_{w_0}} + \sum_{w \in W} \frac{\xi_{\sigma^{-1}(w)}}{NM_w}\right]$. Let us bound the terms independently,
+\begin{enumerate}
+    \item Let $X = \frac{1}{N}$ and $Y = \frac{1}{M_{w_0}}$ then by the \textit{Covariance Bound} (\textit{Proposition~\ref{lem:cov}}),
+    \[
+    \E \left[ \frac{1}{N M_{w_0}} \right] = \text{Cov}(X, Y) + \E \left[\frac{1}{N}\right] \E\left[\frac{1}{M_{w_0}}\right] \leq c_0s(1 - s) \kappa_0(s) + e_1^2
+    \]
+    \item The other terms are bounded similarly using the \textit{Covariance Bound} (\textit{Proposition~\ref{lem:cov}}),
+    \[
+    \E \left[ \frac{\xi_{\sigma^{-1}(w)}}{NM_w}\right] = s \E \left[ \frac{1}{NM_w} \mid \xi_{\sigma^{-1}(w)} = 1\right] \leq se_2^2 + c_w s^2(1 - s) \kappa
+    \]
+\end{enumerate}
+Thus, (using $e_1^2 + |W| se_2^2 = e_1^2 + (d - 1)se_2^2 = e_1^2 + e_2(1 - e_1) = \cE$)
+\[
+\E \left[ \frac{Z}{N} \right] \leq \biggl( c_0 s(1 - s) \kappa_0 + e_1^2 \biggr) + \sum_{w \in W} \biggl (se_2^2 +c_w s^2(1 - s) \kappa \biggr) = \cE + (1 - s) \biggl( c_0 \kappa_0 + \sum_{w \in W} c_w \kappa \biggr) = \cE + s(1 - s)(c_0 \kappa_0 + Q_A s \kappa)
+\]
+The value of $\E[\ln N]$ in \textit{Equation~\ref{decomp_exp}} is simply $\beta(s)$ (since $N$ is the sum of Bernoulli variables) and thus,
+\[
+\E[\ln Z] \leq \beta(s) + \ln \cE + b(1-s)(c_0 s \kappa_0 + Q_u s^2\kappa)
+\]
+Thus, looking back at \textit{Equation~\ref{gibbs-ineq}} one is left with the task of integration over $s$ and taking the expectation.
+
+Recall that everything above was computed for fixed $G$, $\sigma$, $u$ and conditionally on
+$t_u = 1 - s$, so that the indicators $\xi_x$, $x \neq u$, are i.i.d.\ Bernoulli$(s)$. Since
+$M_{w_0} = 1 + \sum_{x \in N(w_0) \setminus \{u\}} \xi_x$ has the same distribution as $N$,
+we have $\E[\ln M_{\sigma(u)}] = \beta(s)$ as well, and therefore
+\begin{equation}\label{per-column}
+\E\bigl[\ln M_{\sigma(u)} + \ln Z \mid t_u = 1 - s\bigr]
+\leq 2\beta(s) + \ln \cE(s) + b(s)(1 - s)\bigl(c_0(u)\, s\, \kappa_0(s) + Q_u\, s^2 \kappa(s)\bigr).
+\end{equation}
+The time $t_u$ is uniform on $[0,1]$, hence so is $s$, and integrating \eqref{per-column}
+over $s$ gives
+\[
+\E_t\bigl[\ln M_{\sigma(u)} + \ln Z\bigr]
+\leq \int_0^1 \bigl(2\beta + \ln \cE\bigr)\, ds
++ Q_u \int_0^1 b\,(1 - s)\, s^2 \kappa \, ds
++ c_0(u) \int_0^1 b\,(1 - s)\, s\, \kappa_0 \, ds
+= \tau_d + A_d\, Q_u + A_d^0\, c_0(u),
+\]
+Now sum over $u \in C$. By definition
+$c_w = |\{w' \in W \setminus \{w\} : \sigma^{-1}(w') \sim w\}|$ and
+$c_0(u) = |\{w' \in W : \sigma^{-1}(w') \sim \sigma(u)\}|$, so
+\[
+\sum_{u \in C} Q_u = \sum_{u \in C} \sum_{w \in W} c_w = Q(G, \sigma), \qquad
+\sum_{u \in C} c_0(u) = Q^0(G, \sigma),
+\]
+where $Q(G,\sigma)$ is the number of triples $(u, w', w)$ with $w', w \in N(u) \setminus
+\{\sigma(u)\}$, $w \neq w'$, $\sigma^{-1}(w') \sim w$, and $Q^0(G,\sigma)$ is the number of
+pairs $(u, w')$ with $w' \in N(u) \setminus \{\sigma(u)\}$, $\sigma^{-1}(w') \sim \sigma(u)$.
+Hence, for fixed $G$ and $\sigma$,
+\[
+\E_t \left[ \sum_{u \in C} \bigl( \ln M_{\sigma(u)} + \ln Z \bigr) \right]
+\leq n\, \tau_d + A_d\, Q(G, \sigma) + A_d^0\, Q^0(G, \sigma).
+\]
+Finally take the expectation over $(G, \sigma)$ in \eqref{gibbs-ineq} to obtain \textit{Proposition~\ref{prop:row}}!
+
+\subsection{Exchangeability}
+
+Let us split \textit{Proposition~\ref{lem:exch}} into two parts,
+\begin{lemma}\label{q0-triv-bound}
+    $Q^0(G, \sigma) \leq n(d - 1)$
+\end{lemma}
+\begin{proof}
+    Since for $u \in C$ there are no more than $d - 1$ values $w' \in S$ with $w' \neq \sigma(u)$, thus giving the trivial bound of $n(d - 1)$!
+\end{proof}
+\begin{lemma}\label{q-bound}
+    $\E Q(G_{i - 1}, \sigma_i) \leq d^3 + d^2$ (over the random Latin square $X$), where $d = n - i + 1$
+\end{lemma}
+\begin{proof}
+Let a row be \textit{late} if it comes after $i$. Write $G = G_{i-1}$ and $\sigma = \sigma_i$. Then, there are two options either all the edges $(y, w)$, $(u, w)$ and $(u, w')$ are in different matchings, or $(u, w')$ and $(y, w)$ are in the same matching.
+
+\begin{center}
+\begin{asy}
+unitsize(1.2cm);
+
+pen matching = linewidth(1.5) + blue;
+pen late = linewidth(1.0) + black;
+pen bg = gray(0.92);
+pen dotstyle = linewidth(4) + black;
+
+void drawVertex(pair p, string lbl, align a) {
+    dot(p, dotstyle);
+    label(lbl, p, a);
+}
+
+void config(real dx, string title, pen p1, pen p2, pen p3) {
+    pair y = (dx+0,0), u = (dx+2.4,0), wp = (dx+0,2), w = (dx+2.4,2);
+    draw(y--wp, matching);
+    label("$M=\sigma_i$", (y+wp)/2, W, blue);
+    draw(u--wp, p1);
+    draw(y--w, p2);
+    draw(u--w, p3);
+    label("$e_1$", wp + 0.22*(u-wp), NE, p1);
+    label("$e_2$", w + 0.22*(y-w), NW, p2);
+    label("$e_3$", (u+w)/2, E, p3);
+    drawVertex(y, "$y=\sigma^{-1}(w')$", S);
+    drawVertex(u, "$u$", S);
+    drawVertex(wp, "$w'$", N);
+    drawVertex(w, "$w$", N);
+    label(title, (dx+1.2, -1.15));
+}
+
+fill(box((-2.6, -0.7), (10.6, 0.35)), bg);
+fill(box((-2.6, 1.65), (10.6, 2.6)), bg);
+label("\Large $C$", (-2.2, -0.15));
+label("\Large $S$", (-2.2, 2.15));
+
+pen ra = late + heavygreen, rb = late + red, rc = late + orange;
+
+config(0, "(a) three distinct late rows", ra, rb, rc);
+config(6.2, "(b) $e_1,e_2$ in the same late row $R$", ra, ra, rc);
+\end{asy}
+\end{center}
+
+Since $X$ doesn't depend on the order, $X$ can be generated by first choosing the unordered set $\mathcal D$ of its $n$ rows and then putting them in a uniformly random order. For a row
+$M \in \mathcal D$ and $j$ distinct rows $R_1, \dots, R_j \in \mathcal D \setminus \{M\}$,
+\begin{equation}\label{eq:late}
+\Pr\bigl[\sigma_i = M \text{ and } R_1, \dots, R_j \text{ are late}\bigr]
+= \frac1n \cdot \frac{d-1}{n-1} \cdot \frac{d-2}{n-2} \cdots \frac{d-j}{n-j}
+\leq \frac1n \Bigl( \frac dn \Bigr)^j :
+\end{equation}
+The inequality holds because
+$\frac{d - l}{n - l} \leq \frac dn$ for $d \leq n$.
+Observe,
+\[
+\E[Q \mid \mathcal D] = \sum_{(M, y, u, w)} \Pr\bigl[\sigma_i = M \text{ and the rows of }
+e_1, e_2, e_3 \text{ are late}\bigr]
+\]
+So it remains to bound the probability of each configuration by \eqref{eq:late}, and to
+count the configurations.
+
+\emph{Type (a): $e_1, e_2, e_3$ lie in three distinct rows.} These three rows must all be
+late, so by \eqref{eq:late} with $j = 3$ each such configuration has probability at most
+$\frac1n \bigl( \frac dn \bigr)^3$. There are at most $n^4$ configurations in total ($n$
+choices for each of $M, y, u, w$), so type (a) contributes at most
+\[
+n^4 \cdot \frac1n \Bigl( \frac dn \Bigr)^3 = d^3 .
+\]
+
+\emph{Type (b): $e_1$ and $e_2$ lie in the same row $R$.} Now only two distinct rows must be
+late ($R$ and the row of $e_3$), so by \eqref{eq:late} with $j = 2$ each such configuration
+has probability at most $\frac1n \bigl( \frac dn \bigr)^2$, which is larger than in type (a).
+There are at most $n^3$ (since one needs to only fix $M$, $y$ and $u$) configurations of type (b), and they
+contribute at most
+\[
+n^3 \cdot \frac1n \Bigl( \frac dn \Bigr)^2 = d^2 .
+\]
+
+Adding the two contributions, $\E[Q \mid \mathcal D] \leq d^3 + d^2$ for every $\mathcal D$,
+and averaging over $\mathcal D$ gives the claim.
+
+\end{proof}
+Thus \textit{Lemma~\ref{q0-triv-bound}} and \textit{Lemma~\ref{q-bound}} give \textit{Proposition~\ref{lem:exch}}!
+
+\section{$o(n \ln n)$ gap overview}
+
+This section is an overview of the proof of
+\begin{theorem}\label{thm:threehalves}
+\[
+\ln L_n = n^2(\ln n - 2) + \Bigl( \frac32 + o(1) \Bigr)\, n \ln n .
+\]
+\end{theorem}
+The theorem has been formally verified in Lean~4 with no hypothesis (theorem
+\texttt{mainStatement}, for the count \texttt{Erdos725.L n n} of the library
+\texttt{formal-conjectures}). The full written proof is in \cite{main}; here only the key
+theorems are stated, with a few words on why each holds, followed by the calculation that
+combines them.
+
+The lower bound $\ln L_n \geq n^2(\ln n - 2) + \frac32 n \ln n - n$ follows from the
+permanent inequality of Gurvits \cite{LS} applied row by row. So everything is about the upper
+bound. The bound used in the previous section was,
+\[
+H_d \leq n(\ln d - 1) + \kappa\, \frac nd + \ln d + \dots ,
+\]
+and its three terms sum to $\frac12 n \ln n$, $\kappa\, n \ln n$ and $n \ln n$. To reach $\frac32$
+two things must be improved: the term $\ln d$ must become $\ln d - \frac12 \ln n$ on most rows,
+and the constant $\kappa$ must be brought down to $\frac12$. The first is done by
+Theorem~A below, the second by Theorems~B, C and D:
+\[
+\underbrace{\text{A: dense rows}}_{\ln d \,\to\, \ln d - \frac12 \ln n}
+\qquad
+\underbrace{\text{B: intercalates} \;\Longrightarrow\; \text{C: transfer to a tree}}_{\kappa \,\to\, \kappa_\psi \text{ for any local rule } \psi}
+\qquad
+\underbrace{\text{D: tree limit}}_{\inf_\psi \kappa_\psi \,\le\, \frac12}
+\]
+
+\subsection{Theorem A: dense rows}
+
+For rows with $d \geq \eta n$ a different predictor is used
+(guess $w$ with probability proportional to $N / |U|$ instead of $1 / M_w$).
+
+\begin{proposition}[Theorem A, dense row bound]\label{prop:dense}
+For a uniformly random Latin square and $4 \leq d \leq n$,
+\[
+H_d \leq n(\ln d - 1) + \ln d - \tfrac12 \ln n + 29\, \frac nd .
+\]
+\end{proposition}
+The constant $29$ of $\frac nd$ is far worse than in Proposition~\ref{prop:row}, which is why this
+bound is only used for $d > \eta n$, where $\sum \frac nd = O_\eta(n)$.
+
+\subsection{Theorem B: intercalates}
+
+An \emph{intercalate} of a Latin square is a $2 \times 2$ Latin subsquare, i.e.\ two rows and two
+columns whose four cells contain only two symbols. Let $I(X)$ be their number. In
+Section~1 the quantity $Q^0$ was bounded trivially by $n(d - 1)$. In fact
+$\E\, Q^0 \leq d^2 + \frac{4d}{n^2}\, \E\, I(X)$ by the argument of Lemma~\ref{q-bound}, where the
+second term comes from the configurations in which the two late edges lie in the same row. The
+same configurations appear in every pattern count of Theorem~C, so a bound on $\E\, I(X)$ is
+needed.
+
+\begin{theorem}[Theorem B, intercalate bound]\label{thm:inter}
+For every $n \geq 1$ and a uniformly random Latin square $X$ of order $n$,
+\[
+\E\, I(X) \leq 496\, n^2 (1 + \ln n)^2 .
+\]
+\end{theorem}
+The proof is independent of everything else and has three steps.
+\begin{itemize}
+\item \emph{Completion counts.} By Br\'egman's theorem and the permanent lower bound, the number
+of ways to complete a $k \times n$ Latin rectangle to a Latin square is the same for all
+rectangles up to a factor $e^{n(1 + \ln n)^2}$. So a statistic of the first $k$ rows of a random
+Latin square is on average at most $e^{n(1 + \ln n)^2}$ times its average over uniformly random
+$k \times n$ rectangles.
+\item \emph{Switching.} In a uniformly random $(k+1) \times n$ Latin rectangle with
+$4(k + 1) \leq n$, let $T$ be twice the number of intercalates through the first row. Removing an
+intercalate by a local switch shows that $T$ has an exponential moment:
+$\E\, 2^T \leq (120k + 1)\, 2^{120k}$.
+\item \emph{Jensen and symmetry.} The two steps bound $\E\, 2^{T}$ for the Latin square, Jensen's
+inequality turns this into a bound on $\E\, T$, and the symmetry between the rows gives the
+theorem.
+\end{itemize}
+The factor $\ell_n = (1 + \ln n)^2$ is harmless: it only enters the row bounds through
+$\ell_n / d \leq n / d^2 + \ell_n^2 / n$, and $\sum_{d \leq n} \ell_n / d = O(n)$.
+
+\medskip\noindent\textbf{Remark.} Kwan, Sah and Sawhney \cite{KSS} proved a large deviation bound
+which gives $\E\, I(X) \leq n^2 / 2$ for all large $n$. With their theorem, Theorem~B is not
+needed and the factor $\ell_n$ disappears from all calculations. Their theorem is not used here,
+so that the proof (and its Lean verification) rests on no result outside the standard library.
+
+\subsection{Theorem C: transfer to a tree}
+
+For rows with $d \leq \eta n$ the columns are revealed
+in a random order as in Proposition~\ref{prop:row}; a column revealed at time $1 - s$ sees
+about $\lambda = ds$ available symbols. The interval of $\lambda$ is cut in three, for
+constants $0 < \theta < 1 < \Lambda$:
+\begin{itemize}
+\item $\lambda \geq \Lambda$: the rule $q(w) \propto 1 / M_w$ of Proposition~\ref{prop:row};
+\item $\theta \leq \lambda < \Lambda$: a \emph{local rule} $\psi$ of radius $r$, i.e.\ a guess
+that depends only on the ball of radius $r$ around $u$ in the graph of unrevealed columns
+and available symbols;
+\item $\lambda < \theta$: all remaining columns are guessed at once by a uniformly random
+perfect matching; this costs at most $\ln 2$ per alternating cycle among them, and the expected
+number of alternating cycles is bounded by counting as in Lemma~\ref{q-bound}.
+\end{itemize}
+
+Let $\mathcal T_\lambda$ be the following random rooted
+tree with a perfect matching. The root (a column) is matched to one marked child and has
+$\mathrm{Po}(\lambda)$ further children; a vertex matched to its parent has $\mathrm{Po}(\lambda)$
+children; any other vertex is matched to one of its children and has $\mathrm{Po}(\lambda)$
+further children. The cost of a local rule $\psi$ on the tree is
+$C^\psi_\infty(\lambda) = \E\bigl[-\ln \psi(\text{marked child})\bigr]$, and we put
+\[
+\kappa_\psi(\theta, \Lambda) = K_0^* - I(\Lambda) + \int_\theta^\Lambda C^\psi_\infty(\lambda)\, d\lambda,
+\qquad
+I(\Lambda) = \int_0^\Lambda \bigl( 2 \E \ln(1 + P_\lambda) + \ln \cE_\infty(\lambda) \bigr)\, d\lambda ,
+\]
+where $P_\lambda$ is a Poisson variable of mean $\lambda$ and $\cE_\infty(\lambda)$ is the limit
+of $\cE(s)$ as $d \to \infty$ with $ds = \lambda$. The term $- I(\Lambda)$ is what is saved by
+not using the rule $1 / M_w$ for $\lambda < \Lambda$, and the integral is what the local rule
+costs instead.
+
+\begin{theorem}[Theorem C, transfer]\label{thm:transfer}
+Let $\psi$ be a local rule and $0 < \theta < 1 < \Lambda$, $\epsilon > 0$. There is $d_0$ such
+that for $d_0 \leq d \leq n$,
+\[
+H_d \leq n(\ln d - 1) + \bigl( \kappa_\psi(\theta, \Lambda) + \epsilon \bigr) \frac nd + \ln d
++ O\Bigl( 1 + \sqrt{n/d} + \frac{n}{d^{3/2}} \Bigr).
+\]
+\end{theorem}
+The proof couples the ball around $u$ in the leftover graph of a random Latin square with
+$\mathcal T_{ds}$. The two differ only when the exploration of the ball meets a vertex twice,
+and the expected number of such repeats is bounded by counting patterns in a random Latin
+square, as in Proposition~\ref{lem:exch}. The patterns that contain two edges of the same row
+are controlled by Theorem~B. The $\epsilon$ comes from mixing $\psi$ with the uniform guess, so
+that the cost of a wrong prediction is bounded.
+
+\subsection{Theorem D: the tree limit}
+
+The best rule of radius $r$ (the \emph{cavity rule}) guesses the
+conditional law of the marked child given the tree up to depth $r$. Its cost $c_r(\lambda)$
+decreases in $r$, to a limit $c_*(\lambda)$, so
+\[
+\inf_\psi \kappa_\psi(\theta, \Lambda) = K_0^* - I(\Lambda) + \int_\theta^\Lambda c_*(\lambda)\, d\lambda .
+\]
+
+\begin{theorem}[Theorem D, tree limit]\label{thm:tree}
+For every $\delta > 0$ there are $\theta$, $\Lambda$ and a local rule $\psi$ with
+$\kappa_\psi(\theta, \Lambda) \leq \frac12 + \delta$.
+\end{theorem}
+By the lower bound and Theorem~C, $\kappa_\psi \geq \frac12$ for every local rule, so
+Theorem~D is sharp. It rests on three facts about $\mathcal T_\lambda$. Let $\ell, \ell'$ be
+independent copies of the likelihood ratio of the subtree below a child of the root,
+$A(\lambda) = \E \ln(1 + \ell \ell' / \lambda)$ and
+\[
+G(\lambda) = c_*(\lambda) - \lambda A(\lambda) .
+\]
+\begin{enumerate}
+\item (Normalisation) $K_0^* - I(\Lambda) = -(\Lambda \ln \Lambda - \Lambda) + O(1 / \Lambda)$.
+\item (Bethe inequality) For $0 < \theta \leq \Lambda$ and every $\epsilon' > 0$,
+$\displaystyle \int_\theta^\Lambda c_*(\lambda)\, d\lambda \leq \Lambda\, G(\Lambda) + \theta + \epsilon'$,
+up to replacing $\Lambda$ by $\Lambda + h$ on the right with $h$ small. Its proof uses that the
+laws of $\ell$ are a fixed point of the tree recursion, that $G$ is non-decreasing, and a
+second-order expansion of the functional $G$ around the fixed point, written with Laplace
+transforms. (Whether equality holds for $\theta = 0$ is not known; numerically it does.)
+\item (Large $\Lambda$) $G(\lambda) \leq \ln \lambda - 1 + \dfrac{1}{2\lambda} + \dfrac{14}{\lambda^2}$
+for $\lambda \geq 1$. This holds because $G$ is at most its value for the tree of depth one,
+which is an explicit Poisson sum.
+\end{enumerate}
+Together,
+\[
+\inf_\psi \kappa_\psi
+\leq -(\Lambda \ln \Lambda - \Lambda) + \Lambda\, G(\Lambda) + \theta + \epsilon' + O(1/\Lambda)
+\leq -(\Lambda \ln \Lambda - \Lambda) + \Lambda \ln \Lambda - \Lambda + \tfrac12 + \theta + \epsilon' + O(1/\Lambda)
+= \tfrac12 + \theta + \epsilon' + O(1 / \Lambda),
+\]
+and one takes $\theta$, $\epsilon'$ small and $\Lambda$ large. Note where the $\frac12$ comes
+from: it is the term $\frac{1}{2\lambda}$ in fact~3, multiplied by $\Lambda$.
+
+\subsection{How the theorems combine}
+
+Fix $\delta > 0$ and take $\psi, \theta, \Lambda$ from
+Theorem~\ref{thm:tree}, then $\eta > 0$ small. Use Proposition~\ref{prop:dense} for
+$d > \eta n$, Theorem~\ref{thm:transfer} (with $\epsilon = \delta$) for $d_0 \leq d \leq \eta n$,
+and the trivial bound $H_d \leq n \ln d$ for the $O(1)$ rows with $d < d_0$:
+\begin{multline*}
+\ln L_n = \sum_{d = 1}^n H_d
+\leq \sum_{d = 1}^n n(\ln d - 1)
++ \sum_{d \leq \eta n} \Bigl( \bigl( \tfrac12 + 2\delta \bigr) \frac nd + \ln d \Bigr)
++ \sum_{d > \eta n} \Bigl( \ln d - \tfrac12 \ln n + 29\, \frac nd \Bigr) + O(n)
+\\ \leq n^2(\ln n - 2) + \tfrac12 n \ln n
++ \bigl( \tfrac12 + 2\delta \bigr) n \ln n + \eta\, n \ln n
++ \tfrac12 n \ln n + O_{\delta, \eta}(n)
+\\ = \boxed{n^2(\ln n - 2) + \Bigl( \frac32 + 2\delta + \eta \Bigr) n \ln n + O_{\delta, \eta}(n)}
+\end{multline*}
+where it was used that $\sum_{d \leq n} n(\ln d - 1) = n \ln n! - n^2 = n^2(\ln n - 2) +
+\frac12 n \ln n + O(n)$ (Stirling), $\sum_{d \leq \eta n} \frac1d \leq \ln n + 1$,
+$\sum_{d \leq \eta n} \ln d \leq \eta\, n \ln n$, $\sum_{d > \eta n} (\ln d - \frac12 \ln n) \leq
+\frac12 n \ln n$, $\sum_{d > \eta n} \frac nd \leq \frac n\eta$, and
+$\sum_d \bigl( \sqrt{n/d} + n d^{-3/2} \bigr) = O(n)$. Since $\delta$ and $\eta$ are arbitrary,
+the coefficient of $n \ln n$ is $\frac32 + o(1)$.
+
+So the three halves are: $\frac12$ from Stirling's formula in the main term, $\frac12$ from the
+tree constant (Theorems~B, C, D), and $\frac12$ from $\ln d - \frac12 \ln n$ on the dense rows
+(Theorem~A).
+
+\section{Explicit rate overview}
+
+The proof of the previous section gives no rate for the $o(1)$: in Theorem~D the radius of the
+rule $\psi$ is not controlled as $\delta \to 0$, because $c_r \to c_*$ is only known as a limit,
+and the constants of Theorem~C depend on $\psi$ in an unspecified way. The note \cite{rate}
+makes both quantitative.
+
+\begin{theorem}[claimed]\label{thm:rate}
+\[
+\ln L_n = n^2(\ln n - 2) + \frac32\, n \ln n + O\bigl( n\, (\ln n)^{11/12} (\ln \ln n)^{1/12} \bigr) .
+\]
+\end{theorem}
+\noindent\textbf{Status.} Unlike Theorems~\ref{lnn-gap} and \ref{thm:threehalves}, this theorem is
+\emph{not} formalized in Lean, and its proof has not been checked independently. It should be
+read as a claim.
+
+\medskip
+The lower bound already has the error $O(n)$, so again only the upper bound matters. Theorems~A
+and~B are used unchanged; Theorems~D and~C are replaced by the following two.
+
+\begin{theorem}[Theorem D$'$, Bethe inequality at finite depth]\label{thm:A}
+There is a constant $C_1$ such that for every integer $r \geq 2$, with $\Lambda = r^{1/12}$ and
+$\theta = r^{-1/12}$, the cavity rule of radius $r$ satisfies
+\[
+K_0^* - I(\Lambda) + \int_\theta^\Lambda c_r(\lambda)\, d\lambda \leq \frac12 + C_1\, r^{-1/12} .
+\]
+\end{theorem}
+This is Theorem~D with a rate. It is not obtained from a rate for $c_r \to c_*$, which is not
+known. Instead the proof of the Bethe inequality is repeated at finite depth, where the laws of
+the likelihood ratio at depth $j$ are no longer a fixed point of the recursion. The amount
+$\delta_j$ by which they fail to be one is a difference of a bounded monotone sequence, so
+$\sum_j \delta_j \leq 1$, and among the depths $j \leq R$ there is one with defect at most of
+order $1/R$. Since $c_r$ is non-increasing in $r$, that depth suffices. Balancing the resulting
+error $O(1/(hR))$ against the other small parameters of the Bethe inequality gives the
+exponent $\frac1{12}$.
+
+\begin{proposition}[Theorem C$'$, transfer with explicit constants]\label{prop:T}
+There are constants $C_0, d_*$ such that for every row with $d_* \leq d \leq n$, every integer
+$r \geq 2$, all $0 < \theta \leq \frac12$, $\Lambda \geq 1$ with $2\Lambda(1 + \Lambda) \leq d$,
+$0 < \epsilon \leq \frac12$ and every local rule $\psi$ of radius $r$,
+\begin{multline*}
+H_d \leq n(\ln d - 1) + \ln d + \frac nd \Bigl[ \kappa_\psi(\theta, \Lambda) + 2 \Lambda \epsilon \Bigr]
++ C_0 \Bigl( 1 + \frac{\ell_n}{d} + \frac{n \Lambda^3}{d^2} \Bigr)
+\\ + T_r(\Lambda, \epsilon) \Bigl( \sqrt{\frac nd} + \frac{2n}{d^{3/2}} + \frac{45 \sqrt{n \ell_n}}{d} \Bigr),
+\qquad T_r(\Lambda, \epsilon) = (2r + 4)^{2r + 5}\, (3\Lambda)^{r + 3}\, \ln \frac e\epsilon .
+\end{multline*}
+\end{proposition}
+This is Theorem~C with the dependence on the rule made explicit: the number of patterns that can
+occur in a ball of radius $r$ is $e^{O(r \ln r)}$, and this is the factor $T_r$. It multiplies
+$\sqrt{n/d} + n d^{-3/2}$, which is small compared with $\frac nd$ when both $d$ and $n/d$ are
+large. So the radius may grow with $n$, and may depend on the row.
+
+\subsection{How the theorems combine}
+
+Let $\eta = 1 / \ln n$.
+\begin{itemize}
+\item \emph{Dense rows, $d \geq \eta n$.} By Proposition~\ref{prop:dense}, the terms beyond
+$n(\ln d - 1)$ sum to at most $\frac12 n \ln n + 29\, n \ln \frac1\eta + O(n) = \frac12 n \ln n +
+O(n \ln \ln n)$.
+\item \emph{Rows with $d < d_1$}, for a constant $d_1$: Br\'egman's theorem gives
+$H_d \leq n(\ln d - 1) + O(n)$, in total $O(n)$.
+\item \emph{Sparse rows, $d_1 \leq d < \eta n$.} Let $m = \min(\ln d, \ln \frac nd)$ and use the
+cavity rule of radius
+\[
+r = r(d) = \Bigl\lfloor \frac{m}{12 \ln m} \Bigr\rfloor,
+\qquad \Lambda = r^{1/12}, \quad \theta = r^{-1/12}, \quad \epsilon = r^{-1/6} .
+\]
+This choice makes $T_r \leq \min(d, \frac nd)^{1/4}$, so by Theorems~C$'$ and~D$'$
+\[
+H_d \leq n(\ln d - 1) + \ln d + \frac nd \Bigl[ \frac12 + (C_1 + 2)\, r(d)^{-1/12} \Bigr]
++ O\Bigl( 1 + \frac{\ell_n}{d} + \frac{n \ln d}{d^2} + \Bigl( \frac nd \Bigr)^{3/4} + \frac{n}{d^{5/4}}
++ \frac{n^{3/4} \sqrt{\ell_n}}{d^{5/4}} \Bigr) .
+\]
+\end{itemize}
+Summing over the sparse rows, $\sum \ln d \leq \eta\, n \ln n = n$, $\sum \frac{n}{2d} \leq \frac12
+n \ln n + n$, all terms inside the $O(\cdot)$ sum to $O(n)$, and the remaining term is
+\[
+\sum_{d_1 \leq d < \eta n} \frac nd\, r(d)^{-1/12}
+= O\Bigl( n \int_1^{\ln n} \Bigl( \frac{\ln y}{y} \Bigr)^{1/12} dy \Bigr)
+= O\bigl( n\, (\ln n)^{11/12} (\ln \ln n)^{1/12} \bigr),
+\]
+after substituting $y = \ln d$ for $d \leq \sqrt n$ and $y = \ln \frac nd$ for $d > \sqrt n$. With
+$\sum_d n(\ln d - 1) = n^2(\ln n - 2) + \frac12 n \ln n + O(n)$ this gives
+\[
+\boxed{\ln L_n \leq n^2(\ln n - 2) + \frac32\, n \ln n + O\bigl( n\, (\ln n)^{11/12} (\ln \ln n)^{1/12} \bigr)}
+\]
+
+\subsection{What limits the rate}
+
+The only term that is not $O(n \ln \ln n)$ is the one with $r(d)^{-1/12}$, so the rate is
+decided by the exponent in Theorem~D$'$.
+\begin{itemize}
+\item If Theorem~D$'$ held with $r^{-a}$ for some $a > 1$, the same calculation would give the
+error $O(n \ln \ln n)$, which then comes from the dense rows only. A Monte Carlo computation
+suggests that the true rate is about $r^{-2}$.
+\item An error $O(n)$ would in addition need Proposition~\ref{prop:dense} with a constant
+tending to $\frac12$ in place of $29$ as $d / n \to 0$.
+\item The transfer is not an obstacle: it only needs $T_r \leq \min(d, n/d)^{1/4}$, and the
+radius $\ln d / \ln \ln d$ is close to the largest for which the neighbourhood of a column in
+the leftover graph is a tree with high probability.
+\item Write $\ln L_n = n^2(\ln n - 2) + \frac32 n \ln n + R_n$. Making the $O(n)$ of the lower bound
+explicit gives $R_n \geq c_0\, n + O(\ln n)$ with $c_0 = \frac32 \ln 2\pi - 1 \approx 1.76$. Whether
+$R_n = O(n)$, and what the coefficient of $n$ is, is open.
+\end{itemize}
+
+\section{General Probabilistic Tools}
+
+\begin{proposition}[Covariance Bound]\label{lem:cov}
+Let $(\xi_i)$ be i.i.d.\ Bernoulli$(s)$, let $I_1,I_2$ be index sets with $|I_1|=|I_2|=k$ and
+$|I_1\cap I_2|=c$, let $S_j=\sum_{i\in I_j}\xi_i$, and let $f_1,f_2:\{0,\dots,k\}\to\mathbb R$.
+With $\Delta f(j)=f(j+1)-f(j)$,
+\[\Big|\E f_1(S_1)f_2(S_2)-\E f_1(B_k)\,\E f_2(B_k)\Big|\ \le\
+c\,s(1-s)\sqrt{\E\,\Delta f_1(B_{k-1})^2\ \E\,\Delta f_2(B_{k-1})^2}.\]
+\end{proposition}
+\begin{proof}
+Let $I_1\cap I_2=\{1,\dots,c\}$, let $\xi_i'$ be independent copies of the $\xi_i$, and let
+$S_2^{(j)}$ be $S_2$ with $\xi_1,\dots,\xi_j$ replaced by $\xi_1',\dots,\xi_j'$. Then
+$S_2^{(0)}=S_2$, and $S_2^{(c)}$ is independent of $S_1$ and distributed as $B_k$. So the left
+side equals $\big|\sum_{j=1}^c\E\big[f_1(S_1)\big(f_2(S_2^{(j-1)})-f_2(S_2^{(j)})\big)\big]\big|$.
+Fix $j$ and write $S_1=S_1'+\xi_j$, $S_2^{(j-1)}=T+\xi_j$, $S_2^{(j)}=T+\xi_j'$, where $(S_1',T)$
+is independent of $(\xi_j,\xi_j')$ and $S_1'$, $T$ are each distributed as $B_{k-1}$. Then
+$f_2(S_2^{(j-1)})-f_2(S_2^{(j)})=(\xi_j-\xi_j')\,\Delta f_2(T)$ and
+$f_1(S_1)=f_1(S_1')+\xi_j\,\Delta f_1(S_1')$. Since $\E[\xi_j-\xi_j']=0$ and
+$\E[(\xi_j-\xi_j')\xi_j]=s(1-s)$,
+\[\E\big[f_1(S_1)\big(f_2(S_2^{(j-1)})-f_2(S_2^{(j)})\big)\big]=s(1-s)\,\E\big[\Delta
+f_1(S_1')\,\Delta f_2(T)\big].\]
+Apply the Cauchy--Schwarz inequality to each of the $c$ terms.
+\end{proof}
+
+\begin{thebibliography}{99}
+\bibitem{main} \emph{The number of Latin squares:
+$\ln L_n=n^2(\ln n-2)+\big(\tfrac32+o(1)\big)\,n\ln n$}, accompanying paper
+(\texttt{writeup/latin\_squares.pdf}), with the Lean formalization in \texttt{lean/}.
+\bibitem{rate} \emph{An explicit error term for the number of Latin squares}, accompanying note
+(\texttt{writeup/latin\_rate.pdf}).
+\bibitem{vLW} J. H. van Lint, R. M. Wilson, \emph{A Course in Combinatorics}, Cambridge
+University Press, 1992, Chapter 17.
+\bibitem{KKMP} L. Kopfov\'a, M. Kwan, R. Montgomery, K. Petrova, \emph{Asymptotic probabilities
+in random Latin squares}, arXiv:2611.24564 (2026).
+\bibitem{Rad} J. Radhakrishnan, \emph{An entropy proof of Bregman's theorem}, J. Combin. Theory
+Ser. A 77 (1997), 161--164.
+\bibitem{Bregman} L. M. Br\`egman, \emph{Certain properties of nonnegative matrices and their
+permanents}, Dokl. Akad. Nauk SSSR 211 (1973), 27--30.
+\bibitem{Egorychev} G. P. Egorychev, \emph{The solution of van der Waerden's problem for
+permanents}, Adv. Math. 42 (1981), 299--305.
+\bibitem{Falikman} D. I. Falikman, \emph{Proof of the van der Waerden conjecture regarding the
+permanent of a doubly stochastic matrix}, Mat. Zametki 29 (1981), 931--938.
+\bibitem{KSS} M. Kwan, A. Sah, M. Sawhney, \emph{Large deviations in random Latin squares},
+Bull. Lond. Math. Soc. 54 (2022), 1420--1438; arXiv:2106.11932.
+\bibitem{LS} M. Laurent, A. Schrijver, \emph{On Leonid Gurvits's proof for permanents}, Amer.
+Math. Monthly 117 (2010), 903--911.
+\bibitem{AF} N. Alon, S. Friedland, \emph{The maximum number of perfect matchings in graphs with
+a given degree sequence}, Electron. J. Combin. 15 (2008), Note 13.
+\bibitem{FJS} A. Ferber, V. Jain, B. Sudakov, \emph{Number of $1$-factorizations of regular
+high-degree graphs}, Combinatorica 40 (2020), 315--344; arXiv:1803.10360.
+\end{thebibliography}
+
+\end{document}

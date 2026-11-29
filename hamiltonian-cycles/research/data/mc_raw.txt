@@ -1,0 +1,15 @@
+n=13 samples=20000 zeros=8 lnH=58.682322 relSE=0.00151 log10H=25.48541
+steps(mean ln count, degree): d=10:16.9320 d=8:14.0481 d=6:10.3507 d=4:4.6135
+2.30s
+n=15 samples=20000 zeros=6 lnH=90.941784 relSE=0.00160 log10H=39.49551
+steps(mean ln count, degree): d=12:22.1913 d=10:19.4663 d=8:16.1391 d=6:11.8731 d=4:5.2730
+13.83s
+n=17 samples=20000 zeros=4 lnH=131.815065 relSE=0.00166 log10H=57.24656
+steps(mean ln count, degree): d=14:27.7126 d=12:25.0984 d=10:22.0104 d=8:18.2395 d=6:13.4044 d=4:5.9471
+81.29s
+n=19 samples=20000 zeros=5 lnH=181.837830 relSE=0.00175 log10H=78.97117
+steps(mean ln count, degree): d=16:33.4674 d=14:30.9348 d=12:28.0133 d=10:24.5619 d=8:20.3475 d=6:14.9436 d=4:6.6375
+n=21 samples=8000 zeros=4 lnH=241.472260 relSE=0.00283 log10H=104.87007
+steps(mean ln count, degree): d=18:39.4322 d=16:36.9621 d=14:34.1630 d=12:30.9339 d=10:27.1194 d=8:22.4614 d=6:16.4881 d=4:7.3415
+n=23 samples=2000 zeros=0 lnH=311.139212 relSE=0.00572 log10H=135.12604
+steps(mean ln count, degree): d=20:45.5877 d=18:43.1670 d=16:40.4616 d=14:37.3960 d=12:33.8596 d=10:29.6816 d=8:24.5799 d=6:18.0395 d=4:8.0566

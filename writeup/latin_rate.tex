@@ -1,0 +1,440 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{xr-hyper}
+\usepackage{hyperref}
+\externaldocument{latin_squares}
+\renewcommand{\thesection}{R\arabic{section}}
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{R\arabic{theorem}}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\renewcommand{\theequation}{R\arabic{equation}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\title{An explicit error term for the number of Latin squares}
+\author{Daniel Alex Mineev}
+\date{November 2026}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Let $L_n$ be the number of Latin squares of order $n$. In \cite{main} it is proved that
+$\ln L_n=n^2(\ln n-2)+\frac32\,n\ln n+o(n\ln n)$, the lower bound having the error $O(n)$. Here
+the error of the upper bound is made explicit:
+\[\ln L_n=n^2(\ln n-2)+\tfrac32\,n\ln n+O\big(n\,(\ln n)^{11/12}(\ln\ln n)^{1/12}\big).\]
+Two things are new. The Bethe inequality of \cite{main}, which is proved there for the limit of
+the cavity rules, is proved for the cavity rule of a finite radius $r$, with an error
+$O(r^{-1/12})$. And the transfer of local rules to the Galton--Watson tree is given with all
+constants explicit in the radius, which allows a radius that grows with $n$ and depends on the
+row.
+
+\medskip\noindent\textbf{Authorship.} The proofs in this paper were produced by Devin, an AI system built by Cognition AI, directed by the author. The author did not verify the written proofs line by line.
+
+\medskip\noindent\textbf{Status: unverified claim.} Unlike the theorem of \cite{main}, nothing in
+this note is formalized, and the proofs have not been checked by a second reader or refereed.
+
+\medskip\noindent\textbf{Conventions.} Notation is that of \cite{main}. Numbers of sections, statements and equations of
+this note begin with the letter R; all other numbers refer to \cite{main}. $C_0,C_1,\dots$ are
+absolute constants, and $\ell_n=(1+\ln n)^2$.
+\end{abstract}
+
+\section{Results}
+
+\begin{theorem}\label{thm:rate}
+\[\ln L_n\le n^2(\ln n-2)+\tfrac32\,n\ln n+O\big(n\,(\ln n)^{11/12}(\ln\ln n)^{1/12}\big).\]
+With Proposition~\ref{prop:lower}, the same holds with equality.
+\end{theorem}
+
+Let $c_r(\lambda)$ be the cost of the cavity rule of radius $r$ on the Poisson tree
+(Proposition~\ref{prop:bayes}), and $K_0^*$, $I(\Lambda)$ as in \cite{main}.
+
+\begin{theorem}[Bethe inequality at finite depth]\label{thm:A}
+Let $0<\theta\le1\le\Lambda$, $0<h\le1$, $\epsilon_0>0$ and let $R\ge1$ be an integer. Then
+\begin{align*}\int_\theta^\Lambda c_{R+1}(\lambda)\,d\lambda\le{}&\Lambda\ln\Lambda-\Lambda+\frac12+\frac{14}\Lambda+\theta+h(\Lambda+2)
++2h\Big(1+\frac1\theta\Big)\Lambda\\
+&+430(\Lambda+1)^{9/4}\sqrt{\epsilon_0}+\frac h{2\epsilon_0}
++\frac{6656\,(\Lambda+1)^{2}\big((\Lambda+1)^{3/2}+\theta^{-1/2}\big)}{hR}.\end{align*}
+Consequently there is $C_1$ such that for every integer $r\ge2$, with $\Lambda=r^{1/12}$ and
+$\theta=r^{-1/12}$,
+\[K_0^*-I(\Lambda)+\int_\theta^\Lambda c_r(\lambda)\,d\lambda\ \le\ \frac12+C_1\,r^{-1/12}.\]
+\end{theorem}
+
+\begin{proposition}[transfer for one row]\label{prop:T}
+There are $C_0,d_*$ such that for a uniformly random Latin square, every row with
+$d_*\le d\le n$, every integer $r\ge2$, all $0<\theta\le\frac12$, $\Lambda\ge1$ with
+$2\Lambda(1+\Lambda)\le d$, $0<\epsilon\le\frac12$ and every local rule $\psi$ of radius $r$,
+\begin{align*}H(\sigma_i\mid\sigma_{<i})\le{}& n(\ln d-1)+\ln d+\frac nd\Big[K_0^*-I(\Lambda)+\int_\theta^\Lambda C^\psi_\infty+2\Lambda\epsilon\Big]\\
+&+C_0\Big(1+\frac{\ell_n}d+\frac{n\Lambda^3}{d^2}\Big)+T_r(\Lambda,\epsilon)\Big(\sqrt{\frac nd}+\frac{2n}{d^{3/2}}+\frac{45\sqrt{n\ell_n}}{d}\Big),\end{align*}
+where $T_r(\Lambda,\epsilon)=(2r+4)^{2r+5}\,(3\Lambda)^{r+3}\,\ln\frac e\epsilon$.
+\end{proposition}
+
+\paragraph{The idea.} In \cite{main} the cost $c_r$ is replaced by its limit $c_*$, and the limit
+laws satisfy a fixed point equation, which the proof of the Bethe inequality uses in three
+places. The convergence $c_r\to c_*$ is proved by compactness and has no rate.
+Theorem~\ref{thm:A} does not prove a rate for it. Instead, the fixed point equation is replaced
+by the recursion \eqref{eq:rec}, and the amount by which the laws at depth $j$ fail to be a
+fixed point is measured by $\delta_j=W_{j-1}-W_{j+1}$, where $W_j$ is the functional $W$ of
+\cite{main} at depth $j$. Since $W_j$ is monotone in $j$ and lies in $[0,\frac12]$,
+$\sum_j\delta_j\le1$, so among the depths $j\le R$ there is one whose defect, integrated over
+$\lambda$, is at most a constant times $1/R$; and the cost $c_r$ is non-increasing in $r$.
+
+The factor $T_r=e^{O(r\ln r)}$ in Proposition~\ref{prop:T} is multiplied by
+$\sqrt{n/d}+nd^{-3/2}$, which is small compared with $n/d$ when $d$ and $n/d$ are both large. So
+the radius may depend on the row: $r(d)$ is of order $m/\ln m$ with $m=\min(\ln d,\ln\frac nd)$.
+The factor $\ell_n$ of the intercalate bound (Theorem~\ref{thm:inter}) only enters through
+$\ell_n/d$ and $\sqrt{n\ell_n}/d$, which sum to $o(n)$.
+
+\section{Proof of Theorem~\ref{thm:A}}
+
+\subsection{Set-up}
+
+Fix $\lambda$ and write $\nu_j=\nu^D_{j,\lambda}$. By Lemma~\ref{lem:consistent},
+$\nu_j\{\infty\}=0$ and $\int x\,d\nu_j\le1$. Since $\nu^U_j=U_\lambda(\nu_{j-1})$, the recursion
+\eqref{eq:rec} reads, for $j\ge1$,
+\begin{equation}\label{eq:unfold}
+\nu_{j+1}=\text{the law of }\frac{\lambda}{\lambda/\sigma'+\sigma}=\frac{\lambda\sigma'}{\lambda+\sigma\sigma'},\qquad
+\sigma\sim S_\lambda(\nu_j),\ \sigma'\sim S_\lambda(\nu_{j-1})\ \text{independent}.
+\end{equation}
+Recall $c_{j+1}=\Psi_\lambda(\nu_j,\nu_{j-1})$ \eqref{eq:cr}, $a_j=B_\lambda(\nu_j,\nu_{j+1})$ and
+$G_j=c_{j+1}-\lambda a_j$. We use the following from \cite{main}.
+\begin{itemize}
+\item[(M)] Lemma~\ref{lem:mart}: $V^j_\phi(\lambda)=\int\phi(M)\,d\rho_{j,\lambda}$ is non-decreasing
+in $j$ and non-increasing in $\lambda$, for every continuous convex $\phi$ on $[0,1]$ (apply the
+lemma to $\phi(\eta+(1-2\eta)m)$ and let $\eta\downarrow0$, as in the proof of
+Lemma~\ref{lem:limit}).
+\item[(G)] Lemma~\ref{lem:Gmono}: $G_j(\lambda)\le G_j(\lambda')$ for $\lambda\le\lambda'$, and
+$G_{j+1}\le G_j$ for $j\ge1$.
+\item[(L)] The proof of Proposition~\ref{prop:largeL}:
+$G_1(\lambda)\le\ln\lambda-1+\frac1{2\lambda}+\frac{14}{\lambda^2}$ for $\lambda\ge1$.
+\item[(P)] The Laplace forms \eqref{eq:laplace}, and \eqref{eq:PsiB}.
+\end{itemize}
+For $j\ge0$ let
+\[W_j(\lambda)=\int\sqrt{M(1-M)}\,d\rho_{j,\lambda}=\tfrac12\int\sqrt\ell\,\nu_{j,\lambda}(d\ell).\]
+By (M) with $\phi=-\sqrt{m(1-m)}$, $W_j$ is non-increasing in $j$ and non-decreasing in $\lambda$;
+$W_0=\frac12$ and $W_j\ge0$. Put
+\begin{equation}\label{eq:delta}
+\delta_j(\lambda)=W_{j-1}(\lambda)-W_{j+1}(\lambda)\ge0\quad(j\ge1),\qquad\sum_{j=1}^R\delta_j(\lambda)\le W_0+W_1\le1 .
+\end{equation}
+For a law $\nu$ on $[0,\infty)$ of mean at most $1$ let $L_\nu,E_\nu,U_\nu,J_\nu$ be the
+transforms of \cite{main} for the rate $\lambda$, and
+\[D_\nu(\tau)=\int\chi\big(\tau\lambda/\ell\big)\,\nu(d\ell),\qquad\chi(u)=ue^{-u},\ \chi(\infty)=0 .\]
+The symmetric quantities at depth $j$ are
+\[\hat c_j=\Psi_\lambda(\nu_j,\nu_j),\qquad\hat A_j=B_\lambda(\nu_j,\nu_j),\qquad\hat G_j=F(\lambda,\nu_j)=\hat c_j-\lambda\hat A_j;\]
+by \eqref{eq:PsiB}, $0\le\hat c_j\le\lambda$, $0\le\lambda\hat A_j\le1$ and $\hat G_j\ge-1$. At a fixed
+depth all these are continuous functions of $\lambda\in(0,\infty)$: by induction
+$\lambda\mapsto\nu_{j,\lambda}$ is weakly continuous on $[0,\infty]$ (as in the proof of
+Lemma~\ref{lem:limit}), and Lemma~\ref{lem:conv} applies.
+
+\subsection{Closeness}
+
+Call two laws $\nu,\nu'$ on $[0,\infty)$ \emph{$\epsilon$-close} if
+$|\int f\,d\nu-\int f\,d\nu'|\le8C\epsilon$ for every bounded continuous $f$ on $[0,\infty)$ that is
+twice differentiable on $(0,\infty)$ with $|f''(y)|\le Cy^{-3/2}$.
+
+\begin{lemma}\label{lem:Rclose}
+\textup{(a)} $\nu_{j,\lambda}$ and $\nu_{j',\lambda}$ are $(W_j-W_{j'})$-close for $j\le j'$.
+\textup{(b)} $\nu_{j,\lambda}$ and $\nu_{j,\lambda'}$ are $(W_j(\lambda')-W_j(\lambda))$-close for
+$\lambda<\lambda'$.
+\end{lemma}
+\begin{proof}
+As in Lemma~\ref{lem:co}: $\int f\,d\nu_j=2\int\Phi_f(M)\,d\rho_j$ with
+$\Phi_f(m)=(1-m)f(\frac m{1-m})$ and $\Phi_f(1)=0$. $\Phi_f$ is continuous on $[0,1]$ because $f$ is
+bounded, and $-4C\sqrt{m(1-m)}\pm\Phi_f$ is convex. By (M),
+$-4CW_j\pm\frac12\int f\,d\nu_j$ is non-decreasing in $j$ and non-increasing in $\lambda$.
+\end{proof}
+
+\begin{lemma}\label{lem:Rtransforms}
+Let $\nu,\nu'$ be $\epsilon$-close laws of mean at most $1$. Then for all $\tau>0$
+\begin{gather*}|L_\nu-L_{\nu'}|\le8\sqrt\tau\,\epsilon,\qquad|E_\nu-E_{\nu'}|\le8\lambda\sqrt\tau\,\epsilon,\qquad
+|J_\nu-J_{\nu'}|\le\frac{24\epsilon}{\sqrt{\tau\lambda}},\\
+|U_\nu-U_{\nu'}|\le\frac{24\sqrt\lambda\,\epsilon}{\sqrt\tau},\qquad|D_\nu-D_{\nu'}|\le\frac{56\,\epsilon}{\sqrt{\tau\lambda}},\end{gather*}
+and for every $p\ge0$, with $\sigma_\nu\sim S_\lambda(\nu)$,
+\[\Big|\E\,\chi\big(p+\tau\lambda/\sigma_\nu\big)-\E\,\chi\big(p+\tau\lambda/\sigma_{\nu'}\big)\Big|\le\frac{56\sqrt\lambda\,\epsilon}{\sqrt\tau}.\]
+All six differences are at most $1$ in absolute value, and
+$0\le1-L_\nu\le\min(1,\tau)$, $0\le1-E_\nu\le\min(1,\lambda\tau)$.
+\end{lemma}
+\begin{proof}
+The first four are proved as \eqref{eq:close}. For the last two let $c=\tau\lambda$ and
+$k(z)=\chi(p+c/z)$. Then $k''(z)=\chi''(u)c^2z^{-4}+2\chi'(u)cz^{-3}$ with $u=p+c/z\ge v:=c/z$.
+Now $|\chi''(u)|\le(u+2)e^{-u}$ and $|\chi'(u)|\le(1+u)e^{-u}$, and both bounds are decreasing in
+$u$, so
+\[z^{3/2}|k''(z)|\le c^{-1/2}\big[(v^{7/2}+2v^{5/2})e^{-v}+2(v^{3/2}+v^{5/2})e^{-v}\big]\le\frac7{\sqrt c},\]
+because $\sup_vv^ae^{-v}=(a/e)^a$ is at most $0.42,\,0.82,\,2.43$ for $a=\frac32,\frac52,\frac72$.
+For $s\ge0$ the function $y\mapsto k(s+y)$ is therefore admissible with $C=7/\sqrt c$, uniformly
+in $s$ and $p$ (for $s=0$ it is continuous at $y=0$ with the value $0$). $D$ is the case
+$p=s=0$. For the last claim replace the $\mathrm{Po}(\lambda)$ children one at a time, $s$ being
+the sum of the others. Finally $1-L_\nu\le\tau\int y\,d\nu$ and $1-E_\nu\le\lambda(1-L_\nu)$.
+\end{proof}
+
+\begin{lemma}\label{lem:Rint}
+For $a,b\ge0$,
+\[\int_0^\infty\min(1,a\tau)\min\Big(1,\frac b{\sqrt\tau}\Big)\frac{d\tau}\tau\le4b\sqrt a,\qquad
+\int_0^\infty\min(1,2\tau)\min\Big(2,\frac b{\sqrt\tau}\Big)\frac{d\tau}\tau\le6b .\]
+\end{lemma}
+\begin{proof}
+For $\tau\le1/a$ the first integrand is at most $ab\,\tau^{-1/2}$, and for $\tau\ge1/a$ at most
+$b\,\tau^{-3/2}$; both integrals are $2b\sqrt a$. The second integral is at most
+$2b\int_0^{1/2}\tau^{-1/2}d\tau+b\int_{1/2}^\infty\tau^{-3/2}d\tau=4\sqrt2\,b$.
+\end{proof}
+
+\subsection{Three lemmas at depth $j$}
+
+Fix $j\ge1$ and write $\delta=\delta_j$.
+
+\begin{lemma}[asymmetric and symmetric quantities]\label{lem:Rsym}
+$|c_{j+1}-\hat c_j|\le96\lambda\,\delta$ and $|G_j-\hat G_j|\le96(\lambda+\sqrt\lambda)\,\delta$.
+\end{lemma}
+\begin{proof}
+By \eqref{eq:laplace},
+$\Psi_\lambda(\nu_j,\nu_{j-1})-\Psi_\lambda(\nu_j,\nu_j)=\int(U_{\nu_{j-1}}-U_{\nu_j})(1-E_{\nu_j})\frac{d\tau}\tau$.
+By Lemmas~\ref{lem:Rclose}(a) and \ref{lem:Rtransforms}, and Lemma~\ref{lem:Rint} with $a=\lambda$,
+$b=24\sqrt\lambda\,\delta$, this is at most $96\lambda\delta$ in absolute value. In the same way
+$\lambda|B_\lambda(\nu_j,\nu_{j+1})-B_\lambda(\nu_j,\nu_j)|=\lambda|\int(J_{\nu_{j+1}}-J_{\nu_j})(1-L_{\nu_j})\frac{d\tau}\tau|
+\le\lambda\cdot4\cdot24\,\delta/\sqrt\lambda$.
+\end{proof}
+
+\begin{lemma}[derivative in the rate]\label{lem:Rstat}
+For $\lambda>0$ and $h\ge0$, with $\gamma_h(\lambda)=2e^{-h}\frac\lambda{\lambda+h}-1$,
+\[F(\lambda+h,\nu_{j,\lambda})-F(\lambda,\nu_{j,\lambda})\ \ge\ h\,\hat A_j(\lambda)\,\gamma_h(\lambda)
+-416\,h\Big(\sqrt\lambda+\frac1{\sqrt\lambda}\Big)\delta(\lambda).\]
+\end{lemma}
+\begin{proof}
+\emph{Step 1.} Let $\nu$ be any law on $[0,\infty)$ of mean at most $1$, $\mu=\lambda+h$, let
+$\tilde\nu$ be the law of $\lambda\sigma'/(\lambda+\sigma\sigma')$ with $\sigma,\sigma'\sim S_\lambda(\nu)$
+independent, and $Q'(\alpha,\beta)=\E\frac{\ell\ell'}{\lambda+\ell\ell'}$ with $\ell\sim\alpha$, $\ell'\sim\beta$
+independent. We claim
+\begin{equation}\label{eq:Rstat}
+F(\mu,\nu)-F(\lambda,\nu)\ge h\Big[2e^{-h}\frac\lambda\mu B_\lambda(\nu,\tilde\nu)-B_\lambda(\nu,\nu)\Big]
+-h\big[Q'(\nu,\tilde\nu)-Q'(\nu,\nu)\big].
+\end{equation}
+This is the proof of Lemma~\ref{lem:stat} without the fixed point equation. Part (i) of that
+proof uses only that $\sigma+Z\sim S_\mu(\nu)$ for $Z\sim S_h(\nu)$, and gives
+$\Psi_\mu(\nu,\nu)\ge\Psi_\lambda(\nu,\nu)-hQ+2he^{-h}\frac\lambda\mu\,\E\ln\big(1+\frac{\ell\sigma'}{\lambda+\sigma\sigma'}\big)$
+with $Q=\E\frac{\sigma\sigma'}{\lambda(\lambda+\sigma\sigma')}$; here
+$\frac{\ell\sigma'}{\lambda+\sigma\sigma'}=\frac{\ell\ell''}\lambda$ with
+$\ell''=\frac{\lambda\sigma'}{\lambda+\sigma\sigma'}\sim\tilde\nu$ independent of $\ell$, so the last expectation
+is $B_\lambda(\nu,\tilde\nu)$. Part (ii) gives
+$\mu B_\mu(\nu,\nu)\le\lambda B_\lambda(\nu,\nu)+h[B_\lambda(\nu,\nu)-Q'(\nu,\nu)]$. Part (iii), the Mecke formula,
+gives $Q=\E\frac{\ell\sigma'}{\lambda+(\sigma+\ell)\sigma'}=\E\frac{\ell\ell''}{\lambda+\ell\ell''}=Q'(\nu,\tilde\nu)$.
+Subtract.
+
+\emph{Step 2.} Take $\nu=\nu_j$. By \eqref{eq:unfold}, $\nu_{j+1}$ is built like $\tilde\nu$ but
+with $\sigma'\sim S_\lambda(\nu_{j-1})$. Since $\lambda/\ell''=\lambda/\sigma'+\sigma$,
+\begin{equation}\label{eq:RJUE}
+J_{\tilde\nu}=U_{\nu_j}E_{\nu_j},\qquad J_{\nu_{j+1}}=U_{\nu_{j-1}}E_{\nu_j},
+\end{equation}
+so $|J_{\tilde\nu}-J_{\nu_{j+1}}|\le\min(1,24\sqrt\lambda\,\delta/\sqrt\tau)$, and
+$|J_{\nu_{j+1}}-J_{\nu_j}|\le\min(1,24\delta/\sqrt{\tau\lambda})$. By
+$B_\lambda(\nu_j,\beta)=\int J_\beta(1-L_{\nu_j})\frac{d\tau}\tau$ and Lemma~\ref{lem:Rint} with $a=1$,
+$|B_\lambda(\nu_j,\tilde\nu)-\hat A_j|\le96(\sqrt\lambda+1/\sqrt\lambda)\delta$. For $Q'$: for $a\in(0,\infty]$
+and $\ell\ge0$, $\frac\ell{a+\ell}=\int_0^\infty ae^{-\tau a}(1-e^{-\tau\ell})\,d\tau$, hence with $a=\lambda/\ell'$
+\[Q'(\alpha,\beta)=\int_0^\infty D_\beta(\tau)\big(1-L_\alpha(\tau)\big)\frac{d\tau}\tau .\]
+$D_{\tilde\nu}(\tau)=\E\chi(\tau\sigma+\tau\lambda/\sigma')$ with $\sigma'\sim S_\lambda(\nu_j)$, and $D_{\nu_{j+1}}$
+is the same with $\sigma'\sim S_\lambda(\nu_{j-1})$. By Lemma~\ref{lem:Rtransforms}, conditionally on
+$\sigma$ and with $p=\tau\sigma$, they differ by at most $\min(1,56\sqrt\lambda\,\delta/\sqrt\tau)$; and
+$|D_{\nu_{j+1}}-D_{\nu_j}|\le\min(1,56\delta/\sqrt{\tau\lambda})$. By Lemma~\ref{lem:Rint},
+$|Q'(\nu_j,\tilde\nu)-Q'(\nu_j,\nu_j)|\le224(\sqrt\lambda+1/\sqrt\lambda)\delta$. Insert into
+\eqref{eq:Rstat}, with $2e^{-h}\lambda/\mu\le2$: the error is $h(2\cdot96+224)(\sqrt\lambda+1/\sqrt\lambda)\delta$.
+\end{proof}
+
+\begin{lemma}[remainder]\label{lem:Rrem}
+For $0<\lambda<\lambda'$, with $\epsilon=W_j(\lambda')-W_j(\lambda)$ and $K(x)=860\max(x^{1/2},x^{5/4})$,
+\[F(\lambda',\nu_{j,\lambda})-F(\lambda',\nu_{j,\lambda'})\le K(\lambda')\,\epsilon^{3/2}
++288\big(\lambda'^{3/2}+\lambda'^{1/2}\big)\,\delta(\lambda').\]
+\end{lemma}
+\begin{proof}
+Write $\nu=\nu_{j,\lambda}$, $\nu_*=\nu_{j,\lambda'}$, all transforms for the rate $\lambda'$. As in the
+proof of Lemma~\ref{lem:remainder}, by algebra only,
+$F(\lambda',\nu)-F(\lambda',\nu_*)=T_1-\lambda'T_3+T_2$ with $T_1,T_3$ as there and
+\[T_2=2\int_0^\infty\Big[U_{\nu_*}(E_{\nu_*}-E_\nu)-\lambda'J_{\nu_*}(L_{\nu_*}-L_\nu)\Big]\frac{d\tau}\tau .\]
+By Lemma~\ref{lem:Rclose}(b) the laws $\nu,\nu_*$ are $\epsilon$-close, and the estimate at the end
+of that proof with Lemma~\ref{lem:Rtransforms} gives
+$|T_1|+\lambda'|T_3|\le4\epsilon^{3/2}\big[8\sqrt{24}\,\lambda'^{5/4}+24\sqrt8\,\lambda'+8\sqrt{24}\,\lambda'^{3/4}+24\sqrt8\,\lambda'^{1/2}\big]
+\le K(\lambda')\epsilon^{3/2}$. For $T_2$ let $d=L_\nu-L_{\nu_*}$. Then $E_\nu=E_{\nu_*}e^{\lambda'd}$ and
+$1-e^x\le-x$, so $U_{\nu_*}(E_{\nu_*}-E_\nu)\le-\lambda'd\,U_{\nu_*}E_{\nu_*}$ and
+\[T_2\le2\lambda'\int_0^\infty d\,\big(J_{\nu_*}-U_{\nu_*}E_{\nu_*}\big)\frac{d\tau}\tau .\]
+(At the fixed point the bracket vanishes.) At depth $j$ and rate $\lambda'$, by \eqref{eq:RJUE},
+$J_{\nu_j}-U_{\nu_j}E_{\nu_j}=(J_{\nu_j}-J_{\nu_{j+1}})+(U_{\nu_{j-1}}-U_{\nu_j})E_{\nu_j}$, which is at
+most $\min\big(2,24(\sqrt{\lambda'}+1/\sqrt{\lambda'})\delta(\lambda')/\sqrt\tau\big)$ in absolute value; and
+$|d|\le\min(1,2\tau)$. By Lemma~\ref{lem:Rint},
+$T_2\le2\lambda'\cdot6\cdot24(\sqrt{\lambda'}+1/\sqrt{\lambda'})\,\delta(\lambda')$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:A}}
+
+Let $0<\theta\le1\le\Lambda$, $0<h\le1$, $\epsilon_0>0$ and $j\ge1$. Put
+\begin{gather*}e(\lambda)=416\big(\lambda^{3/2}+\lambda+\lambda^{1/2}+\lambda^{-1/2}\big)\delta_j(\lambda),\\
+\varrho(\lambda)=e(\lambda)+e(\lambda+h),\qquad\epsilon_h(\lambda)=W_j(\lambda+h)-W_j(\lambda)\ge0,\end{gather*}
+and $\bar K=860(\Lambda+1)^{5/4}\ge\sup_{[\theta,\Lambda+1]}K$. Let $\lambda\in[\theta,\Lambda]$ and
+$\lambda'=\lambda+h$.
+\begin{itemize}
+\item Always, by (G) and Lemma~\ref{lem:Rsym}: $\hat G_j(\lambda')-\hat G_j(\lambda)\ge-\varrho(\lambda)$.
+\item If $\epsilon_h(\lambda)\le\epsilon_0$, by Lemmas~\ref{lem:Rrem} and \ref{lem:Rstat} and
+$\epsilon_h^{3/2}\le\sqrt{\epsilon_0}\,\epsilon_h$:
+\[\hat G_j(\lambda')-\hat G_j(\lambda)\ge h\hat A_j(\lambda)\gamma_h(\lambda)-\bar K\sqrt{\epsilon_0}\,\epsilon_h(\lambda)-\varrho(\lambda).\]
+\end{itemize}
+Let $C=\Lambda\bar K\sqrt{\epsilon_0}+h/\epsilon_0$ and $\Phi(u)=u\hat G_j(u)+CW_j(u)$. Then
+$\Phi(\lambda')-\Phi(\lambda)=\lambda(\hat G_j(\lambda')-\hat G_j(\lambda))+h\hat G_j(\lambda')+C\epsilon_h(\lambda)$, and we claim
+\begin{equation}\label{eq:Rstep}
+h\,\hat c_j(\lambda)\le\Phi(\lambda+h)-\Phi(\lambda)+2h^2\Big(1+\frac1\theta\Big)+(\Lambda+1)\varrho(\lambda).
+\end{equation}
+Indeed, if $\epsilon_h\le\epsilon_0$ the difference of $\Phi$ is at least
+$h\lambda\hat A_j\gamma_h+h\hat G_j(\lambda)-(\lambda+h)\varrho=h\hat c_j-h\lambda\hat A_j(1-\gamma_h)-(\lambda+h)\varrho$, and
+$1-\gamma_h\le2(h+h/\lambda)$, $\lambda\hat A_j\le1$. If $\epsilon_h>\epsilon_0$ it is at least
+$-(\lambda+h)\varrho+h\hat G_j(\lambda)+h\ge h\hat c_j-(\lambda+h)\varrho$. Integrating \eqref{eq:Rstep} over
+$[\theta,\Lambda]$,
+\[h\int_\theta^\Lambda\hat c_j\le\int_\Lambda^{\Lambda+h}\Phi-\int_\theta^{\theta+h}\Phi+2h^2\Big(1+\frac1\theta\Big)\Lambda
++2(\Lambda+1)\int_\theta^{\Lambda+1}e .\]
+On $[\theta,\theta+h]$, $\Phi(u)\ge-u\ge-(\theta+h)$. On $[\Lambda,\Lambda+h]$, $W_j\le\frac12$, and by
+Lemma~\ref{lem:Rsym}, (G) and (L),
+\[u\hat G_j(u)\le uG_1(u)+(\Lambda+1)e(u)\le(\Lambda+h)\ln(\Lambda+h)-(\Lambda+h)+\frac12+\frac{14}\Lambda+(\Lambda+1)e(u),\]
+because $u\ln u-u$ is increasing on $[1,\infty)$. Use $(\Lambda+h)\ln(\Lambda+h)\le\Lambda\ln\Lambda+h(\Lambda+2)$,
+$c_{j+1}\le\hat c_j+e$ (Lemma~\ref{lem:Rsym}) and
+$e\le1664\big((\Lambda+1)^{3/2}+\theta^{-1/2}\big)\delta_j$ on $[\theta,\Lambda+1]$:
+\begin{align*}\int_\theta^\Lambda c_{j+1}\le{}&\Lambda\ln\Lambda-\Lambda+\frac12+\frac{14}\Lambda+\theta+h(\Lambda+2)+2h\Big(1+\frac1\theta\Big)\Lambda+\frac C2\\
+&+\frac{4(\Lambda+1)}h\cdot1664\big((\Lambda+1)^{3/2}+\theta^{-1/2}\big)\int_\theta^{\Lambda+1}\delta_j ,\end{align*}
+the coefficient of the last integral being
+$\frac{2(\Lambda+1)}h+\frac{\Lambda+1}h+1\le\frac{4(\Lambda+1)}h$. By \eqref{eq:delta},
+$\sum_{j=1}^R\int_\theta^{\Lambda+1}\delta_j\le\Lambda+1$, so some $j\in\{1,\dots,R\}$ has
+$\int_\theta^{\Lambda+1}\delta_j\le(\Lambda+1)/R$. Since $c_r$ is non-increasing in $r$
+(Proposition~\ref{prop:bayes}(a)), $c_{R+1}\le c_{j+1}$; and
+$\frac C2\le430(\Lambda+1)^{9/4}\sqrt{\epsilon_0}+\frac h{2\epsilon_0}$. This is the first statement.
+
+For the second take $R=r-1$, $\eta=r^{-1/12}$, $\theta=\eta$, $\Lambda=1/\eta$, $\epsilon_0=\eta^{13/2}$ and
+$h=\eta^{15/2}$. The terms after $\frac12$ are, in order, $O(\eta)$, $\eta$, $O(\eta^{13/2})$,
+$O(\eta^{11/2})$, $O(\eta^{-9/4}\eta^{13/4})$, $\frac12\eta$ and $O(\eta^{-7/2}\eta^{-15/2}/r)=O(\eta)$.
+Finally $K_0^*-I(\Lambda)=-\Lambda\ln\Lambda+\Lambda+O(1/\Lambda)$ by Proposition~\ref{prop:bayes}(c). \qed
+
+\section{Proof of Proposition~\ref{prop:T}}
+
+We follow the proof of Theorem~\ref{thm:transfer} and record the constants. Let $s_0=\theta/d$
+and $s_1=\Lambda/d\le1$.
+
+\emph{(a) The number of shapes.} In Lemma~\ref{lem:couple}, $\Pr_u[\mathrm{bad}]$ is bounded by a
+sum over pairs of distinct non-backtracking walks $\omega,\omega'$ from $u$ to a common end, of
+lengths at most $r+1$, with weights at most $2s^{k-1}$ (proof of Lemma~\ref{lem:patterns};
+$k=|V|$ and $s\le1$). Record for each vertex of $\omega$, then of $\omega'$, the column itself or,
+for a symbol $v$, the column $\pi(v)$: a sequence of at most $2r+4$ elements of $V$. Its
+\emph{shape} is the pair of lengths together with the partition of the positions into classes
+of equal entries; there are at most $(r+2)^2B_{2r+4}$ shapes. The shape determines the pattern
+$(k,E)$ of Lemma~\ref{lem:patterns} (number $V$ by first occurrence), with $k\le2r+3$ and $k\le|E|\le2r+2$, and
+the shape and the copy determine $(\omega,\omega')$. Hence
+$\sum_u\Pr_u[\mathrm{bad}]\le2\sum_{\text{shapes}}s^{k-1}N_{k,E}(G,\sigma)$.
+
+\emph{(b)} By Lemma~\ref{lem:patcount} and Theorem~\ref{thm:inter}, for $\Lambda\ge1$,
+$\int_0^{\Lambda/d}s^{k-1}ds\cdot\E N_{k,E}\le B_{2r+2}\Lambda^{2r+3}(1+n/d^2+2000\ell_n/d)$. With
+$M_r=2(r+2)^2B_{2r+4}B_{2r+2}\le(2r+4)^{4r+8}$,
+\[\E\sum_u\int_0^{\Lambda/d}\Pr_u[\mathrm{bad}]\,ds\le M_r\Lambda^{2r+3}\Big(1+\frac n{d^2}+\frac{2000\ell_n}d\Big).\]
+
+\emph{(c) Payment.} As in Lemma~\ref{lem:payment},
+$\E\ln^2(|A|/\epsilon)\le2\ln^2\frac1\epsilon+2(\Lambda+\Lambda^2)\le6\Lambda^2\ln^2\frac e\epsilon$, so by the
+Cauchy--Schwarz inequality
+\[\E\sum_u\int_0^{\Lambda/d}\E_\xi\Big[\ln\frac{|A|}\epsilon\mathbf 1_{\mathrm{bad}}\Big]ds
+\le3M_r^{1/2}\Lambda^{r+3}\ln\frac e\epsilon\cdot\sqrt{\frac nd}\Big(1+\frac{\sqrt n}d+45\sqrt{\frac{\ell_n}d}\Big).\]
+
+\emph{(d) Binomial and Poisson trees.} In Lemma~\ref{lem:pois}(iii) every vertex has at most
+$1+\Bin(d-1,s)$ children, so the expected number of vertices of depth less than $r$ is at most
+$r(1+\Lambda)^{r-1}$, and each offspring number is coupled with failure probability at most
+$s(\Lambda+2)$. So the trees differ with probability at most $r(2+\Lambda)^rs$, and
+$|C^{\psi,\epsilon}_d(s)-C^{\psi,\epsilon}_\infty(ds)|\le2\sqrt{r(2+\Lambda)^rs}\cdot\sqrt6\,\Lambda\ln\frac e\epsilon$. Its
+integral $n\int_0^{\Lambda/d}ds$ is at most $4\sqrt r(3\Lambda)^{r/2+3}\ln\frac e\epsilon\cdot nd^{-3/2}$.
+
+\emph{(e) Mixing.} $C^{\psi,\epsilon}_\infty\le C^\psi_\infty+\ln\frac1{1-\epsilon}\le C^\psi_\infty+2\epsilon$ for
+$\epsilon\le\frac12$.
+
+\emph{(f) The rest.} By Lemmas~\ref{lem:K0}, \ref{lem:I} and \ref{lem:pois}(ii),
+\[n\int_{s_1}^1\Phi_d=n\tau_d-n\int_0^{s_0}\Phi_d-n\int_{s_0}^{s_1}\Phi_d
+\le n(\ln d-1)+\big(K_0^*-I(\Lambda)\big)\frac nd+C_0\frac{n\Lambda^3}{d^2};\]
+the error of Lemma~\ref{lem:pois}(ii) is $n\int_0^{\Lambda/d}(4+2\Lambda)s\,ds\le3n\Lambda^3/d^2$. By
+Lemmas~\ref{lem:exch}, \ref{lem:A} and \eqref{eq:Q0},
+$A_d\E Q+A_d^0\E Q^0\le\ln d+C_0(1+\ell_n/d)$. For $\theta\le\frac12$ and $d\ge d_*$ the proof of
+Corollary~\ref{cor:alt} gives $\sum_\ell s_0^\ell\E a_\ell\le C_0(1+n/d^2+\ell_n/d)$ with an absolute
+constant: its terms are $\frac{\theta^2}{1-\theta}$, $992\,\theta^2\ell_n/d$, $\frac n{d^2(1-\theta)}$,
+$n(3\theta)^3d^{-2}+n(4\theta)^4d^{-2}$ and $O(nL_0^5d^{-3})$ with $L_0\le1+\ln d/\ln2$.
+
+Insert (a)--(f) into Lemma~\ref{lem:frame}, with the $\epsilon$-mixed rule on $s_0<s<s_1$. The
+factor $T_r(\Lambda,\epsilon)$ dominates the constants of (c) and (d). \qed
+
+\section{Proof of Theorem~\ref{thm:rate}}
+
+Let $n$ be large and $\eta=1/\ln n$. Rows are indexed by $d=n-i+1$, and we use \eqref{eq:chain}.
+
+\emph{Dense rows, $d\ge\eta n$.} By Proposition~\ref{prop:dense},
+$H\le n(\ln d-1)+\ln d-\frac12\ln n+29\frac nd$. The last three terms sum to at most
+$\frac12(1-\eta)n\ln n+\ln n+29n(1+\ln\frac1\eta)=\frac12n\ln n+O(n\ln\ln n)$.
+
+\emph{Rows with $d<d_1$}, where $d_1$ is an absolute constant fixed below: by Br\'egman's theorem
+$H\le n(\ln d-1)+O(n)$ for each, so their total excess is $O(n)$.
+
+\emph{Sparse rows, $d_1\le d<\eta n$.} Let $m=m(d)=\min(\ln d,\ln\frac nd)$, so
+$m\ge\min(\ln d_1,\ln\ln n)$, and
+\[r=r(d)=\Big\lfloor\frac m{12\ln m}\Big\rfloor,\qquad\Lambda=r^{1/12},\quad\theta=r^{-1/12},\quad\epsilon=r^{-1/6},\]
+and let $\psi$ be the cavity rule of radius $r$. There is $r_0$ such that
+$\ln T_r(\Lambda,\epsilon)\le3r\ln r$ for $r\ge r_0$. Choose $d_1$ so that $m\ge\ln d_1$ implies
+$r\ge\max(r_0,2^{12})$ (then $\theta\le\frac12$) and $d\ge\max(d_*,2\Lambda(1+\Lambda))$. Then
+$3r\ln r\le\frac m4$, that is $T_r\le\min\big(d,\frac nd\big)^{1/4}$. Since
+$C^\psi_\infty=c_r$ (Proposition~\ref{prop:bayes}(a)) and $2\Lambda\epsilon=2r^{-1/12}$,
+Proposition~\ref{prop:T} and Theorem~\ref{thm:A} give
+\begin{align*}H\le{}& n(\ln d-1)+\ln d+\frac nd\Big[\frac12+(C_1+2)\,r(d)^{-1/12}\Big]+C_0\Big(1+\frac{\ell_n}d+\frac{n\ln d}{d^2}\Big)\\
+&+\Big(\frac nd\Big)^{3/4}+\frac{2n}{d^{5/4}}+\frac{45\,n^{3/4}\sqrt{\ell_n}}{d^{5/4}} .\end{align*}
+The sums over $d$ are: $\sum\ln d\le\eta n\ln n=n$; $\sum\frac n{2d}\le\frac12n\ln n+n$;
+$\sum(n/d)^{3/4}\le4n$; $\sum nd^{-5/4}=O(n)$; $\sum n\ln d/d^2=O(n)$; $\sum\ell_n/d=O(\ln^3n)$; the
+last term sums to $O(n^{3/4}\ln n)$. Finally $r(d)\ge m/(24\ln m)$, and with
+$g(y)=(\ln y/y)^{1/12}$, which is decreasing for $y\ge e$,
+\[\sum_{d_1\le d<\eta n}\frac1d\,g(m(d))\le2\int_{1}^{\ln n}g(\max(y,e))\,dy+O(1)=O\big((\ln n)^{11/12}(\ln\ln n)^{1/12}\big),\]
+splitting the sum at $d=\sqrt n$ and substituting $y=\ln d$, respectively $y=\ln\frac nd$.
+
+\emph{Total.} $\sum_dn(\ln d-1)=n\ln n!-n^2=n^2(\ln n-2)+\frac12n\ln n+O(n)$. Adding the three
+groups of rows gives the coefficient $\frac12+\frac12+\frac12$ of $n\ln n$ and the error
+$O(n\ln\ln n)+O\big(n(\ln n)^{11/12}(\ln\ln n)^{1/12}\big)$. \qed
+
+\section{Where the error comes from}
+
+For a sparse row the excess over $n(\ln d-1)+\ln d+\frac n{2d}$ consists of the following terms.
+
+\begin{center}\begin{tabular}{lll}\toprule
+source&size&limits the result\\\midrule
+depth $r$ of the cavity rule&$\frac nd\,C_1r^{-1/12}$&yes\\
+large rates $\Lambda$&$\frac nd\cdot O(1/\Lambda)$&through Theorem~\ref{thm:A}\\
+small rates $\theta$&$\frac nd\,\theta$&through Theorem~\ref{thm:A}\\
+mixing $\epsilon$&$\frac nd\,2\Lambda\epsilon$&no\\
+transfer at radius $r$&$T_r(\sqrt{n/d}+2nd^{-3/2})$&no\\
+binomial against Poisson&$n\Lambda^3/d^2$, $T_rnd^{-3/2}$&no\\
+intercalates&$\ell_n/d$, $T_r\sqrt{n\ell_n}/d$&no\\
+dense cut-off $\eta$&$\frac\eta2n\ln n+29n\ln\frac1\eta$ in total&at $O(n\ln\ln n)$\\\bottomrule
+\end{tabular}\end{center}
+
+\begin{remark}[what would give more]\label{rem:more}
+(a) If Theorem~\ref{thm:A} held with an error $O(r^{-a})$, $a>1$, the proof of
+Section~R4 would give the error $O(n\ln\ln n)$, which then comes from the dense rows only. An
+error $O(n)$ would in addition need Proposition~\ref{prop:dense} with $\frac12+o(1)$ in place of
+$29$ as $d/n\to0$.
+
+(b) The proof of Theorem~\ref{thm:A} loses in three places. The defect $\delta_j$ enters
+Lemmas~\ref{lem:Rsym} and \ref{lem:Rrem} linearly and not multiplied by $h$, which gives the
+term with $1/(hR)$; since the Bethe functional is stationary at the fixed point one may expect
+a quadratic dependence for a suitable functional. The case distinction
+$\epsilon_h\le\epsilon_0$ forces a very small $h$. And the terms $\theta$ and $14/\Lambda$ are of the
+order of the final error.
+
+(c) A Monte Carlo computation of the laws $\nu_j$ ($10^6$ samples; not a proof) gives
+$\int_0^6(c_r-c_{40})\,d\lambda\approx0.82,\ 0.26,\ 0.064,\ 0.012,\ 0.0046$ for
+$r=2,4,8,16,24$, which is close to $4/r^2$. So the exponent $\frac1{12}$ is far from the truth.
+
+(d) The transfer is not an obstacle: it only needs $T_r\le\min(d,n/d)^{1/4}$, and a radius of
+order $\ln d/\ln\ln d$ is close to the largest for which the neighbourhood of a column in the
+leftover graph is a tree with high probability.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{main} \emph{The number of Latin squares:
+$\ln L_n=n^2(\ln n-2)+\big(\tfrac32+o(1)\big)\,n\ln n$}, the main paper (file
+\texttt{latin\_squares.tex} of these notes).
+\end{thebibliography}
+\end{document}

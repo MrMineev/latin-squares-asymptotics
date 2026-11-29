@@ -1,0 +1,389 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{tocloft}\setlength{\cftsecnumwidth}{2.4em}\setlength{\cftsubsecnumwidth}{3.2em}
+\usepackage{xr-hyper}
+\usepackage{hyperref}
+\externaldocument{latin_squares}
+\renewcommand{\thesection}{C\arabic{section}}
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{C\arabic{theorem}}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\renewcommand{\theequation}{C\arabic{equation}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\title{Explicit constants for the number of Latin squares,\\ and a bound for $1$-factorizations}
+\author{Daniel Alex Mineev}
+\date{November 2026}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+This note is a companion to \cite{main}, which proves
+$\ln L_n=n^2(\ln n-2)+(\frac32+o(1))\,n\ln n$ for the number $L_n$ of Latin squares of order $n$.
+It collects what that proof does not use: upper bounds
+$\ln L_n\le n^2(\ln n-2)+c\,n\ln n+O(n)$ with explicit $c$ obtained from particular guessing
+rules ($c<2.76$ with certified constants, $c<2.32$ and $c<1.953$ in floating point), Monte Carlo
+values for deeper rules, and the bound
+$\ln F_N\le\frac{N^2}{2}(\ln N-2)+0.93\,N\ln N+O(N)$ for the number $F_N$ of $1$-factorizations
+of $K_N$. All of these are superseded for Latin squares by the theorem of \cite{main}; none of
+them is formalized.
+
+\medskip\noindent\textbf{Authorship.} The proofs in this paper were produced by Devin, an AI system built by Cognition AI, directed by the author. The author did not verify the written proofs line by line.
+
+\medskip\noindent\textbf{Conventions.} Notation is that of \cite{main}. Numbers of sections,
+statements and equations of this note begin with the letter C; all other numbers refer to
+\cite{main}. The proofs here have not been checked by a second reader or
+refereed. The scripts mentioned are in \texttt{research/code} of the accompanying notes.
+\end{abstract}
+
+\tableofcontents
+
+\section{Results}
+
+Let $J$, $K_1^*$ and $K_0^*=\ln2\pi+J<2.029$ be the constants of \eqref{eq:JK}, and
+$I(\theta)=\int_0^\theta\big(2\,\E\ln(1+P_\lambda)+\ln\cE_\infty(\lambda)\big)\,d\lambda$ as in
+Section~\ref{ss:rowA}. By Proposition~\ref{thm:improved}, for all fixed $\theta,\eta\in(0,1)$,
+\begin{equation}\label{eq:Cimproved}
+\ln L_n\ \le\ n^2(\ln n-2)+\big(1+K_0^*-I(\theta)+\tfrac\eta2\big)\,n\ln n+O_{\theta,\eta}(n).
+\end{equation}
+
+\begin{theorem}[certified constant]\label{thm:improvednum}
+$I(0.99)>0.2719$, so $1+K_0^*-I(0.99)+0.0025<2.76$ and
+$\ln L_n\le n^2(\ln n-2)+2.76\,n\ln n+O(n)$.
+\end{theorem}
+
+\begin{theorem}[forced-move rule]\label{thm:forced}
+Let $G(\theta,\Lambda)$ be the integral defined in Section~\ref{sec:forced}. For all fixed
+$\theta,\eta\in(0,1)$ and $\Lambda>1$,
+\[\ln L_n\ \le\ n^2(\ln n-2)+\big(1+K_0^*-I(\theta)-G(\theta,\Lambda)+\tfrac\eta2\big)\,n\ln n
++O_{\theta,\eta,\Lambda}(n).\]
+Numerically $G(0.99,64)\approx0.4435$ (floating point, not certified), which gives a coefficient
+below $2.32$.
+\end{theorem}
+
+Section~\ref{sec:cavity} applies Theorem~\ref{thm:transfer} to the cavity rule of radius $3$ and
+obtains a coefficient below $1.953$ (floating point with a priori error bounds).
+
+\begin{theorem}[$1$-factorizations]\label{thm:onef}
+Let $F_N$ be the number of $1$-factorizations of the complete graph $K_N$, $N$ even. Then
+\[\ln F_N\ \le\ \frac{N^2}{2}(\ln N-2)+\Big(\frac{K_0^*+K_1^*}{2}-\frac34\Big)N\ln N+O(N),\qquad
+\frac{K_0^*+K_1^*}{2}-\frac34<0.93 .\]
+\end{theorem}
+The Kahn--Lov\'asz theorem \cite{AF} gives
+$F_N\le\frac1{(N-1)!}\prod_{d=1}^{N-1}(d!)^{N/(2d)}$, whose logarithm is
+$\frac{N^2}{2}(\ln N-2)+\frac18N\ln^2N+O(N\ln N)$. For $1$-factorizations the known lower bound
+\cite{FJS} is $\frac{N^2}{2}(\ln N-2)-o(N^2)$, so here the gap is dominated by the lower bound
+and Theorem~\ref{thm:onef} only sharpens the upper side.
+
+\section{The value of $I$: proof of Theorem~\ref{thm:improvednum}}
+
+$\beta_\infty$ is increasing, and on a cell $[a,b]$ we have
+$\cE_\infty\ge\varepsilon(b)^2+(1-\varepsilon(a))^2/b$ because $\varepsilon$ is decreasing.
+A lower Riemann sum with $40000$ cells using these two bounds, evaluated in interval arithmetic by \texttt{latin\_constants\_iv.py},
+gives $I(0.99)>0.27192$. (In floating point, $I(1)>0.2771$.)
+
+With $\theta=0.99$ and $\eta=0.005$ the coefficient in \eqref{eq:Cimproved} is less than
+$1+2.029-0.2719+0.0025<2.76$. \qed
+
+Summing Proposition~\ref{prop:rowA} over the rows as in Section~7 of \cite{main}, without the
+dense row bound, gives the coefficient $\frac32+K_0^*-I(\theta)<3.26$.
+
+\section{A forced-move rule: proof of Theorem~\ref{thm:forced}}\label{sec:forced}
+
+The rule $q\propto1/M_w$ is wasteful when few columns are unrevealed: if $\sigma(u)$ has no other
+unrevealed neighbour it is the only possible value, yet it receives weight $1/M_w=1$ like every
+other candidate. We change the rule on the range $\theta<ds<\Lambda$.
+
+\subsection{The rule and its cost}
+
+Use the set-up of Step~1 of the proof of Proposition~\ref{prop:row}, and put
+$M'_w=M_w-1=|N(w)\cap U\setminus\{u\}|$. If $w\in A$ and $w\ne\sigma(u)$ then
+$\pi(w)\in U\setminus\{u\}$ and $\pi(w)\sim w$, so $M'_w\ge1$. Hence at most one $w\in A$ has
+$M'_w=0$, and if there is one it is $\sigma(u)$.
+
+\emph{Rule F.} If some $w\in A$ has $M'_w=0$, guess it with probability~$1$. Otherwise
+$q(w)=\frac{1/M'_w}{\sum_{w'\in A}1/M'_{w'}}$ for $w\in A$.
+
+Fix $(G,\sigma,u)$ and condition on $t_u=1-s$. With $w_0=\sigma(u)$, $W=N(u)\setminus\{w_0\}$,
+let $A_0=N(w_0)\setminus\{u\}$, $\Pi=\pi(W)$ and $A_w=N(w)\setminus\{u,\pi(w)\}$ for $w\in W$; so
+$|A_0|=|\Pi|=d-1$, $|A_w|=d-2$. Put
+\[m=\sum_{x\in A_0}\xi_x,\qquad R_w=\sum_{x\in A_w}\xi_x,\qquad
+Z'=\sum_{w\in W}\frac{\xi_{\pi(w)}}{1+R_w}.\]
+Then $M'_{w_0}=m$, and $M'_w=1+R_w$ for $w\in W\cap A$. So under rule F
+\begin{equation}\label{eq:costF}
+\ln\frac1{q(\sigma(u))}=f:=\ln(1+m\,Z')
+\end{equation}
+(both sides vanish if $m=0$; if $m\ge1$ then $q(w_0)=\frac{1/m}{1/m+Z'}$). Let
+\[C_d(s)=\E\ln\Big(1+B\sum_{i=1}^{B'}\frac1{1+R_i}\Big),\qquad
+C_\infty(\lambda)=\E\ln\Big(1+P\sum_{i=1}^{P'}\frac1{1+R_i}\Big),\]
+where $B,B'\sim\Bin(d-1,s)$ and $R_i\sim\Bin(d-2,s)$ are independent in the first expression and
+$P,P',R_i$ are independent Poisson variables of mean $\lambda$ in the second. Let
+$c_0=|A_0\cap\Pi|$ (as in Step~4 of the proof of Proposition~\ref{prop:row}) and
+$T_u=\sum_{w\in W}|A_w\cap(\Pi\cup A_0)|$.
+
+\begin{lemma}\label{lem:Fcount}
+$\sum_uc_0(u)=Q^0(G,\sigma)$ and $\sum_uT_u\le2\,Q(G,\sigma)$.
+\end{lemma}
+\begin{proof}
+The first is the definition of $Q^0$. $|A_w\cap\Pi|=|\{w'\in W\setminus\{w\}:\pi(w')\sim w\}|$,
+and summing over $w\in W$ and $u$ gives $Q$. $|A_w\cap A_0|$ counts the $x\in N(w)\cap N(w_0)$
+with $x\ne u,\pi(w)$. For such $x$ the triple $(x,w_0,w)$ is counted by $Q$: $w_0,w\in N(x)$,
+$w_0\ne\sigma(x)$ because $x\ne u$, $w\ne\sigma(x)$ because $x\ne\pi(w)$, and $\pi(w_0)=u\sim w$.
+The map $(u,w,x)\mapsto(x,w_0,w)$ is injective since $u=\pi(w_0)$.
+\end{proof}
+
+\begin{lemma}[splitting a shared variable]\label{lem:split}
+Let $\phi:[0,\infty)\to\mathbb R$ be concave, $c\ge0$, let $a_1,\dots,a_k:\{0,1\}\to[0,\infty)$
+be non-increasing, and let $\xi,\xi_1,\dots,\xi_k$ be i.i.d.\ Bernoulli$(s)$. Then
+$\E\,\phi\big(c+\sum_ja_j(\xi)\big)\le\E\,\phi\big(c+\sum_ja_j(\xi_j)\big)$.
+\end{lemma}
+\begin{proof}
+$k=2$: let $p_{ij}=\phi(c+a_1(i)+a_2(j))$, $y=c+a_1(1)+a_2(1)$ and
+$\delta_j=a_j(0)-a_j(1)\ge0$. By concavity
+$\phi(y)+\phi(y+\delta_1+\delta_2)\le\phi(y+\delta_1)+\phi(y+\delta_2)$, i.e.\
+$p_{11}+p_{00}\le p_{01}+p_{10}$, and the right side minus the left side of the claim equals
+$s(1-s)(p_{10}+p_{01}-p_{11}-p_{00})\ge0$. General $k$: apply the case $k=2$ to $a_1$ and
+$a_2+\dots+a_k$, then condition on $\xi_1$, absorb $a_1(\xi_1)$ into $c$, and use induction.
+\end{proof}
+
+\begin{lemma}[cost of rule F]\label{lem:F}
+For every $(G,\sigma,u)$ and $s\in(0,1)$, with $\lambda=ds$,
+\[\E f\ \le\ C_d(s)+\ln2\cdot s^2\,T_u+s(1+\lambda)\,c_0 .\]
+\end{lemma}
+\begin{proof}
+We replace variables by independent copies in three steps.
+
+\emph{(1)} For each pair $(w,x)$ with $w\in W$ and $x\in A_w\cap(\Pi\cup A_0)$, one pair at a
+time, replace the summand $\xi_x$ of $R_w$ by a new independent Bernoulli$(s)$ variable $\xi'$.
+This increases $f$ only if $\xi_{\pi(w)}=1$, $\xi_x=1$ and $\xi'=0$, and then by at most
+$\ln\frac{2+R}{1+R}\le\ln2$, where $R$ is the new value of $R_w$ (the argument of the logarithm
+is $a+\frac m{2+R}$ before and $a+\frac m{1+R}$ after, with $a\ge1$). Since $x\ne\pi(w)$, the
+three variables are independent, and the expected increase is at most $\ln2\cdot s^2$. After
+these $T_u$ replacements, $\E f\le\E f_1+\ln2\cdot s^2T_u$, where $f_1$ is defined like $f$ with
+sums $R'_w$ that involve only new variables and variables $\xi_x$ with $x\notin\Pi\cup A_0$.
+
+\emph{(2)} A variable $\xi_x$ with $x\notin\Pi\cup A_0$ occurs only in the $R'_w$, possibly
+for several $w$. Conditionally on all other variables, $f_1=\phi\big(c+\sum_{w:x\in A_w}a_w(\xi_x)\big)$
+with $\phi(z)=\ln(1+mz)$, which is concave, and
+$a_w(\xi)=\xi_{\pi(w)}/(1+\mathrm{rest}_w+\xi)$, which is non-negative and non-increasing. By
+Lemma~\ref{lem:split}, giving each occurrence its own independent copy does not decrease the
+expectation. Doing so for every such $x$: $\E f_1\le\E f_2$, where in $f_2$ the sums $R''_w$
+are i.i.d.\ $\Bin(d-2,s)$ and independent of $(\xi_x)_{x\in\Pi\cup A_0}$.
+
+\emph{(3)} For each of the $c_0$ columns $x\in A_0\cap\Pi$ replace the summand $\xi_x$ of $m$ by
+a new copy $\xi'$. With $Z''=\sum_w\xi_{\pi(w)}/(1+R''_w)\le K:=\sum_{w\in W}\xi_{\pi(w)}$, this
+increases $f_2$ only if $\xi_x=0$ and $\xi'=1$, and then by at most $\ln(1+Z'')\le K$; and
+$\E[K\,\mathbf 1(\xi_x=0,\xi'=1)]\le s\,(d-2)s\le s\lambda$. After this step $m$,
+$(\xi_{\pi(w)})_{w\in W}$ and the $R''_w$ are independent, and the expectation is $C_d(s)$.
+\end{proof}
+Step (2) is the point: $4$-cycles through $u$ without a $\sigma$-edge are not counted by $Q$ or
+$Q^0$ and there are about $d^4/n$ of them per column, but for this rule they only help.
+
+\begin{proposition}\label{prop:rowF}
+In the setting of Proposition~\ref{prop:row}, for $0\le s_0<s_1\le1$, with
+$\Phi_d=2\beta+\ln\cE$,
+\begin{multline*}
+H(\sigma\mid P)\le n\int_{s_0}^{s_1}C_d\,ds+n\int_{s_1}^1\Phi_d\,ds+A_d\,\E Q+A_d^0\,\E Q^0\\
++\frac{2\ln2}3s_1^3\,\E Q+\Big(\frac{s_1^2}2+\frac{d\,s_1^3}3\Big)\E Q^0
++\ln2\sum_{\ell\ge2}s_0^\ell\,\E\,a_\ell(G,\sigma).
+\end{multline*}
+\end{proposition}
+\begin{proof}
+As in the proof of Proposition~\ref{prop:trunc}, except that a column $u$ with
+$s_0<1-t_u<s_1$ is guessed by rule F. Rule F is a probability distribution on $A$ determined by
+$(G,t,\sigma|_R)$, so Gibbs' inequality applies and the term of $u$ is at most $\E f$, by
+\eqref{eq:costF}. Use Lemmas~\ref{lem:F} and \ref{lem:Fcount} and integrate over $s\in(s_0,s_1)$.
+\end{proof}
+
+\subsection{Poisson limit and the row bound}
+
+\begin{lemma}\label{lem:Fpois}
+Let $d\ge3$, $s\in(0,1)$, $\lambda=ds$. Then
+$|C_d(s)-C_\infty(\lambda)|\le2(\lambda+\lambda^2)(2+\lambda)\sqrt s$. Moreover, for
+$\Lambda\ge1$, $d\ge2\Lambda(1+\Lambda)$ and $s\le\Lambda/d$:
+$\Phi_d(s)\ge\Phi_\infty(ds)-(4+2\Lambda)s$, where
+$\Phi_\infty(\lambda)=2\beta_\infty(\lambda)+\ln\cE_\infty(\lambda)$.
+\end{lemma}
+\begin{proof}
+A Bernoulli$(s)$ and a Poisson$(s)$ variable can be coupled to differ with probability
+$s(1-e^{-s})\le s^2$; so $\Bin(k,s)$ and a Poisson variable of mean $ks$ differ with probability
+at most $ks^2$, and adding an independent Poisson variable of mean $(d-k)s$ couples
+$\Bin(k,s)$, $k\in\{d-1,d-2\}$, with a Poisson variable of mean $\lambda$ with failure
+probability at most $s(\lambda+2)$. Couple $(B,P)$, $(B',P')$ and each pair of $R_i$'s
+independently in this way, and let $h,\tilde h$ be the two logarithms. They differ only on an
+event $D$ with $\Pr[D]\le2s(\lambda+2)+\E[B']\,s(\lambda+2)\le(2+\lambda)^2s$. Since
+$0\le h\le BB'$ and $\E(BB')^2\le(\lambda+\lambda^2)^2$, and similarly for $\tilde h$, the
+Cauchy--Schwarz inequality gives
+$|\E h-\E\tilde h|\le\E[(h+\tilde h)\mathbf 1_D]\le2(\lambda+\lambda^2)(2+\lambda)\sqrt s$.
+For the second claim: by the proof of Lemma~\ref{lem:I}, $\beta(s)\ge\beta_\infty(ds)-s\ln2$
+and $\cE(s)\ge\cE_\infty(\lambda)-s$; and $\cE_\infty\ge\frac1{1+\lambda}$, so
+$\cE\ge\cE_\infty(1-s(1+\Lambda))$ with $s(1+\Lambda)\le\frac12$, whence
+$\ln\cE\ge\ln\cE_\infty-2(1+\Lambda)s$.
+\end{proof}
+
+For $0<\theta<\Lambda$ let
+\[G(\theta,\Lambda)=\int_\theta^\Lambda\big(\Phi_\infty(\lambda)-C_\infty(\lambda)\big)\,d\lambda .\]
+
+\begin{proposition}\label{prop:rowB}
+Fix $\theta\in(0,1)$ and $\Lambda>1$. For $d_0(\theta,\Lambda)\le d\le n$ and all large $n$,
+\[H(\sigma_i\mid\sigma_1,\dots,\sigma_{i-1})\le n(\ln d-1)+\big(K_0^*-I(\theta)-G(\theta,\Lambda)\big)\frac nd
++\ln d+O_{\theta,\Lambda}\Big(1+\frac n{d^{3/2}}\Big).\]
+\end{proposition}
+\begin{proof}
+Proposition~\ref{prop:rowF} with $s_0=\theta/d$, $s_1=\Lambda/d$. The first two terms equal
+$n\int_{s_0}^1\Phi_d-n\int_{s_0}^{s_1}(\Phi_d-C_d)$. The first of these is bounded in the proof
+of Proposition~\ref{prop:rowA}; by Lemma~\ref{lem:Fpois}, integrated over $(s_0,s_1)$, the second
+is at least $G(\theta,\Lambda)\frac nd-O_\Lambda(nd^{-3/2})$. With $\E Q\le d^3+d^2$ and
+\eqref{eq:Q0}, the two new correction terms are $O_\Lambda(1+\ell_n/d)=O_\Lambda(1+n/d^2)$. The other terms are as in
+Proposition~\ref{prop:rowA}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:forced} and the value of $G$}
+
+Repeat the proof of Proposition~\ref{thm:improved} with Proposition~\ref{prop:rowB} in place of
+Proposition~\ref{prop:rowA}; $\sum_dn\,d^{-3/2}=O(n)$. The coefficient is
+$1+K_0^*-I(\theta)-G(\theta,\Lambda)+\frac\eta2$. \qed
+
+\emph{The value of $G$.} From $\ln(1+a)=\int_0^\infty(1-e^{-at})e^{-t}\frac{dt}t$ and the Poisson
+generating function,
+\[C_\infty(\lambda)=\sum_{m\ge1}\Pr[P_\lambda=m]\int_0^\infty\Big(1-\exp\big(-\lambda(1-\psi(mt))\big)\Big)
+e^{-t}\frac{dt}t,\qquad\psi(\tau)=\E\,e^{-\tau/(1+P_\lambda)} .\]
+Numerical quadrature of this formula (script \texttt{latin\_forced\_rule\_G.py}; an independent
+implementation and a Monte Carlo evaluation agree) gives $G(0.99,64)\approx0.443506$; for
+example $C_\infty(1)\approx0.3377$ against $\Phi_\infty(1)\approx0.5212$, and
+$C_\infty(4)\approx1.4008$ against $\Phi_\infty(4)\approx1.4421$. \textbf{This value is computed
+in floating point without a certified enclosure}, unlike $K_0^*$ and $I(0.99)$. With
+$\theta=0.99$, $\Lambda=64$, $\eta=0.005$ the coefficient is $<2.02874-0.27192+1-0.4435+0.0025<2.317$.
+The constant of $n/d$ in Proposition~\ref{prop:rowB} is about $1.31$; the lower bound has
+$\frac12$.
+
+\section{Cavity rules of larger radius}\label{sec:cavity}
+
+The radius-$r$ cavity rule is defined in \cite[Section~\ref{sec:transfer}]{main}. For $r=2$ it is
+rule F, and Theorem~\ref{thm:transfer} gives $\kappa\approx1.314$ for it, in agreement with
+Theorem~\ref{thm:forced}. For $r=3$ its cost on the Poisson tree is
+\[C^{(3)}_\infty(\lambda)=\E\ln\Big(1+\sum_{i\le P}\frac1{1+R_i}\cdot
+\sum_{j\le P'}\Big(\frac1{T_j}+\sum_{i\le P_j}\frac1{1+R_{ji}}\Big)^{-1}\Big),\]
+all variables being independent Poisson variables of mean $\lambda$.
+
+\emph{A deterministic bound for $r=3$.} Write the expression above as $\ln(1+ab)$. It is
+increasing in $P,P',T_j,R_{ji}$ and decreasing in $R_i,P_j$. As Poisson variables are
+stochastically increasing in their mean, for $\lambda\in[\lambda_0,\lambda_1]$ we have
+$C^{(3)}_\infty(\lambda)\le\bar C(\lambda_0,\lambda_1)$, the expectation with mean $\lambda_1$
+for the first group of variables and $\lambda_0$ for the second. Further, $\bar C$ only
+increases if the terms $1/(1+R_i)$ of $a$ and the terms of $b$ are rounded up to a lattice and
+the inner sums $\sum_i1/(1+R_{ji})$ are rounded down to a lattice and capped; the lattice sums
+are compound Poisson, and by Jensen's inequality ($\ln(1+ab)$ is concave in $a$ and in $b$) the
+laws of $a$ and $b$ may be replaced by their conditional means on bins. Carrying this out with
+error bounds (scripts \texttt{latin\_two\_step\_rule\_cert.py}, \texttt{\_cert\_run.py}: direct
+lattice convolutions instead of Fourier transforms, every probability vector a pointwise lower
+bound, the omitted mass paid by H\"older's inequality, and the same treatment for rule F and
+for $\Phi_\infty$) gives
+\[\int_{0.99}^{16}C^{(3)}_\infty\le29.26534,\qquad\int_{16}^{64}C_\infty\le173.84337,\qquad
+\int_{0.99}^{64}\Phi_\infty\ge203.91266 .\]
+Using the two-step rule on $(0.99,16)$ and rule F on $(16,64)$ in
+Theorem~\ref{thm:transfer}, with $I(64)=I(0.99)+\int_{0.99}^{64}\Phi_\infty$ and the
+interval-arithmetic values of $K_0^*$ and $I(0.99)$,
+\[c\le1+2.028738-0.271929-203.91266+29.26534+173.84337+\epsilon<1.953 .\]
+This is floating point with an a priori rounding-error analysis (IEEE doubles, library
+functions assumed accurate to a few units in the last place), \emph{not} interval arithmetic,
+and the error analysis has not been checked independently. About $0.02$ of the value is
+lattice rounding in the rule-F integral, so a finer lattice would give about $1.935$.
+Two independent Monte Carlo simulations give
+$\int_{0.99}^{16}(C_\infty-C^{(3)}_\infty)=0.3975\pm0.0025$, consistent with it.
+
+\textbf{Monte Carlo estimates, not proved,} for deeper rules: with the radius-$r$ rule on
+$(0.99,16)$, $\kappa\approx0.77,\ 0.65,\ 0.60,\ 0.56$ for $r=4,6,8,13$ (one simulation), which
+would give a coefficient below $1.60$ for $r=13$. By \cite[Theorem~\ref{thm:threehalves}]{main},
+$\inf_\psi\kappa_\psi=\frac12$.
+
+\section{$1$-factorizations: proof of Theorem~\ref{thm:onef}}
+
+Let $N$ be even and let $(M_1,\dots,M_{N-1})$ be a uniformly random ordered $1$-factorization of
+$K_N$, so that $\ln F_N+\ln(N-1)!=\sum_iH(M_i\mid M_1,\dots,M_{i-1})$. Let $G_i$ be the graph of
+the edges not in $M_1,\dots,M_{i-1}$; it is $d$-regular with $d=N-i$, and $M_i$ is a perfect
+matching of $G_i$.
+
+\begin{lemma}[row bound for general graphs]\label{lem:nonbip}
+Let $(P,G,M)$ be jointly distributed, with $G$ a function of $P$, where $G$ is a $d$-regular
+graph on $N$ vertices, $d\ge3$, and $M$ is a perfect matching of $G$. Let $Q_M$ be the number
+of triples $(u,w',w)$ of vertices with $w',w\in N(u)$, $w\ne w'$, $M(w')\ne u$ and
+$M(w')\sim w$. Then
+\[H(M\mid P)\ \le\ \frac N2\,\tau_d+\frac12A_d\,\E\,Q_M+\frac12A_d^0\,N(d-1).\]
+\end{lemma}
+\begin{proof}
+Let $M'$ be a copy of $M$ that is conditionally independent of $M$ given $P$. The multigraph
+$M\cup M'$ consists of double edges and of $c$ even cycles of length at least $4$. Orient each
+of these cycles in one of its two directions, independently and uniformly, and let $\sigma(v)$
+be the successor of $v$ on its cycle, or the other end of the double edge at $v$. Then $\sigma$
+is a permutation of the vertices with $\sigma(v)\sim v$, that is, a perfect matching of the
+bipartite double cover $\widehat G$ of $G$, which is $d$-regular with $N$ vertices on each side.
+Let $r$ be the orientation. Given $(M,M')$, $r$ is uniform on $2^c$ values, and given $\sigma$
+there are at most $2^c$ possibilities for $(M,M',r)$. So
+\[H(\sigma\mid P)=H(M,M',r\mid P)-H(M,M',r\mid\sigma,P)\ \ge\ 2H(M\mid P)+\E[c]\ln2-\E[c]\ln2 .\]
+Apply Proposition~\ref{prop:row} to $(P,\widehat G,\sigma)$ and use $Q^0\le N(d-1)$. It remains
+to show $\E\,Q(\widehat G,\sigma)\le\E\,Q_M$. A triple $(u,w',w)$ counted by $Q(\widehat G,\sigma)$
+has $w',w\in N(u)$, $w\ne w'$, $w'\ne\sigma(u)$ and $y\sim w$ for $y=\sigma^{-1}(w')$; here
+$y\ne u$, and $y\in\{M(w'),M'(w')\}$. If $M(w')\ne M'(w')$, each of the two values has
+probability $\frac12$ given $(M,M')$. Hence
+$\E\big[Q(\widehat G,\sigma)\mid M,M'\big]\le\frac12(Q_M+Q_{M'})$, and $\E\,Q_{M'}=\E\,Q_M$
+because $(P,M')$ and $(P,M)$ have the same law.
+\end{proof}
+
+\begin{lemma}\label{lem:exch1f}
+For the uniformly random $1$-factorization above and $d=N-i\ge1$,
+\[\E\,Q_{M_i}(G_i)\ \le\ \Big(\frac N{N-1}\Big)^3d^3+\Big(\frac N{N-1}\Big)^2d^2+\frac{N^2d}{N-1}.\]
+\end{lemma}
+\begin{proof}
+As in Lemma~\ref{lem:exch}: conditionally on the unordered set $\mathcal D$ of the $N-1$
+matchings, $M_i$ is a uniform element $M^*$ of $\mathcal D$ and $G_i$ is the union of $M^*$ and
+a uniform $(d-1)$-subset of the others, so for edges lying in exactly $j$ matchings other than
+$M$,
+$\Pr[M^*=M\text{ and these edges lie in }G_i]\le\frac1{N-1}\big(\frac d{N-1}\big)^j$.
+A triple counted by $Q_M$ is an ordered edge $(w',y)$ of $M$ ($N$ choices) and two further
+distinct vertices $u,w$ with $e_1=uw'$, $e_3=yw$, $e_4=uw$ in $G$. The edges $e_1,e_3$ are not
+in $M$, and $e_4$ lies in a different matching from each of them. If $e_4\notin M$, then either
+$j=3$ (at most $N^2$ pairs $(u,w)$) or $e_1,e_3$ lie in a common matching and $j=2$ (then $u$
+determines $w$; at most $N$ pairs). If $e_4\in M$, then $w=M(u)$ (at most $N$ pairs) and
+$j\ge1$. Summing over the $N-1$ choices of $M$ gives the bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:onef}]
+The row with $d=1$ has entropy $0$. For $d=2$, $G_i$ is a union of at most $N/4$ cycles and
+$H\le\frac N4\ln2$. For $d\ge3$, Lemmas~\ref{lem:nonbip}, \ref{lem:exch1f}, \ref{lem:K0} and
+\ref{lem:A} give
+\[H(M_i\mid\text{past})\le\frac N2(\ln d-1)+\frac{K_0^*N}{2d}+\frac12\ln d+\frac{K_1^*N}{2d}
++O\Big(1+\frac{N\ln d}{d^2}\Big).\]
+Now $\sum_{d=1}^{N-1}\frac N2(\ln d-1)=\frac N2\ln(N-1)!-\frac{N(N-1)}{2}
+=\frac{N^2}{2}(\ln N-2)-\frac14N\ln N+O(N)$, the two terms in $N/d$ sum to
+$\frac{K_0^*+K_1^*}{2}N\ln N+O(N)$, $\sum_d\frac12\ln d=\frac12N\ln N+O(N)$, and the error terms
+sum to $O(N)$. Subtracting $\ln(N-1)!=N\ln N+O(N)$ gives the coefficient
+$-\frac14+\frac{K_0^*+K_1^*}{2}+\frac12-1$.
+\end{proof}
+
+\section{Remarks}
+
+\begin{remark}[open questions]
+For $1$-factorizations, replace the worst-case
+bound $Q^0\le N(d-1)$ by an estimate for typical $1$-factorizations, which would remove $K_1^*$
+from Theorem~\ref{thm:onef}, and find a lower bound with error $O(N\ln N)$. The same argument
+gives an upper bound with error $O(n\ln n)$ in the exponent for the number of Hamiltonian
+decompositions of $K_n$ (see the accompanying notes).
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{main} \emph{The number of Latin squares:
+$\ln L_n=n^2(\ln n-2)+(\frac32+o(1))\,n\ln n$} (\texttt{latin\_squares.pdf} in the same folder).
+\bibitem{AF} N. Alon, S. Friedland, \emph{The maximum number of perfect matchings in graphs with
+a given degree sequence}, Electron. J. Combin. 15 (2008), Note 13.
+\bibitem{FJS} A. Ferber, V. Jain, B. Sudakov, \emph{Number of $1$-factorizations of regular
+high-degree graphs}, Combinatorica 40 (2020), 315--344; arXiv:1803.10360.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,348 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}{Conjecture}
+\renewcommand{\theconjecture}{\Alph{conjecture}}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\hc}{\operatorname{hc}}
+\newcommand{\E}{\mathbb{E}}
+\title{How many Hamiltonian decompositions does $K_n$ have?\\[2pt]
+\large Explicit bounds, exact values, and a conjectured asymptotic formula}
+\author{Daniel Alex Mineev}
+\date{November 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For odd $n$ let $H(K_n)$ be the number of decompositions of the edge set of the labelled complete
+graph $K_n$ into Hamiltonian cycles. Glebov, Luria and Sudakov proved
+$H(K_n)=n^{(1+o(1))n^2/2}$. We (i) make their Br\'egman upper bound explicit, including its
+second-order term; (ii) recompute the exact values for $n\le 11$ and estimate $H(K_n)$ for
+larger $n$ by sequential Monte Carlo; (iii) derive a closed-form candidate $F(n)$ and
+give numerical evidence that $H(K_n)/F(n)$ tends to a constant close to $\tfrac12$. Parts (i) and
+the algebra of (iii) are proved; the asymptotic formula itself is a conjecture. Section~\ref{sec:further}
+adds proofs of $H(K_n)=((1+o(1))n/e^2)^{n^2/2}$ (the lower bound was open) and of an upper bound
+with error $O(n\ln n)$ in the exponent.
+
+\medskip\noindent\textbf{Authorship.} The proofs in this paper were produced by Devin, an AI system built by Cognition AI, directed by the author. The author did not verify the written proofs line by line.
+
+\medskip\noindent\textbf{Status: unverified claims.} None of the proofs here has been formalized,
+checked by a second reader or refereed.
+\end{abstract}
+
+\section{Statement of results}
+
+Throughout $n=2m+1$ is odd and $N=n-1=2m$. A \emph{Hamiltonian decomposition} is an unordered
+set of $m$ edge-disjoint Hamiltonian cycles; vertices are labelled. $\hc(G)$ is the number of
+Hamiltonian cycles of $G$.
+
+\paragraph{Known.} Glebov--Luria--Sudakov \cite{GLS}:
+\begin{equation}\label{eq:gls}
+H(K_n)=n^{(1+o(1))n^2/2},\qquad H(K_n)\le\Bigl((1+o(1))\frac{n}{e^{2}}\Bigr)^{n^2/2}.
+\end{equation}
+In logarithmic form, $\ln H(K_n)=\tfrac{n^2}{2}\ln n-c_nn^2$ with $c_n\ge 1-o(1)$ proved and
+only $c_n=o(\ln n)$ known from the other side. Exact values are known for $n\le 11$
+\cite{OEIS}.
+
+\paragraph{Proved here.}
+\begin{theorem}[explicit upper bound]\label{thm:upper}
+For every odd $n\ge3$,
+\[
+H(K_n)\le B(n):=\frac1{m!}\prod_{k=1}^{m}\frac{\bigl((2k)!\bigr)^{n/(2k)}}{2},
+\]
+and
+\[
+\ln B(n)=\frac{n^2}{2}(\ln n-2)+\frac n8\ln^2n+\Bigl(\frac{\ln 2\pi}{4}-\frac12\Bigr)n\ln n+O(n).
+\]
+\end{theorem}
+So the $o(1)$ in the upper bound of \eqref{eq:gls} is of order $\tfrac{\ln^2 n}{4n}$.
+
+\begin{theorem}[the candidate and its expansion]\label{thm:F}
+Let
+\[
+F(n):=\frac{\bigl((n-1)!\bigr)^{(3n-1)/2}\,e^{\,n(n-1)/2}}{(n-1)!!\,(n-1)^{\,n(n-1)}} .
+\]
+Then $F(n)=\frac1{m!}\prod_{k=1}^{m}h(n,2k)$, where
+$h(n,d)=\frac{(n-1)!}{2}\bigl(\frac{e\,G(d)}{n-1}\bigr)^n$ and
+$G(d)=(d-1)\bigl(\frac{d-2}{d}\bigr)^{(d-2)/2}$, and
+\[
+\ln F(n)=\frac{n^2}{2}(\ln n-2)-\frac34n\ln n+\Bigl(\frac32+\frac34\ln2\pi\Bigr)n+\frac14\ln n
+-\frac38-\frac34\ln 2\pi+\frac12\ln 2+O(1/n).
+\]
+Moreover $\ln B(n)-\ln F(n)=\frac n8\ln^2n+O(n\ln n)\to\infty$.
+\end{theorem}
+
+\paragraph{Conjectured here.}
+\begin{conjecture}\label{conj:main}
+$H(K_n)=(\kappa+o(1))\,F(n)$ for a constant $\kappa>0$; numerically $\kappa=0.50\pm0.01$.
+In particular
+\[
+\ln H(K_n)=\frac{n^2}{2}(\ln n-2)-\frac34n\ln n+\Bigl(\frac32+\frac34\ln2\pi\Bigr)n+\frac14\ln n+O(1).
+\]
+\end{conjecture}
+The first term is the conjectured sharp form of \eqref{eq:gls} (stated as a target in
+\cite{FLS}); the remaining terms are new. Evidence is in Section~\ref{sec:num}.
+
+\section{Two exact identities}
+
+\begin{lemma}[fixing one cycle]\label{lem:fix}
+Let $C$ be a Hamiltonian cycle of $K_n$ and $N_n$ the number of Hamiltonian decompositions of
+$K_n-E(C)$. Then $H(K_n)=(n-2)!\,N_n$.
+\end{lemma}
+\begin{proof}
+Count pairs $(C',\mathcal D)$ with $C'\in\mathcal D$. Each decomposition has $m$ cycles, giving
+$mH(K_n)$. By symmetry each of the $(n-1)!/2$ Hamiltonian cycles lies in $N_n$ decompositions,
+giving $\frac{(n-1)!}{2}N_n$. Divide by $m=(n-1)/2$.
+\end{proof}
+
+\begin{lemma}[packing ratios]\label{lem:ratio}
+Let $D_k$ be the number of ordered $k$-tuples of pairwise edge-disjoint Hamiltonian cycles of
+$K_n$. Then
+\[
+H(K_n)=\frac{1}{m!}\prod_{k=1}^{m}\frac{D_k}{D_{k-1}},\qquad
+\frac{D_k}{D_{k-1}}=\E\,\hc\bigl(K_n-C_1-\dots-C_{k-1}\bigr),
+\]
+with $(C_1,\dots,C_{k-1})$ uniform among ordered $(k-1)$-tuples of edge-disjoint Hamiltonian cycles.
+\end{lemma}
+\begin{proof}
+$m$ edge-disjoint Hamiltonian cycles use $mn=\binom n2$ edges, so $D_m=m!\,H(K_n)$. Every $k$-tuple
+extends exactly one $(k-1)$-tuple by a Hamiltonian cycle of its complement.
+\end{proof}
+
+The leftover graph in step $k$ is $d$-regular with $d=n+1-2k$. Lemma~\ref{lem:ratio} turns the
+problem into: \emph{how many Hamiltonian cycles does a typical leftover have?}
+
+\section{Proof of Theorem~\ref{thm:upper}}
+
+Let $G$ be $r$-regular with adjacency matrix $A$. A Hamiltonian cycle gives two cyclic
+permutations $\sigma$ with $A_{i\sigma(i)}=1$ for all $i$, so by Br\'egman's theorem
+\[
+\hc(G)\le\tfrac12\operatorname{per}A\le\tfrac12 (r!)^{n/r}.
+\]
+Apply this to each factor in Lemma~\ref{lem:ratio} (degrees $r=2k$, $k=m,\dots,1$) to get
+$H(K_n)\le B(n)$.
+
+For the expansion, $\ln r!=r\ln r-r+\tfrac12\ln(2\pi r)+O(1/r)$ gives
+\[
+\frac nr\ln r!=n\ln r-n+\frac n{2r}\ln(2\pi r)+O(n/r^2).
+\]
+Sum over $r=2k$, $1\le k\le m$:
+\begin{align*}
+n\sum_k\ln(2k)-nm&=n\ln(2^mm!)-nm=nm\ln N-2nm+\tfrac n2\ln n+O(n),\\
+\sum_k\frac{n}{4k}\ln(4\pi k)&=\frac n8\ln^2m+\frac n4\ln(4\pi)\ln m+O(n),\\
+-\ln m!-m\ln2&=-\tfrac n2\ln n+O(n),
+\end{align*}
+using $\sum_{k\le m}\frac{\ln k}{k}=\tfrac12\ln^2m+O(1)$. Now $nm=\frac{n^2}{2}-\frac n2$,
+$\ln N=\ln n+O(1/n)$ and $\ln m=\ln n-\ln 2+O(1/n)$, so
+\[
+\ln B=\frac{n^2}2\ln n-n^2-\frac n2\ln n+\frac n8\ln^2n-\frac{\ln 2}{4}n\ln n+\frac{\ln4\pi}{4}n\ln n+O(n),
+\]
+which is the claim since $-\tfrac12-\tfrac{\ln2}4+\tfrac{\ln 4\pi}4=\tfrac{\ln2\pi}4-\tfrac12$.
+Numerically the $O(n)$ term is $\approx1.575\,n$. \qed
+
+\begin{remark}
+The loss in this argument is clear: Br\'egman's bound $(r!)^{n/r}$ counts all permutations
+supported on the graph (unions of cycles), not Hamiltonian cycles, and it exceeds the
+typical count by $e^{\Theta(n\ln r/r)}$ per step. Summed over $r$ this is the
+$\tfrac n8\ln^2n$ excess.
+\end{remark}
+
+\section{The candidate formula}
+
+\subsection{Heuristic}
+Replace each leftover in Lemma~\ref{lem:ratio} by a uniform random $d$-regular graph on $n$
+vertices. Its expected number of Hamiltonian cycles is known in two regimes:
+\begin{itemize}
+\item fixed $d\ge3$ (Robinson--Wormald, Janson \cite{RW,Janson}):
+$\ \sim e\sqrt{\pi/2n}\;G(d)^n$;
+\item $d=\lambda(n-1)$, $\lambda$ fixed (McKay \cite{McKay}): $\ \sim\frac{(n-1)!}{2}\lambda^n$.
+\end{itemize}
+The function $h(n,d)$ of Theorem~\ref{thm:F} agrees with both:
+
+\begin{lemma}\label{lem:h}
+For fixed $d\ge3$, $h(n,d)=e\sqrt{\pi/2n}\,G(d)^n(1+O(1/n))$. For $d=\lambda(n-1)$,
+$h(n,d)=\frac{(n-1)!}{2}\lambda^n(1+O(1/n))$; in particular $h(n,n-1)=\hc(K_n)(1+O(1/n))$.
+\end{lemma}
+\begin{proof}
+$\frac{(n-1)!}{2}\bigl(\frac{e}{n-1}\bigr)^n=e\sqrt{\pi/2n}\,(1+O(1/n))$ by Stirling. For the second
+part,
+$\ln\frac{eG(d)}{d}=1+\ln\bigl(1-\tfrac1d\bigr)+\tfrac{d-2}{2}\ln\bigl(1-\tfrac2d\bigr)=\tfrac{1}{6d^2}+O(d^{-3})$,
+so $\bigl(\frac{eG(d)}{n-1}\bigr)^n=\lambda^n\exp\bigl(O(n/d^2)\bigr)$.
+\end{proof}
+
+So the heuristic prediction is $H(K_n)\approx\frac{1}{m!}\prod_{k=1}^mh(n,2k)$.
+
+\subsection{Proof of Theorem~\ref{thm:F}}
+The product of the $G$'s telescopes:
+\[
+\prod_{k=1}^mG(2k)=\prod_{k=1}^m(2k-1)\cdot\prod_{k=1}^m\frac{(k-1)^{k-1}}{k^{k-1}}
+=(2m-1)!!\,\frac{(m-1)!}{m^{m-1}}=\frac{(2m)!}{2^mm!}\cdot\frac{m!}{m^m}=\frac{N!}{N^m}.
+\]
+Hence
+\[
+\frac1{m!}\prod_{k=1}^mh(n,2k)=\frac{1}{m!}\Bigl(\frac{N!\,e^n}{2N^n}\Bigr)^m\Bigl(\frac{N!}{N^m}\Bigr)^n
+=\frac{(N!)^{m+n}e^{mn}}{2^mm!\,N^{2mn}}=F(n),
+\]
+since $m+n=\frac{3n-1}2$, $2mn=n(n-1)$ and $2^mm!=(n-1)!!$. Stirling's formula gives
+\[
+\ln F=\frac{N^2}{2}\ln N-N^2+\frac N4\ln N+\frac{3\ln2\pi}{4}N+\frac12\ln2+\frac18+O(1/N),
+\]
+and substituting $N=n-1$ yields the expansion in $n$. The comparison with $B(n)$ follows from
+Theorem~\ref{thm:upper}. \qed
+
+\begin{remark}[where $-\tfrac34n\ln n$ comes from]
+$-1$ from the exponent being $\frac{n(n-1)}2$ rather than $\frac{n^2}{2}$; $+\frac14$ from the
+$\sqrt{2\pi n}$ in $(n-1)!$ over $m$ steps; $-\frac12$ from $1/m!$; $+\frac12$ from the
+$\sqrt{2\pi n}$ in $\prod_dG(d)^n$. None of these depends on fine structure of the
+leftovers, which is why we trust this term most.
+\end{remark}
+
+\section{Numerical evidence}\label{sec:num}
+
+\paragraph{Exact values.} With Lemma~\ref{lem:fix} we enumerate decompositions of $K_n-E(C)$ by
+depth-first search. This reproduces \cite{OEIS}:
+\[
+H(K_5)=6,\quad H(K_7)=960,\quad H(K_9)=40\,037\,760,\quad H(K_{11})=905\,697\,107\,804\,160 .
+\]
+
+\paragraph{Monte Carlo.} For larger $n$ we use Knuth's sequential estimator on the tree of
+Lemma~\ref{lem:ratio}: count the Hamiltonian cycles of the current leftover exactly (subset
+dynamic programming, $O(2^nn^2)$), pick one uniformly, remove it, repeat; the product of the
+counts is an unbiased estimator of the number of ordered decompositions. The last two cycles
+are counted exactly.
+
+\begin{center}\begin{tabular}{rrlrrr}\toprule
+$n$ & $\ln H(K_n)$ & source (rel.\ s.e.) & $\ln B-\ln H$ & $\ln(H/F)$ & $H/F$\\\midrule
+5 & 1.7918 & exact & 1.834 & $-0.6493$ & 0.5224\\
+7 & 6.8669 & exact & 4.925 & $-0.8005$ & 0.4491\\
+9 & 17.5053 & exact & 8.613 & $-0.6841$ & 0.5046\\
+11 & 34.4397 & exact & 13.117 & $-0.6933$ & 0.4999\\
+13 & 58.6823 & MC (0.15\%) & 18.190 & $-0.6912$ & 0.5010\\
+15 & 90.9418 & MC (0.16\%) & 23.760 & $-0.6859$ & 0.5037\\
+17 & 131.8151 & MC (0.17\%) & 29.781 & $-0.6875$ & 0.5028\\
+19 & 181.8378 & MC (0.18\%) & 36.196 & $-0.6873$ & 0.5029\\
+21 & 241.4723 & MC (0.28\%) & 42.973 & $-0.6884$ & 0.5024\\
+23 & 311.1392 & MC (0.57\%) & 50.079 & $-0.6865$ & 0.5033\\
+\bottomrule\end{tabular}\end{center}
+
+
+\paragraph{Reading the table.}
+\begin{itemize}
+\item $H/F$ is flat at about $0.50$ from $n=9$ on, while $H$ itself grows by about 127
+orders of magnitude.
+\item The rigorous bound $B(n)$ is too large by a factor that grows like
+$e^{\frac n8\ln^2n}$.
+\item The slopes $\tfrac12\bigl(R(n+2)-R(n)\bigr)$ of
+$R(n)=\ln H-\frac{n^2}2(\ln n-2)+\frac34n\ln n$ are $2.90$ for $n\ge 9$, matching
+$\frac32+\frac34\ln2\pi+\frac1{4n}$.
+\item Per step, the mean of $\ln\hc$ of the leftover is within $0.02$ of $\ln h(n,d)$ for all
+$d\ge6$; the last two steps together are off by a stable $-0.64$. This is where $\kappa$ comes
+from.
+\end{itemize}
+
+\section{Further results}\label{sec:further}
+
+Four results obtained after the first version of this note. Full proofs are in the files named;
+they have been checked internally but not by an outside reader.
+
+\begin{theorem}[upper bound, \texttt{lemmas/upper\_bound.md}]\label{thm:upper2}
+There is an absolute constant $c\le 7.3$ such that for all odd $n$
+\[\ln H(K_n)\le\frac{n^2}{2}(\ln n-2)+c\,n\ln n+O(n).\]
+\end{theorem}
+\noindent\emph{Idea.} In Radhakrishnan's entropy proof of Br\'egman's bound the next image
+$\sigma(u)$ is guessed uniformly among the available neighbours. Guess instead $w$ with probability
+proportional to $1/M_w$, where $M_w$ is the number of unrevealed vertices adjacent to $w$. For a
+$d$-regular graph this gives Br\'egman's exponent minus a defect that cancels the excess
+$\frac{n}{2d}\ln d$, up to a term proportional to the number of $4$-cycles through an arc of
+$\sigma$. The leftover of a decomposition is a union of colour classes, and colours are
+exchangeable, so the expected number of such $4$-cycles is at most $d^3+O(d^2+nd)$ for every
+decomposition. Summing over the degrees removes the term $\frac n8\ln^2 n$.
+
+\begin{theorem}[lower bound, \texttt{lemmas/lower\_bound.md}]\label{thm:lower}
+For every odd $n\ge e^{11}$,
+\[H(K_n)\ge\Big(\frac{n}{e^{4.5}\ln n}\Big)^{n^2/2}.\]
+Moreover $H(K_n)\ge((1-o(1))n/e^2)^{n^2/2}$ holds if and only if the same bound holds for the
+number of $2$-factorizations of $K_n$ all of whose cycles have length at least $L(n)$, for some
+$L(n)$ with $L(n)/\ln^2n\to\infty$.
+\end{theorem}
+\noindent\emph{Idea.} Split $qk$ vertices into $q\approx 2\ln n$ layers of size $k$, put an
+arbitrary Latin square between each pair of layers, and combine the matchings along Hamiltonian
+paths of $K_q$ into linear forests. Hilton's embedding theorem extends every such edge-colouring
+to a Hamiltonian decomposition of $K_n$, and the van der Waerden bound counts the Latin squares.
+
+\begin{theorem}[sharp lower bound, \texttt{lemmas/sharp\_lower\_bound.md}]\label{thm:sharp}
+For all sufficiently large odd $n$,
+\[\ln H(K_n)\ge\frac{n^2}{2}(\ln n-2)-O\big(n^{2-1/14}\ln n\big),\]
+and therefore, with the upper bound, $H(K_n)=\big((1+o(1))\,n/e^2\big)^{n^2/2}$.
+\end{theorem}
+\noindent This lower bound was open; it is the target stated in \cite{FLS}. \emph{Idea.} (1) Peel
+permutation factors from a regular tournament on $n'$ vertices, $n'$ slightly below $n$. The van
+der Waerden bound gives $\ge d^{n'}n'!/n'^{n'}$ factors at degree $d$, and a short Br\'egman
+argument shows that for $d\ge e^4n'^2/s^2$ at least half of them have fewer than $s$ cycles, in
+\emph{every} $d$-regular digraph. So the peeling runs down to degree $d_0\approx n^{5/7}$ and
+loses only $e^{o(n^2)}$. (2) Choose a small set $T$ meeting all long cycles and containing the
+vertices on many short ones. (3) Add $x\approx n^{13/14}$ new colour classes, a random copy of
+Walecki cycles with holes: they break every remaining cycle and absorb the arbitrary sparse
+leftover as matchings on their isolated vertices. All classes are then linear forests with few
+components. (4) Hilton's theorem extends the colouring to a Hamiltonian decomposition of $K_n$
+with $n=n'+2(x-d_0)$; the map has fibres of size $e^{o(n^2)}$. No pseudorandomness and no
+Hamilton-decomposition theorem for sparse graphs is needed. A second proof
+(\texttt{lemmas/sharp\_lower\_bound\_alt.md}) works in $K_n$ directly: decompositions of regular
+tournaments with many short cycles are rare by a Br\'egman count, and the few short cycles are
+destroyed by recolouring single edges using the slack in Hilton's condition. Both proofs use
+Hilton's theorem as quoted in the survey of Bahmanian and Rodger (arXiv:1710.03844, Theorem 2.2).
+
+\begin{theorem}[the constant, \texttt{research/constant.md}]\label{thm:const}
+Let $\rho_{m-1}$ be the ratio of the number of ordered $(m-1)$-tuples of edge-disjoint Hamiltonian
+cycles to $\prod_{d\ge4}h(n,d)$, and let $\Theta_1$ be the probability that the leftover $2$-factor
+of a uniform such tuple is a Hamiltonian cycle, divided by the same probability for a uniform
+$2$-regular graph. Then
+\[\frac{H(K_n)}{F(n)}=\rho_{m-1}\,\Theta_1\,\frac{e^{-1/4}}{\sqrt2}\,(1+o(1)).\]
+\end{theorem}
+\noindent The factor $e^{-1/4}/\sqrt2$ is the constant in the McKay--Wormald formula for the number
+of regular graphs. Heuristically $\Theta_1\to1$ and every step of degree $d\ge4$ loses a factor
+$e^{-1/(6n)}$ (this is exact at the first step), which gives the refined conjecture
+\[\kappa=\frac{e^{-1/3}}{\sqrt2}=0.5067\ldots\]
+in place of $\kappa=\frac12$. With one fitted $1/n$ correction this matches $H/F$ to within
+$0.002$ for $11\le n\le23$; the totals alone do not separate it from $\frac12$.
+
+\section{What is open, and how one might prove it}
+
+\begin{enumerate}
+\item \emph{Lower bound with base $n/e^2$.} \emph{Now done}: Theorem~\ref{thm:sharp}; what is
+open is its error term. The analogous statement for
+1-factorizations is a theorem \cite{FJS}; its proof (random partition into sparse pieces,
+nibble, absorption) is the natural template.
+\item \emph{Upper bound without $\frac n8\ln^2n$.} Br\'egman is applied to a relaxation
+(permutations instead of cycles). An entropy argument revealing the cycles edge by edge, as in
+Linial--Luria \cite{LL}, should give $\ln H\le\frac{n^2}{2}(\ln n-2)+O(n\ln n)$.
+\emph{Now done}: Theorem~\ref{thm:upper2}. The coefficient of $n\ln n$ remains open.
+\item \emph{Conjecture~\ref{conj:main}.} Needs the expected number of Hamiltonian cycles in
+random $d$-regular graphs uniformly in $d$, and a comparison between leftovers of random
+packings and random regular graphs that is accurate to $1+O(1/n)$ per step. Present methods
+lose $e^{o(n^2)}$.
+\item \emph{The constant.} Is $\kappa=e^{-1/3}/\sqrt2$? See Theorem~\ref{thm:const} and the two hypotheses after it.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{GLS} R. Glebov, Z. Luria, B. Sudakov, \emph{The number of Hamiltonian decompositions of
+regular graphs}, Israel J. Math. 222 (2017); arXiv:1512.07655.
+\bibitem{FLS} A. Ferber, E. Long, B. Sudakov, \emph{Counting Hamilton decompositions of oriented
+graphs}, arXiv:1609.09550.
+\bibitem{FJS} A. Ferber, V. Jain, B. Sudakov, \emph{Number of 1-factorizations of regular
+high-degree graphs}, arXiv:1803.10360.
+\bibitem{OEIS} OEIS, sequence A175554, \url{https://oeis.org/A175554}.
+\bibitem{RW} R. W. Robinson, N. C. Wormald, \emph{Almost all regular graphs are Hamiltonian},
+Random Structures Algorithms 5 (1994).
+\bibitem{Janson} S. Janson, \emph{Random regular graphs: asymptotic distributions and contiguity},
+Combin. Probab. Comput. 4 (1995).
+\bibitem{McKay} B. D. McKay, \emph{Subgraphs of dense random graphs with specified degrees},
+Combin. Probab. Comput. 20 (2011).
+\bibitem{LL} N. Linial, Z. Luria, \emph{An upper bound on the number of Steiner triple systems},
+Random Structures Algorithms 43 (2013).
+\end{thebibliography}
+\end{document}

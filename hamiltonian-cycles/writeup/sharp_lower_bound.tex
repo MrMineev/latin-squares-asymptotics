@@ -1,0 +1,413 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\E}{\mathbb{E}}
+\title{The number of Hamiltonian decompositions of $K_n$ is $\big((1+o(1))\,n/e^2\big)^{n^2/2}$}
+\author{Daniel Alex Mineev}
+\date{November 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For odd $n$ let $H(K_n)$ be the number of partitions of the edge set of the labelled complete
+graph $K_n$ into Hamiltonian cycles. Glebov, Luria and Sudakov proved
+$H(K_n)=n^{(1+o(1))n^2/2}$ and $H(K_n)\le((1+o(1))n/e^2)^{n^2/2}$; whether the upper bound is
+sharp was left open. We prove the matching lower bound:
+$\ln H(K_n)\ge\frac{n^2}{2}(\ln n-2)-O(n^{2-1/14}\ln n)$. The proof combines the van der Waerden
+and Br\'egman permanent bounds with Hilton's theorem on embedding edge-coloured complete graphs
+into Hamiltonian decompositions. It uses no pseudorandomness and no Hamilton-decomposition
+theorem for sparse graphs.
+
+\medskip\noindent\textbf{Authorship.} The proofs in this paper were produced by Devin, an AI system built by Cognition AI, directed by the author. The author did not verify the written proofs line by line.
+
+\medskip\noindent\textbf{Status: unverified claim.} This proof has not been formalized, checked
+by a second reader or refereed. It relies on Hilton's theorem in the form stated in the
+survey of Bahmanian and Rodger \cite{BR}; Hilton's original paper \cite{Hilton} was not consulted.
+\end{abstract}
+
+\section{The problem}
+
+Throughout, $\ln$ is the natural logarithm and graphs are labelled. A \emph{Hamiltonian
+decomposition} of a graph is a partition of its edge set into Hamiltonian cycles. $K_N$ has one
+if and only if $N$ is odd (Walecki), and then it consists of $(N-1)/2$ cycles. Let $H(K_N)$ be
+the number of Hamiltonian decompositions of $K_N$ (unordered sets of cycles); the known exact
+values are $H(K_3),\dots,H(K_{11})=1,\,6,\,960,\,40037760,\,905697107804160$.
+
+\paragraph{What was known.} Glebov, Luria and Sudakov \cite{GLS} proved that for every
+$r$-regular graph $\Gamma$ on $n$ vertices with $r=cn$ even, $c>1/2$ fixed,
+$H(\Gamma)=r^{(1+o(1))nr/2}$; in particular
+\[H(K_n)=n^{(1+o(1))n^2/2}.\]
+Their upper bound is more precise: by Br\'egman's theorem,
+$H(K_n)\le\big((1+o(1))\,n/e^2\big)^{n^2/2}$ \cite[Proposition 1.1]{GLS}. Their lower bound uses
+the Hamilton decomposition theorem of K\"uhn and Osthus for robust expanders, which needs linear
+degree, and this costs a factor $n^{o(n^2)}$; they remark that a sharp lower bound by their
+method would need a sparse analogue of that theorem. For oriented graphs, Ferber, Long and
+Sudakov \cite{FLS} obtained the same coarse count. For $1$-factorizations the sharp analogue,
+$((1+o(1))d/e^2)^{nd/2}$ for $d$-regular graphs with $d\ge n/2+\varepsilon n$, was proved by
+Ferber, Jain and Sudakov \cite{FJS}.
+
+\paragraph{The open problem.} Is $H(K_n)\ge\big((1-o(1))\,n/e^2\big)^{n^2/2}$? Equivalently, is
+\[\ln H(K_n)=\frac{n^2}{2}(\ln n-2)+o(n^2)\,?\]
+The question is posed in the concluding remarks of \cite{GLS}: ``A substantial gap remains between
+the upper bound of Proposition 1.1 and the main result that we prove. We tend to believe that the
+upper bound of the proposition is close to the truth, i.e., $H(\Gamma)=\big((1+o(1))\frac{r}{e^2}\big)^{rn/2}$
+for an $n$-vertex $r$-regular graph $\Gamma$ with $r=cn$, $c>1/2$. To prove such an estimate using
+our methods, one needs a Hamiltonian decomposition result for a sparse analogue of robust
+expanders.'' The oriented analogue is stated as a belief in \cite{FLS}, and \cite{FJS} records that
+for these problems only lower bounds of the form $n^{(1-o(1))dn/2}$ were known. We found no paper
+answering the question: none of the papers citing \cite{GLS} or \cite{FLS} that are listed by
+Semantic Scholar, and no arXiv paper matching searches for counting Hamiltonian decompositions,
+proves such a bound (November 2026). Theorem~\ref{thm:main} answers it for $\Gamma=K_n$ only.
+
+\section{The result}
+
+\begin{theorem}\label{thm:main}
+There is an absolute constant $C$ such that for every sufficiently large odd $N$
+\[\ln H(K_N)\ \ge\ \frac{N^2}{2}(\ln N-2)-C\,N^{2-1/14}\ln N .\]
+\end{theorem}
+
+\begin{corollary}\label{cor:main}
+$H(K_N)=\big((1+o(1))\,N/e^2\big)^{N^2/2}$ as $N\to\infty$ through odd integers. More precisely
+\[\frac{N^2}{2}(\ln N-2)-O\big(N^{2-1/14}\ln N\big)\ \le\ \ln H(K_N)\ \le\ \frac{N^2}{2}(\ln N-2)+O(N\ln^2N).\]
+\end{corollary}
+\begin{proof}
+The lower bound is Theorem~\ref{thm:main}. For the upper bound \cite{GLS}: choosing the cycles
+one at a time, a cycle in a $d$-regular graph on $N$ vertices is one of at most
+$\frac12(d!)^{N/d}$ permutation factors (Br\'egman, Theorem~\ref{thm:bregman}; each cycle gives two
+permutations), so with $M=(N-1)/2$,
+$H(K_N)\le\frac1{M!}\prod_{k=1}^{M}\frac12\big((2k)!\big)^{N/(2k)}$, whose logarithm is
+$\frac{N^2}{2}(\ln N-2)+\frac N8\ln^2N+O(N\ln N)$ by Stirling's formula.
+\end{proof}
+
+The exponent $1/14$ is not optimised. (The accompanying notes also contain an upper bound with
+error $O(N\ln N)$ and a second proof of Theorem~\ref{thm:main} with error
+$O(N^{19/10}\ln^{8/5}N)$; they are not needed here.)
+
+\paragraph{Idea of the proof.} Orient: a decomposition of a regular tournament into
+permutations is a $2$-factorization of the complete graph with oriented cycles, and such
+decompositions can be counted sharply by the van der Waerden bound, which never gets stuck.
+The difficulty is that the $2$-factors are not Hamiltonian cycles. Hilton's theorem says that an
+edge-colouring of a complete graph $K_R$ extends to a Hamiltonian decomposition of a larger
+complete graph as soon as every colour class is a linear forest with few components. So it is
+enough to turn most of the decompositions above, restricted to a large vertex subset $R$, into such
+colourings, changing few edges. Three observations make this possible.
+(i) A short Br\'egman argument shows that in \emph{any} $d$-regular digraph at least half of
+the permutation factors have fewer than $s$ cycles, provided $d\ge e^4n^2/s^2$
+(Lemma~\ref{lem:few}); so we may peel factors with few cycles down to a small degree $d_0$.
+(ii) The number of colours in Hilton's theorem is rigid, but the order of the target graph is not:
+adding $x$ new colours changes the order by $2(x-d_0)$, which is free at the scale $e^{o(N^2)}$.
+(iii) The new colour classes can be chosen with many isolated vertices, and then they absorb an
+\emph{arbitrary} sparse leftover, together with one edge from every remaining cycle, as matchings
+(Lemma~\ref{lem:completion}). Hence nothing needs to be known about the leftover graph.
+
+\section{Tools}
+
+\begin{theorem}[Hilton \cite{Hilton}, as stated in {\cite[Theorem 2.2]{BR}}]\label{thm:hilton}
+Let $r,s\ge1$ with $r+s$ odd and let $K=(r+s-1)/2$. Suppose every edge of $K_r$ is coloured with
+one of $K$ colours. There is a Hamiltonian decomposition $(C_1,\dots,C_K)$ of $K_{r+s}\supseteq K_r$
+in which every edge of colour $j$ lies in $C_j$ if and only if every colour class, viewed as a
+spanning subgraph of $K_r$, is a vertex-disjoint union of at most $s$ paths, isolated vertices
+counting as paths.
+\end{theorem}
+A spanning subgraph all of whose components are paths (or single vertices) is called a
+\emph{linear forest}; on $r$ vertices with $c$ components it has $r-c$ edges. Bahmanian and
+Rodger remark that Theorem~\ref{thm:hilton} ``is essentially proved in \cite{Hilton}, but the
+result is stated in less general terms'', and they give a proof by amalgamation.
+
+\begin{theorem}[Egorychev; Falikman]\label{thm:vdw}
+If $A$ is an $n\times n$ non-negative matrix with all row and column sums equal to $d$, then
+$\per A\ge d^n\,n!/n^n$.
+\end{theorem}
+\begin{theorem}[Br\'egman]\label{thm:bregman}
+If $A$ is a square $0/1$ matrix with row sums $r_1,\dots,r_p\ge1$, then
+$\per A\le\prod_i(r_i!)^{1/r_i}$.
+\end{theorem}
+\begin{theorem}[Walecki]\label{thm:walecki}
+For odd $r\ge3$, $K_r$ has a Hamiltonian decomposition.
+\end{theorem}
+\begin{theorem}[McKay \cite{McKay}]\label{thm:mckay}
+The number $RT(n)$ of labelled regular tournaments on $n$ vertices, $n$ odd, satisfies
+$RT(n)=\big(\frac{2^{n+1}}{\pi n}\big)^{(n-1)/2}n^{1/2}e^{-1/2}(1+o(1))$. In particular
+$\ln RT(n)\ge\frac{n^2}{2}\ln2-n\ln n$ for large $n$.
+\end{theorem}
+We also use the Chernoff bound $\Pr[\mathrm{Bin}(x,q)\le xq/2]\le e^{-xq/8}$ and the
+Azuma--Hoeffding inequality: if $X_0,\dots,X_r$ is a martingale with $|X_i-X_{i-1}|\le c$, then
+$\Pr[X_r\ge X_0+\delta]\le\exp(-\delta^2/(2rc^2))$.
+
+\section{Permutation factors with few cycles}
+
+A \emph{factor} of a digraph $D$ on $V$ is a permutation $\sigma$ of $V$ with
+$(v,\sigma(v))\in D$ for all $v$. Factors correspond to the non-zero terms of the permanent of the
+adjacency matrix.
+
+\begin{lemma}\label{lem:few}
+Let $D$ be a loopless digraph on $n\ge8$ vertices with all in- and out-degrees equal to $d$, and
+let $2\le s\le n/\ln n$. If $d\ge e^4n^2/s^2$, then at least half of the factors of $D$ have fewer
+than $s$ cycles. Hence $D$ has at least $\frac12d^n\,n!/n^n$ factors with fewer than $s$ cycles.
+\end{lemma}
+\begin{proof}
+Let $A$ be the adjacency matrix. By Theorem~\ref{thm:vdw}, $D$ has
+$\per A\ge d^nn!/n^n\ge(d/e)^n$ factors. Let $\sigma$ be a factor with at least $s$ cycles. Choose
+$s$ of its cycles and one vertex on each; let $X$ be the set of these vertices and
+$P=\sigma^{-1}(X)$, so $|X|=|P|=s$. Then $\sigma'=\sigma|_{V\setminus P}$ is a bijection
+$V\setminus P\to V\setminus X$ along arcs of $D$.
+
+We claim that $(X,P,\sigma')$ determines $\sigma$. Let $x\in X$ and $p=\sigma^{-1}(x)$. If
+$p'\in P$ lies on the cycle of $x$, then $\sigma(p')\in X$ lies on that cycle, so $\sigma(p')=x$
+and $p'=p$. Also $x\notin P$, since otherwise $\sigma(x)=x$, a loop. Hence, starting from $x$ and
+iterating $\sigma'$, the first vertex at which $\sigma'$ is undefined is $p$. This recovers
+$\sigma(p)=x$ for every $p\in P$.
+
+So the number of factors with at least $s$ cycles is at most
+\[\sum_{X,P}\per A[V\setminus P,\,V\setminus X]\ \le\ \binom ns^2(d!)^{(n-s)/d}\]
+by Theorem~\ref{thm:bregman}, because the rows of the submatrix have sums at most $d$ and
+$r\mapsto(r!)^{1/r}$ is non-decreasing (a zero row gives permanent $0$). Using
+$\binom ns\le(en/s)^s$, $d!\le e\sqrt d\,(d/e)^d$ and $\per A\ge(d/e)^n$, the proportion of factors
+with at least $s$ cycles is at most
+\[\Big(\frac{en}{s}\Big)^{2s}\Big(\frac de\Big)^{-s}\big(e\sqrt d\big)^{n/d}
+=\Big(\frac{e^3n^2}{s^2d}\Big)^{s}\exp\Big(\frac nd\Big(1+\frac12\ln d\Big)\Big)
+\le e^{-s}\exp\Big(\frac{s^2\ln n}{e^4n}\Big)\le e^{-s/2}\le\frac12 .\]
+Here we used $d\ge e^4n^2/s^2$, $1+\frac12\ln d\le\ln n$ (as $d\le n$ and $\ln n\ge2$),
+$s\le n/\ln n$ and $s\ge2$.
+\end{proof}
+
+\paragraph{The sequences we count.} Fix an odd $n=2m+1$ and integers $s,d_0$ with
+$2\le s\le n/\ln n$ and $e^4n^2/s^2\le d_0\le m-1$; put $k=m-d_0$. Let $\mathcal S$ be the set of
+tuples $(\mathcal T,\sigma_1,\dots,\sigma_k)$ where $\mathcal T$ is a regular tournament on a fixed
+$n$-set $V$ and $\sigma_1,\dots,\sigma_k$ are pairwise arc-disjoint factors of $\mathcal T$, each
+with fewer than $s$ cycles. After $i$ factors are removed the digraph is $(m-i)$-regular, so
+Lemma~\ref{lem:few} applies at every step and
+\begin{equation}\label{eq:S}
+|\mathcal S|\ \ge\ RT(n)\prod_{d=d_0+1}^{m}\frac12\,d^n\,\frac{n!}{n^n}.
+\end{equation}
+For such a tuple, the underlying graph $F_j$ of $\sigma_j$ is a $2$-factor of $K_n$ (its cycles
+have length at least $3$ because $\mathcal T$ has no loops or $2$-cycles), the $F_j$ are
+edge-disjoint, each has fewer than $s$ cycles, and $J=K_n-\bigcup_jF_j$ is $2d_0$-regular.
+
+\section{The set $T$}
+
+\begin{lemma}\label{lem:T}
+Let $F_1,\dots,F_k$, $k\le m$, be $2$-factors of $K_n$, $n=2m+1$, each with at most $s$ cycles, and
+let $t_1$ be even, $2\le t_1\le n$. Put $\ell_0=\lceil4n\ln n/t_1\rceil$ and
+$\lambda=\lceil2ms\ell_0/t_1\rceil$. Then there is $T\subseteq V$ with $|T|=t_1$ such that every
+vertex $v\notin T$ lies on at most $\lambda$ of the cycles of $F_1,\dots,F_k$ that are disjoint
+from $T$.
+\end{lemma}
+\begin{proof}
+Call a cycle \emph{short} if it has fewer than $\ell_0$ vertices. Let $Q$ be the set of vertices
+lying on more than $\lambda$ short cycles. The number of pairs (vertex, short cycle through it)
+is less than $ks\ell_0$, so $|Q|<ks\ell_0/\lambda\le t_1/2$. Let $T_2$ be a uniformly random
+$(t_1/2)$-subset of $V$. A fixed cycle with $\ell\ge\ell_0$ vertices is disjoint from $T_2$ with
+probability at most $(1-\ell/n)^{t_1/2}\le e^{-t_1\ell_0/(2n)}\le n^{-2}$, and there are at most
+$kn/\ell_0<n^2$ such cycles; so some $T_2$ meets all of them. Take $T\supseteq Q\cup T_2$ with
+$|T|=t_1$. A cycle disjoint from $T$ is short, and a vertex outside $Q$ lies on at most $\lambda$
+short cycles.
+\end{proof}
+
+\section{The completion lemma}
+
+\begin{lemma}[concentration for random bijections]\label{lem:conc}
+Let $\pi$ be a uniformly random bijection $[r]\to R$, $|R|=r$, and let $h$ be a real function of
+$\pi$ such that $|h(\pi)-h(\tau\circ\pi)|\le c$ for every transposition $\tau$ of $R$. Then
+$\Pr[h\ge\E h+\delta]\le\exp(-\delta^2/(2rc^2))$.
+\end{lemma}
+\begin{proof}
+Let $X_i=\E[h\mid\pi(1),\dots,\pi(i)]$. Given $\pi(1),\dots,\pi(i-1)$ and two possible values
+$a,b$ of $\pi(i)$, the map $\pi\mapsto(a\,b)\circ\pi$ is a bijection between the bijections with
+$\pi(i)=a$ and those with $\pi(i)=b$ and the same prefix, and it changes $h$ by at most $c$. So
+the conditional expectations for different values of $\pi(i)$ differ by at most $c$, whence
+$|X_i-X_{i-1}|\le c$. Apply the Azuma--Hoeffding inequality.
+\end{proof}
+
+\begin{lemma}[completion]\label{lem:completion}
+Let $r$ be odd, $R$ a set of $r$ vertices, and $k,x,d_0,t_1,s,\lambda,\iota$ non-negative
+integers. Suppose $G_1,\dots,G_k$ are edge-disjoint spanning subgraphs of $K_R$ such that
+\begin{itemize}
+\item[(a)] each $G_j$ is a vertex-disjoint union of at most $t_1$ paths (single vertices
+allowed) and at most $s$ cycles;
+\item[(b)] every vertex lies on at most $\lambda$ cycles of $G_1,\dots,G_k$ in total;
+\item[(c)] $J_R:=K_R-\bigcup_jG_j$ has maximum degree at most $2d_0$;
+\end{itemize}
+and that, with $q=\iota(\iota-1)/(r(r-1))$,
+\begin{itemize}
+\item[(H1)] $k<r$, $\ d_0\le x\le(r-1)/2$, $\ 1\le\iota\le r-2$, $\ 2\iota\le t_1+2x-2d_0$;
+\item[(H2)] $2x\iota/(r-1)\ge2d_0+s+6\sqrt{r\ln r}$;
+\item[(H3)] $xq\ge16\ln r$ and $xq/2\ge2(2d_0+\lambda)$.
+\end{itemize}
+Then $E(K_R)$ has a colouring $\chi$ with colours $1,\dots,k+x$ in which every colour class is a
+linear forest with at most $s_H:=t_1+2x-2d_0$ components, and $\chi^{-1}(j)\subseteq E(G_j)$ for
+$j\le k$.
+\end{lemma}
+\begin{proof}
+\emph{Template.} By Theorem~\ref{thm:walecki} fix edge-disjoint Hamiltonian cycles
+$C_1,\dots,C_x$ of the complete graph on $[r]$. Choose independent uniformly random
+$\iota$-subsets $I_1,\dots,I_x$ of $[r]$. A fixed pair $\{a,b\}$ lies in $I_i$ with probability
+$q$, so the number of $i$ with $\{a,b\}\subseteq I_i$ is $\mathrm{Bin}(x,q)$, which is at most
+$xq/2$ with probability at most $e^{-xq/8}\le r^{-2}$. There are fewer than $r^2/2$ pairs, so we
+can fix $I_1,\dots,I_x$ such that
+\begin{equation}\label{eq:pairs}
+\text{every pair }\{a,b\}\subseteq[r]\text{ lies in more than }xq/2\text{ of the sets }I_i.
+\end{equation}
+Let $N_i^0$ be $C_i$ with all edges at vertices of $I_i$ removed (the vertices of $I_i$ stay,
+as isolated vertices). Deleting $\iota\ge1$ vertices from a cycle leaves at most $\iota$ paths
+and removes at least $\iota+1$ edges, so $N_i^0$ is a spanning linear forest with at most
+$2\iota$ components and at most $r-\iota-1$ edges. Let $G_0=\bigcup_iN_i^0$; then
+$e(G_0)\le x(r-\iota-1)$.
+
+\emph{Random placement.} Let $\pi:[r]\to R$ be a uniformly random bijection, $G^*=\pi(G_0)$,
+$N_i=\pi(N_i^0)$ and $h_j(\pi)=|E(G_j)\cap E(G^*)|$. Each edge of $G_0$ is mapped to a uniformly
+random pair, so, using $e(G_j)\le r$,
+\[\E h_j=\frac{e(G_j)\,e(G_0)}{\binom r2}\le\frac{2x(r-\iota-1)}{r-1}=2x-\frac{2x\iota}{r-1}.\]
+If $\tau$ transposes $u,w\in R$, then $\tau\pi(G_0)$ and $\pi(G_0)$ differ only in edges at $u$
+or $w$, and $G_j$ has at most $4$ such edges. So Lemma~\ref{lem:conc} applies with $c=4$:
+$\Pr[h_j\ge\E h_j+6\sqrt{r\ln r}]\le\exp(-36r\ln r/(32r))=r^{-9/8}<1/k$. Hence we can fix $\pi$
+such that for all $j\le k$, by (H2),
+\begin{equation}\label{eq:overlap}
+|E(G_j)\cap E(G^*)|\ <\ 2x-\frac{2x\iota}{r-1}+6\sqrt{r\ln r}\ \le\ 2x-2d_0-s.
+\end{equation}
+
+\emph{Colouring.}
+(1) Every edge of $G^*$ gets colour $k+i$, where $N_i$ is the forest containing it.
+(2) For each $j$ and each cycle of $G_j$ with no edge in $G^*$, pick one of its edges, a
+\emph{breaker}; let $B$ be the set of breakers.
+(3) Every edge of $G_j$ that is neither in $G^*$ nor a breaker gets colour $j$.
+(4) The remaining edges are $E_x:=B\cup(E(J_R)\setminus E(G^*))$. They are absorbed one at a
+time: an edge $uv\in E_x$ gets a colour $k+i$ such that $u,v\in\pi(I_i)$ and no previously
+absorbed edge of colour $k+i$ contains $u$ or $v$.
+
+\emph{Step (4) never fails.} A vertex $v$ lies in at most $\lambda$ breakers (one per cycle
+through $v$, by (b)) and in at most $2d_0$ edges of $J_R$, so $E_x$ has maximum degree
+$\Delta\le2d_0+\lambda$. When $uv$ is processed, more than $xq/2$ indices $i$ have
+$u,v\in\pi(I_i)$ by \eqref{eq:pairs}, and at most $2(\Delta-1)$ of them are blocked by earlier
+edges at $u$ or $v$. By (H3) an index remains.
+
+\emph{Every edge is coloured exactly once.} $E(K_R)$ is the disjoint union of the $E(G_j)$ and
+$E(J_R)$, and the $N_i$ are edge-disjoint.
+
+\emph{Classes $j\le k$.} The class is $G_j$ minus the set $D_j$ of its edges in $G^*$ and its
+breakers. Every cycle of $G_j$ loses at least one edge, so the class is a linear forest.
+Deleting an edge from a path adds one component, and a cycle that loses $a\ge1$ edges becomes
+$a$ paths. Hence the number of components is at most (number of paths of $G_j$) $+\,|D_j|\le
+t_1+(2x-2d_0-s)+s=s_H$, by (a) and \eqref{eq:overlap}.
+
+\emph{Classes $k+i$.} The class is $N_i$ plus the absorbed edges of colour $k+i$. These form a
+matching on $\pi(I_i)$, whose vertices are isolated in $N_i$. So the class is a linear forest,
+with at most $2\iota\le s_H$ components by (H1).
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+\begin{proposition}\label{prop:inject}
+Let $n=2m+1$ and let $s,d_0,t_1,x,\iota$ be integers such that, with $r=n-t_1$, $k=m-d_0$,
+$\ell_0,\lambda$ as in Lemma~\ref{lem:T} and $q$ as in Lemma~\ref{lem:completion}: $\ln n\ge2$;
+$2\le s\le n/\ln n$; $e^4n^2/s^2\le d_0\le m-1$; $t_1$ is even with $2\le t_1\le n/2$; and
+(H1)--(H3) hold. Put $N=n+2(x-d_0)$ and $K=m-d_0+x=(N-1)/2$. Then
+\begin{equation}\label{eq:inject}
+K!\,H(K_N)\ \ge\ \frac{|\mathcal S|}{2^n\cdot2^{d_0n}\cdot\big(2^s\,n^{2(2t_1+2x)}\big)^m}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Let $(\mathcal T,\sigma_1,\dots,\sigma_k)\in\mathcal S$ with $2$-factors $F_j$ and leftover $J$.
+Choose $T$ by Lemma~\ref{lem:T}, let $R=V\setminus T$, and put $G_j=F_j[R]$, $J_R=J[R]$. A cycle of
+$F_j$ meeting $T$ in $p\ge1$ vertices leaves at most $p$ paths, so $G_j$ consists of at most
+$t_1$ paths and of the cycles of $F_j$ disjoint from $T$ (fewer than $s$). This is (a); (b) holds
+by Lemma~\ref{lem:T}, and (c) because $J$ is $2d_0$-regular. Also $r$ is odd and
+$k\le m<n/2\le r$. Lemma~\ref{lem:completion} gives a colouring $\chi$ of $K_R$ with $K$ colours
+whose classes are linear forests with at most $s_H=t_1+2x-2d_0$ components. Since
+$K=(r+s_H-1)/2$, Theorem~\ref{thm:hilton} extends $\chi$ to an ordered Hamiltonian decomposition
+of $K_{r+s_H}=K_N$, on a fixed vertex set $R\cup S$ with $|S|=s_H$, whose restriction to $E(K_R)$
+is $\chi$. Fix one choice of $(T,\chi)$ and of the extension for every element of $\mathcal S$.
+
+It remains to bound the number of elements of $\mathcal S$ mapped to the same ordered
+decomposition. There are at most $2^n$ sets $T$ (the vertex sets $R\cup S$ for different $T$ are
+identified by fixed bijections). For fixed $T$, the decomposition determines $\chi$. Given
+$(T,\chi)$: we have $\chi^{-1}(j)\subseteq E(F_j)$ and $|\chi^{-1}(j)|\ge r-s_H$, so $F_j$ is
+determined by its other $n-|\chi^{-1}(j)|\le t_1+s_H\le2t_1+2x$ edges, at most
+$n^{2(2t_1+2x)}$ choices; $\sigma_j$ is determined by $F_j$ and an orientation of each of its
+fewer than $s$ cycles; and $\mathcal T$ is determined by the $\sigma_j$ and an orientation of the
+$d_0n$ edges of $J$. This gives the denominator of \eqref{eq:inject}.
+\end{proof}
+
+\paragraph{Estimate.} By \eqref{eq:S}, $n!/n^n\ge e^{-n}$, $\ln m!\ge m\ln m-m$,
+$\ln d_0!\le d_0\ln d_0$ and Theorem~\ref{thm:mckay},
+\[\ln|\mathcal S|\ \ge\ \frac{n^2}{2}\ln2+nm\ln m-2nm-nd_0\ln n-O(n\ln n)\ \ge\
+\frac{n^2}{2}(\ln n-2)-nd_0\ln n-O(n\ln n),\]
+since $nm\ln m\ge\frac{n^2}{2}(\ln n-\ln2)-n\ln n$ and $2nm\le n^2$. The logarithm of the
+denominator of \eqref{eq:inject} is $O\big(n(d_0+s)+n(t_1+x)\ln n\big)$, and $\ln K!\le N\ln N$.
+With $f(y)=\frac{y^2}{2}(\ln y-2)$ we have $f'(y)\le y\ln y$, so
+$f(n)\ge f(N)-2(x-d_0)N\ln N$. Altogether, for an absolute constant $C$,
+\begin{equation}\label{eq:final}
+\ln H(K_N)\ \ge\ \frac{N^2}{2}(\ln N-2)-C\,N\,(t_1+x+d_0+s)\ln N.
+\end{equation}
+
+\paragraph{Choice of parameters.} Let $N$ be odd and large, and put
+\begin{gather*}
+s=\Big\lceil\frac{N^{9/14}}{\ln^2N}\Big\rceil,\qquad
+d_0=\Big\lceil\frac{e^4N^2}{s^2}\Big\rceil\le2e^4N^{10/14}\ln^4N,\\
+x=\iota=\lceil N^{13/14}\rceil,\qquad t_1=2\iota,\qquad n=N-2(x-d_0).
+\end{gather*}
+Then $n$ is odd, $N/2\le n\le N$, $r=n-t_1$ is odd, and for large $N$:
+\begin{itemize}
+\item $s\le n/\ln n$; $d_0\ge e^4n^2/s^2$ (as $n\le N$); $d_0\le m-1$; $t_1\le n/2$.
+\item (H1): $d_0\le x\le(r-1)/2$, $\iota\le r-2$, $2\iota=t_1\le t_1+2x-2d_0$, $k<r$.
+\item (H2): $2x\iota/(r-1)\ge2N^{26/14}/N=2N^{12/14}$, while
+$2d_0+s+6\sqrt{r\ln r}=O(N^{10/14}\ln^4N)$.
+\item (H3): $q\ge(\iota-1)^2/r^2\ge0.9\,N^{-2/14}$, so $xq/2\ge0.45\,N^{11/14}$ and
+$xq\ge16\ln r$. Further $\ell_0\le4n\ln n/t_1+1\le3N^{1/14}\ln N$ and
+\[\lambda\le\frac{2ms\ell_0}{t_1}+1\le\frac{N\cdot(2N^{9/14}/\ln^2N)\cdot3N^{1/14}\ln N}{2N^{13/14}}+1
+\le\frac{4N^{11/14}}{\ln N},\]
+so $2(2d_0+\lambda)\le9N^{11/14}/\ln N\le0.45\,N^{11/14}$.
+\end{itemize}
+By \eqref{eq:final}, $\ln H(K_N)\ge\frac{N^2}{2}(\ln N-2)-O(N^{27/14}\ln N)$. This proves
+Theorem~\ref{thm:main}. \qed
+
+\section{Remarks}
+
+\begin{remark}[what a referee should check first]
+The component count for the classes $j\le k$ in Lemma~\ref{lem:completion}; the bound on the
+number of preimages in Proposition~\ref{prop:inject}; and the exact hypotheses of
+Theorem~\ref{thm:hilton} in Hilton's paper. As a consistency check of the last point,
+Theorem~\ref{thm:hilton} was verified by exhaustive computation for $r+s=7$ and all
+$3\le r\le6$: the restrictions to $K_r$ of the $5760$ ordered Hamiltonian decompositions of $K_7$
+are exactly the admissible colourings. The construction of Lemma~\ref{lem:completion} was also run
+on a random instance with $n=601$ and produced valid linear forests; this tests the bookkeeping
+only. (The scripts are not part of this
+folder.)
+\end{remark}
+
+\begin{remark}[why the sparse obstacle disappears]
+Earlier approaches finish by decomposing the leftover into Hamiltonian cycles, which needs a
+decomposition theorem and hence a dense, well-behaved leftover. Here the leftover is never
+decomposed: its edges, restricted to $R$, are spread as matchings over the $x$ new classes, and
+all edges at $T$ and at the new vertices are supplied by Hilton's theorem. This is the role
+that K\"onig's theorem plays in the $1$-factorization count of \cite{FJS}.
+\end{remark}
+
+\begin{remark}[limits of the method]
+The loss comes from the $\approx N(t_1+x)$ edges touched by $T$ and by the template, each of
+which costs up to $\ln N$. The method therefore cannot give an error below $N\ln N$. The
+conjectured finer asymptotics, $\ln H(K_N)=\frac{N^2}{2}(\ln N-2)-\frac34N\ln N+O(N)$, remain
+open; see the accompanying notes.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{GLS} R. Glebov, Z. Luria, B. Sudakov, \emph{The number of Hamiltonian decompositions of
+regular graphs}, Israel J. Math. 222 (2017), 91--108; arXiv:1512.07655.
+\bibitem{FLS} A. Ferber, E. Long, B. Sudakov, \emph{Counting Hamilton decompositions of oriented
+graphs}, Int. Math. Res. Not. (2018); arXiv:1609.09550.
+\bibitem{FJS} A. Ferber, V. Jain, B. Sudakov, \emph{Number of 1-factorizations of regular
+high-degree graphs}, Combinatorica 40 (2020); arXiv:1803.10360.
+\bibitem{Hilton} A. J. W. Hilton, \emph{Hamiltonian decompositions of complete graphs}, J.
+Combin. Theory Ser. B 36 (1984), 125--134.
+\bibitem{BR} A. Bahmanian, C. A. Rodger, \emph{What are graph amalgamations?}, arXiv:1710.03844.
+\bibitem{McKay} B. D. McKay, \emph{The asymptotic numbers of regular tournaments, Eulerian
+digraphs and Eulerian oriented graphs}, Combinatorica 10 (1990), 367--377.
+\end{thebibliography}
+\end{document}

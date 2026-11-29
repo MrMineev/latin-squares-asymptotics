@@ -1,0 +1,90 @@
+# Lean formalization
+
+Target: `LatinAsymptotics.MainStatement` in `LatinAsymptotics/Statement.lean`,
+
+    ln L(n,n) - (n^2 (ln n - 2) + (3/2) n ln n) = o(n ln n),
+
+where `L` is `Erdos725.L` from `google-deepmind/formal-conjectures` (the number of `k × n` Latin
+rectangles; `L n n` is the number of Latin squares). No new definition enters the statement.
+
+Status: **`mainStatement : MainStatement` is proved, with no hypothesis**
+(`LatinAsymptotics/Tree/PoFinal.lean`). No file contains `sorry`, and the theorem depends only on
+the axioms `propext`, `Classical.choice`, `Quot.sound`.
+
+To check: `lake exe cache get && lake build`, then read two definitions (`Erdos725.L` in
+formal-conjectures and `MainStatement`) and run `#print axioms LatinAsymptotics.mainStatement`.
+
+The theorem of Kwan, Sah and Sawhney (2022), that the expected number of intercalates of a uniformly
+random Latin square is `O(n²)`, is not formalized and not used. The Lean proof and the paper (Section 12)
+use instead **`intercalate_log_bound`** (`Inter/Bound.lean`): the Latin squares of order `n` contain at
+most `496 n² (1 + ln n)² L(n,n)` intercalates. It is proved in `Inter/`:
+
+| File | Content |
+|---|---|
+| `Inter/Bregman.lean` | `card_ext_le`: a `k × n` Latin rectangle has at most `exp(n ln((n-k)!)/(n-k))` extensions by one row (Brègman's bound, by the entropy argument of the project) |
+| `Inter/Complete.lean` | `sum_restr_le`: the average over Latin squares of a nonnegative function of the first `k` rows is at most `exp(n (1 + ln n)²)` times its average over `k × n` Latin rectangles |
+| `Inter/PermSwap.lean` | two-cycles of a permutation after multiplication by a transposition |
+| `Inter/Switch.lean` | `switch_exp`: for `4(k+1) ≤ n`, `Σ_Q 2^{T(Q)} ≤ (120k+1) 2^{120k} L(k+1,n)`, `T` = number of columns in intercalates through row 0 (switching two entries of a row) |
+| `Inter/Bound.lean` | `intercalate_log_bound` |
+
+Chain: `intercalate_log_bound`, `poissonLimit → MainStatement` (`mainStatement_of_poissonLimit`), with
+`poissonLimit : PoissonLimit` proved in `Tree/` (Section 10 of the paper, by a route through laws of
+likelihood ratios on `[0, ∞]` instead of random trees; see `PLAN.md`). The statement
+`IntercalateBound` (Kwan, Sah, Sawhney) remains in `Intercalates.lean` but the main theorem does not use it.
+
+**`log_L_two_sided` is proved with no hypothesis: for all `n ≥ 1`, `n²(ln n − 2) + (3/2) n ln n − n ≤ ln L(n,n) ≤ n²(ln n − 2) + 153 n ln n + 193 n`** (`Upper/Uncond.lean`; the intercalate bound is replaced by the trivial `I ≤ n³`; the constant is not optimized and the paper's `4.86` is not formalized).
+
+**`upper_bound_nlogn` is proved: `IntercalateBound → ∃ K, ∀ n ≥ 1, ln L(n,n) ≤ n²(ln n − 2) + K n (1 + ln n)`**
+(`K = 103 + 20 C`, not optimized). It does not use `MiddleBound`. The constant `3.53` of the paper and the constants
+`2.76`, `2.32`, `1.953` of its companion note (`writeup/latin_constants.pdf`) are not formalized.
+No file contains `sorry`.
+
+| File | Content |
+|---|---|
+| `Statement.lean` | the target statement (a definition) |
+| `RowExtension.lean` | adding a row to a Latin rectangle = permanent of a 0-1 matrix with all line sums `n - k` |
+| `Gurvits/*.lean` | `gurvits_permanent`: Gurvits's permanent inequality in the Laurent–Schrijver form |
+| `ProductAsymptotics.lean` | elementary estimates (Stirling, harmonic sums, `ln g(d) ≥ -1 + 1/(2d)`) |
+| `Reduction.lean` | `mainStatement_of_upperBound`: the main statement follows from `UpperBound` (`ln L(n,n) ≤ n²(ln n − 2) + (3/2 + ε) n ln n` eventually, for every `ε > 0`) |
+| `Intercalates.lean` | `intercalates`; `IntercalateBound`: the theorem of Kwan–Sah–Sawhney (statement only; not used by `mainStatement`) |
+| `Upper/Entropy.lean` | Section 3: chain rule and Gibbs' inequality for a uniformly random Latin rectangle (`RowRule.log_L_le`) |
+| `Upper/Bernoulli.lean` | independent Bernoulli variables on a finite set; the covariance lemma (`cov_lemma`, Lemma "cov") |
+| `Upper/Sequential.lean` | guessing a function one value at a time in a fixed order is a sub-probability (`Guess.sum_seqProb_le_one`) |
+| `Upper/RandomOrder.lean`, `Upper/Beta.lean` | the set of points before `u` in a uniformly random order is a mixture over `s ∈ [0,1]` of independent Bernoulli sets (`avg_before_eq_integral`); Beta integral |
+| `Upper/OrderGibbs.lean` | Step 1 of the row bound (`exists_order_rule`): the random-order rule is a sub-probability and its cost is `Σ_u ∫_0^1 E_s[-ln ρ] ds` |
+| `Upper/TimedRule.lean` | the same for rules that depend on the time `t_u` of the column, piecewise constant in time (`exists_timed_rule`) |
+| `Upper/RowCost.lean` | `log_L_le_of_guesses`: the master inequality `ln L_n ≤ E Σ_rows Σ_u Σ_i ∫ E_x[-ln ρ] dx` for any family of guesses (this is Step 1 of every row bound of the paper) |
+| `Upper/RowBound.lean`, `Upper/RowBoundMain.lean` | Steps 2–5 of Proposition "row" for one column and fixed `s` (`BGraph.row_cost_le`), for any regular bipartite graph |
+| `Upper/Leftover.lean` | the leftover graph of a Latin rectangle is regular; `row_cost_le_latin` |
+| `Upper/PermCount.lean` | counting the orders of the rows (`card_perm_rows`, eq. "prob" of the paper) |
+| `Upper/RowPerm.lean` | row permutations of Latin squares (`permRows`, `sum_rect_eq_sum_perm`) |
+| `Upper/Exch.lean`, `Upper/ExchQ.lean`, `Upper/ExchQ0.lean` | Lemma "exch": `sum_Qrow_le` (`E Q ≤ d³ + d²`), `sum_Q0row_le` (`E Q⁰ ≤ d² + 4d E I / n²`), `Q0row_le_mul` |
+| `Upper/MatchGuess.lean`, `Upper/Russo.lean`, `Upper/Trunc.lean` | Lemma "alt" (`BGraph.extCount_le`) and the second part of Proposition "trunc" (`BGraph.block_cost_le`): the columns revealed last cost at most `ln 2 · Σ_ℓ s₀^ℓ a_ℓ` |
+| `Upper/CycleCount.lean`, `Upper/AltCount.lean` | counting alternating cycles by walks (`BGraph.sum_altCycles_le`); a weaker form of Lemma "altcount" that suffices for `3/2` (see `PLAN.md`) |
+| `Upper/Consts.lean`, `Upper/InvMoments.lean` | Section 6, elementary part: `(d-1) s e₂ = 1 - e₁`, eq. (b), `κ ≤ 1/36`, `κ₀ ≤ 1/4`, binomial inverse moments (`binE_invProd_le`) |
+| `Upper/KappaBound.lean` | eq. (kappa): `κ ≤ 1/((d-2)(d-1)d(d+1)s⁴)`, `κ₀ ≤ 6/((d-1)d(d+1)(d+2)s⁴)` |
+| `Upper/Assemble.lean`, `Upper/RowSum.lean`, `Upper/Frame.lean` | frame of Theorem "transfer" (`log_L_le_frame`): row rule before time `a₁`, an arbitrary rule on `[a₁, a₂]`, uniform matching after `a₂`, summed over columns and Latin squares |
+| `Upper/E1.lean`, `Upper/Moments.lean`, `Upper/PhiBound.lean` | `RowConst.Phi_le`: `Φ_d(s) ≤ ln(ds) + 16/(ds)²` for `ds ≥ 4` (replaces the constants `K_0^*`, `I(θ)` of the paper; see `PLAN.md`) |
+| `Upper/ErrBound.lean` | `RowConst.errT_le`: `errT C s d ≤ (9+3C)/s` for `ds ≥ 4` |
+| `Upper/DensePair.lean`, `Upper/DenseConsts.lean`, `Upper/DenseTerm.lean`, `Upper/DenseRow.lean`, `Upper/DenseCost.lean`, `Upper/DenseSum.lean`, `Upper/DensePos.lean`, `Upper/DenseF.lean`, `Upper/DenseG.lean` | dense row bound (Proposition "dense"), Steps A–E for fixed `s`: `BGraph.dense_term_le`, `BGraph.dense_cost_le`, and summed over columns and Latin squares `sum_dense_le'`; Steps F, G in `Upper/DenseF.lean`, `Upper/DenseG.lean`: `PsiD_le`, `integral_log_PsiD_le` (`∫₀¹ ln Ψ ≤ ln(n/d) - (1/d - 1/n) ln d + 135/d`); `Upper/DenseInt.lean`: `sum_integral_dense_le`, the integrated dense row bound `n(ln d - 1) + ln d - ½ ln n + 137 n/d` per row (`d = n - k ≥ 4`); it is useful only for rows with `d ≥ εn` |
+| `Upper/FrameDense.lean`, `Upper/EarlyInt.lean`, `Upper/Crude.lean`, `Upper/RowKinds.lean` | the frame with dense rows (`log_L_le_frame_dense`); `∫_{Λ/d}^1 (nΦ + errT)` (`integral_rowBound_le`); the crude guess for the boundedly many rows with small `d`; the bound for each kind of row |
+| `Upper/Final.lean` | `log_L_le_final`: the sum over the rows, for fixed `n`, given the cost of the middle rule |
+| `Upper/Main.lean` | `MiddleBound` (hypothesis: the middle rule costs at most `(n/d)(Λ ln Λ − Λ + 1/2 + δ)` on rows with `d₀ ≤ d ≤ ηn`), `upperBound_of_middleBound`, **`mainStatement_of_middleBound`** |
+| `Upper/Middle.lean` | `PointwiseMiddle` (hypothesis: at each time `x = 1 − s`, `θ/d ≤ s ≤ Λ/d`, the middle rule costs at most `n (c(ds) + δ/(2Λ))` with `∫_θ^Λ c ≤ Λ ln Λ − Λ + 1/2 + δ/2`), `middleBound_of_pointwise : PointwiseMiddle → MiddleBound`, `mainStatement_of_pointwiseMiddle` |
+| `Transfer/Pattern.lean`, `Transfer/PatternCount.lean` | patterns and their copies in a row of a Latin square; **`sum_copies_le`** (Lemma "patcount": expected number of copies), first step towards `PointwiseMiddle` |
+| `Upper/Weak.lean` | **`upper_bound_nlogn`**: the upper bound with error `O(n ln n)` from `IntercalateBound` alone (row rule for `s ≥ 1/(2d)`, uniform matching afterwards; no tree argument) |
+| `Upper/Uncond.lean` | **`upper_bound_nlogn_unconditional`**, **`log_L_two_sided`**: the `O(n ln n)` upper bound with no hypothesis (uses `intercalates ≤ n³` instead of `IntercalateBound`) |
+| `LowerBound.lean` | `lower_bound`: for all `n ≥ 1`, `ln L(n,n) ≥ n²(ln n − 2) + (3/2) n ln n − n` |
+
+`lower_bound`, `upper_bound_nlogn`, `mainStatement_of_middleBound` and `mainStatement` depend only on the axioms `propext`,
+`Classical.choice`, `Quot.sound` (check with `#print axioms`).
+
+`Transfer/*.lean`: the transfer from the leftover graph of a Latin square to the tree of words (pattern
+counts, coupling lemma, collisions). `Tree/*.lean`: binomial to Poisson, the likelihood-ratio laws, the
+Bethe inequality, the large-rate estimate, and `poissonLimit`. The table above does not list these files
+one by one; `PLAN.md` does.
+
+Section numbers refer to `writeup/latin_squares.pdf`; `PLAN.md` is a working log and uses the section
+numbers of earlier versions of the paper (there the transfer theorem and the `3/2` section were 10 and 11).
+
+Build: `lake exe cache get && lake build` (Lean `v4.33.1`; revisions pinned in `lake-manifest.json`).

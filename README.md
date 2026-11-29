@@ -1,0 +1,149 @@
+# The number of Latin squares
+
+Let $`L_n`$ be the number of Latin squares of order $`n`$. This repository contains a proof,
+checked in Lean 4, that
+
+```math
+\ln L_n = n^2(\ln n - 2) + \Big(\frac{3}{2} + o(1)\Big)\, n \ln n .
+```
+
+The classical bounds (Brègman's theorem and the van der Waerden bound) give
+$`\ln L_n = n^2(\ln n - 2) + O(n \ln^2 n)`$, so the theorem determines the next term.
+
+## Authorship
+
+Author: Daniel Alex Mineev. The proofs in the papers and the Lean formalization were produced by
+Devin, an AI system built by Cognition AI, directed by the author. The author did not verify the
+written proofs line by line. The exception is the overview, which was written by the author with AI
+assistance; the author has worked through its proof of the $`O(n\ln n)`$ gap, and nothing beyond it. The main theorem is certified by the Lean proof, which depends only on
+the definition of `Erdos725.L` and the three standard axioms.
+
+## Status
+
+| Result | Paper | Lean |
+|---|---|---|
+| $`\ln L_n = n^2(\ln n-2) + (\frac32+o(1))\,n\ln n`$ | proved | **proved**: `mainStatement` |
+| $`n^2(\ln n-2)+\frac32 n\ln n - n \le \ln L_n \le n^2(\ln n-2)+153\,n\ln n+193\,n`$ for all $`n\ge 1`$ | proved | **proved**: `log_L_two_sided` |
+| Latin squares of order $`n`$ contain at most $`496\,n^2(1+\ln n)^2 L_n`$ intercalates in total | proved | **proved**: `intercalate_log_bound` |
+| Error term $`O\big(n(\ln n)^{11/12}(\ln\ln n)^{1/12}\big)`$ instead of $`o(n\ln n)`$ | **unverified claim**, separate note | not formalized |
+| Explicit coefficients for particular guessing rules; a bound for 1-factorizations | proved in a separate note | not formalized |
+
+The Lean proofs use no `sorry` and no hypothesis, and depend only on the three standard axioms.
+The written proofs have not been refereed. Results that are not in Lean have not been checked by
+a second reader; the explicit error term in particular is an unverified claim.
+
+## Proof overview
+
+This is a summary of [`writeup/latin_overview.pdf`](writeup/latin_overview.pdf), the place to start
+reading. Choose a Latin square uniformly at random and reveal it row by row; each row is a perfect
+matching $`\sigma_i`$ of the bipartite graph of still-available (column, symbol) pairs, which is
+regular of degree $`d = n-i+1`$. With $`H_d`$ the conditional entropy of that row,
+
+```math
+\ln L_n = \sum_{d=1}^{n} H_d , \qquad \sum_{d=1}^{n} n(\ln d - 1) = n^2(\ln n - 2) + \tfrac12\, n\ln n + O(n).
+```
+
+**Lower bound.** Gurvits's permanent inequality, applied row by row, gives
+$`\ln L_n \ge n^2(\ln n-2) + \frac32 n\ln n - n`$.
+
+**Upper bound with error $`O(n\ln n)`$.** Reveal the columns of a row in random order and guess
+each symbol with probability inversely proportional to the number of unrevealed columns that
+could still take it. This gives $`H_d \le n(\ln d-1) + \kappa\,\frac nd + \ln d + \dots`$ for a
+constant $`\kappa`$, once the 4-cycles of the leftover graph are counted. The overview proves this in
+full.
+
+**The coefficient $`\frac32`$.** Four theorems improve the two lossy terms:
+
+| | Theorem | Effect |
+|---|---|---|
+| A | Dense rows: for $`d \ge \eta n`$ another predictor gives $`H_d \le n(\ln d-1) + \ln d - \frac12\ln n + 29\frac nd`$ | $`\ln d`$ becomes $`\ln d - \frac12 \ln n`$ |
+| B | Intercalates: a random Latin square has on average at most $`496\,n^2(1+\ln n)^2`$ of them | makes C unconditional |
+| C | Transfer: a guessing rule that looks at a bounded neighbourhood costs on the Latin square what it costs on a Poisson Galton–Watson tree | $`\kappa`$ becomes a tree constant $`\kappa_\psi`$ |
+| D | Tree limit: the best such rules have $`\kappa_\psi \to \frac12`$ (a Bethe-type inequality on the tree) | $`\kappa`$ becomes $`\frac12 + o(1)`$ |
+
+Summing over the rows, the three halves are $`\frac12`$ from Stirling's formula in the main term,
+$`\frac12`$ from the tree constant (B, C, D) and $`\frac12`$ from the dense rows (A).
+
+**Explicit error term (unverified claim).** Theorems C and D are replaced by versions with explicit
+dependence on the radius $`r`$ of the rule: D holds with error $`O(r^{-1/12})`$, and C allows $`r`$ to
+grow with the row. Summing gives the error $`O\big(n(\ln n)^{11/12}(\ln\ln n)^{1/12}\big)`$.
+
+## Papers
+
+| PDF | Pages | Contents |
+|---|---|---|
+| [`writeup/latin_overview.pdf`](writeup/latin_overview.pdf) | 10 | **Overview (start here).** A full, self-contained proof of the $`O(n\ln n)`$ gap, then the key theorems behind the $`\frac32+o(1)`$ result and the explicit error term, and how they combine. Proofs of those theorems are in the next two papers. |
+| [`writeup/latin_squares.pdf`](writeup/latin_squares.pdf) | 31 | **Main paper.** Full proof of the theorem above: an entropy upper bound with error $`O(n\ln n)`$, the reduction of the coefficient to a problem on a Galton–Watson tree, the solution of that problem, the lower bound from Gurvits's inequality, and the intercalate bound. A remark lists the Lean theorem for each statement. |
+| [`writeup/latin_rate.pdf`](writeup/latin_rate.pdf) | 8 | **Explicit error term.** Replaces $`o(n\ln n)`$ by $`O(n(\ln n)^{11/12}(\ln\ln n)^{1/12})`$. **Unverified claim**: not formalized, not checked by a second reader. |
+| [`writeup/latin_constants.pdf`](writeup/latin_constants.pdf) | 7 | **Companion note.** What the main proof does not use: explicit coefficients ($`2.76`$, $`2.32`$, $`1.953`$) from particular rules, Monte Carlo values, and $`\ln F_N \le \frac{N^2}{2}(\ln N-2)+0.93\,N\ln N+O(N)`$ for the number $`F_N`$ of 1-factorizations of $`K_N`$. Not formalized. |
+
+The two notes refer to numbered statements of the main paper. To rebuild them, compile
+`latin_squares.tex` first (`pdflatex` twice), then the note.
+
+The overview has Asymptote figures: run `pdflatex latin_overview`, then `asy latin_overview-*.asy`,
+then `pdflatex latin_overview` twice.
+
+## The Lean proof
+
+The project is in [`lean/`](lean/). The statement uses no new definition: $`L_n`$ is
+`Erdos725.L n n` from Google DeepMind's
+[formal-conjectures](https://github.com/google-deepmind/formal-conjectures), built on Mathlib.
+
+```lean
+def MainStatement : Prop :=
+  (fun n : ℕ ↦ Real.log (Erdos725.L n n : ℝ)
+      - ((n : ℝ) ^ 2 * (Real.log n - 2) + 3 / 2 * (n : ℝ) * Real.log n))
+    =o[atTop] fun n : ℕ ↦ (n : ℝ) * Real.log n
+
+theorem mainStatement : MainStatement
+```
+
+### Build and verify
+
+Install [elan](https://github.com/leanprover/elan); it fetches the Lean version named in
+`lean/lean-toolchain`. Then:
+
+```sh
+cd lean
+lake exe cache get                 # download prebuilt Mathlib
+lake build                         # must end with "Build completed successfully"
+grep -rn "sorry" LatinAsymptotics LatinAsymptotics.lean    # must print nothing
+lake env lean Check.lean           # prints the axioms of the main theorems
+```
+
+The last command must print, for each theorem,
+
+```
+depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+To trust the result you then need to read only two definitions:
+
+- `MainStatement` in [`lean/LatinAsymptotics/Statement.lean`](lean/LatinAsymptotics/Statement.lean) (shown above);
+- `Erdos725.L` in formal-conjectures (`FormalConjectures/ErdosProblems/725.lean`), the number of
+  $`k\times n`$ Latin rectangles.
+
+[`lean/README.md`](lean/README.md) lists the files and what each proves.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| [`writeup/`](writeup/) | The overview and the three papers (PDF and LaTeX source) |
+| [`lean/`](lean/) | Lean 4 project; [`lean/PLAN.md`](lean/PLAN.md) is the working log of the formalization |
+| [`research/`](research/) | Working notes ([`routes/`](research/routes/), [`latin_coefficient.md`](research/latin_coefficient.md)) and numerical scripts ([`code/`](research/code/)). These are unpolished and partly superseded by the papers. |
+| [`hamiltonian-cycles/`](hamiltonian-cycles/) | The original project, see below |
+
+## Origin: Hamiltonian decompositions
+
+The project started as an investigation of the number $`H(K_n)`$ of decompositions of the
+complete graph $`K_n`$ into Hamiltonian cycles. The Latin-square theorem grew out of the entropy
+method developed for it. Those results (among them
+$`H(K_n) = \big((1+o(1))\,n/e^2\big)^{n^2/2}`$, an upper bound with error $`e^{O(n\ln n)}`$, exact
+values and a conjectured formula) are in the subfolder
+[`hamiltonian-cycles/`](hamiltonian-cycles/README.md). They are **unverified claims**: none of them is
+formalized or has been checked by a second reader.
+
+## License
+
+[Apache 2.0](LICENSE).
