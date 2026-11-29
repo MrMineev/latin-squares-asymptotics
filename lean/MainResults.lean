@@ -72,6 +72,18 @@ theorem latinRectangle_linear (k n : ℕ) (hk : k + 3 ≤ n) (hk2 : 2 * k ≤ n)
       ≤ 274 * k :=
   LatinAsymptotics.log_L_sub_log_godsilMcKay_le_linear k n hk hk2
 
+/-- **Row ratio of Latin rectangles.** For `m < n` and `n ≥ 3`, with `d = n - m` and
+`λ = n / d`,
+$\ln\frac{L(m+1,n)}{L(m,n)} = \ln\big(n!\,(d/n)^n\big) + \frac{m}{2d}$
+up to $8\lambda^4 e^{4\lambda}/(n-1)$. The proof is by switching and uses no permanent
+bound. -/
+theorem latinRectangle_rowRatio (m n : ℕ) (hm : m < n) (hn : 3 ≤ n) :
+    |Real.log ((Erdos725.L (m + 1) n : ℝ) / Erdos725.L m n)
+        - Real.log (n.factorial * (((n : ℝ) - m) / n) ^ n) - (m : ℝ) / (2 * ((n : ℝ) - m))|
+      ≤ 8 * ((n : ℝ) / ((n : ℝ) - m)) ^ 4 * Real.exp (4 * ((n : ℝ) / ((n : ℝ) - m)))
+        / ((n : ℝ) - 1) :=
+  LatinAsymptotics.Switching.log_row_ratio hm hn
+
 end MainResults
 
 #print axioms MainResults.latinSquare_asymptotic
@@ -79,3 +91,4 @@ end MainResults
 #print axioms MainResults.latinRectangle_explicit
 #print axioms MainResults.latinRectangle_sharp
 #print axioms MainResults.latinRectangle_linear
+#print axioms MainResults.latinRectangle_rowRatio
