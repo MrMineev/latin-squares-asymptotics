@@ -174,5 +174,6 @@ import LatinAsymptotics.Switching.Ratio
 import LatinAsymptotics.Switching.TouchRatio
 import LatinAsymptotics.Switching.Rules
 import LatinAsymptotics.Switching.Canon
+import LatinAsymptotics.Switching.TauApprox
 
 /-! Root module of the formalization of the Latin square asymptotics. -/
