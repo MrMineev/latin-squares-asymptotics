@@ -17,3 +17,5 @@ Run `lake env lean Check.lean` after `lake build`. Each line of the output must 
 #print axioms LatinAsymptotics.rect_closed_explicit
 #print axioms LatinAsymptotics.rect_closed_asymptotic
 #print axioms LatinAsymptotics.rect_closed_isLittleO
+#print axioms LatinAsymptotics.latinRectangle_asymptotic
+#print axioms LatinAsymptotics.log_L_sub_log_godsilMcKay_le

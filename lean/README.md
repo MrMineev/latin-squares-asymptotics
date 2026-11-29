@@ -21,6 +21,17 @@ most `496 n² (1 + ln n)² L(n,n)` intercalates. It is proved in `Inter/`:
 
 ## Latin rectangles
 
+The main statement for rectangles is `latinRectangle_asymptotic` in `LatinAsymptotics/GodsilMcKay.lean`:
+for every `k : ℕ → ℕ` with `k n < n`,
+
+    ln L(k n, n) - ln godsilMcKay (k n) n = o(n ln n),
+
+where `godsilMcKay k n = (n!)^k ((n)_k / n^k)^n (1 - k/n)^(-n/2) e^(-k/2)` is the Godsil–McKay formula
+(`(n)_k` is `Nat.descFactorial n k`). The explicit version `log_L_sub_log_godsilMcKay_le` says that for all
+`k < n`, `|ln L(k,n) − ln godsilMcKay k n| ≤ (303/2) n ln n + 198 n`. For `k = n` the formula is not
+defined and the statement is `mainStatement`. To check these, read `Erdos725.L`, `godsilMcKay` and the
+two statements. They follow from the finer statements below.
+
 For rectangles, `LatinAsymptotics/Rectangles.lean` and `LatinAsymptotics/RectanglesClosed.lean` prove the
 following for `Erdos725.L k n`, with no hypothesis. Write
 
@@ -109,7 +120,7 @@ No file contains `sorry`.
 | `Upper/Weak.lean` | **`upper_bound_nlogn`**: the upper bound with error `O(n ln n)` from `IntercalateBound` alone (row rule for `s ≥ 1/(2d)`, uniform matching afterwards; no tree argument) |
 | `Upper/Uncond.lean` | **`upper_bound_nlogn_unconditional`**, **`log_L_two_sided`**: the `O(n ln n)` upper bound with no hypothesis (uses `intercalates ≤ n³` instead of `IntercalateBound`) |
 | `LowerBound.lean` | `lower_bound`: for all `n ≥ 1`, `ln L(n,n) ≥ n²(ln n − 2) + (3/2) n ln n − n` |
-| `Rectangles.lean`, `RectanglesClosed.lean` | Latin rectangles: `rect_lower`, `rect_upper`, **`rect_asymptotic`**, **`rect_closed_asymptotic`** (see the section above) |
+| `Rectangles.lean`, `RectanglesClosed.lean`, `GodsilMcKay.lean` | Latin rectangles: **`latinRectangle_asymptotic`**, `rect_lower`, `rect_upper`, **`rect_asymptotic`**, **`rect_closed_asymptotic`** (see the section above) |
 
 `lower_bound`, `upper_bound_nlogn`, `mainStatement_of_middleBound` and `mainStatement` depend only on the axioms `propext`,
 `Classical.choice`, `Quot.sound` (check with `#print axioms`).
