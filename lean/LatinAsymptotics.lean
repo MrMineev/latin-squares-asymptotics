@@ -180,5 +180,6 @@ import LatinAsymptotics.Switching.RowRatio
 import LatinAsymptotics.Switching.Dense
 import LatinAsymptotics.Switching.LinkOcc
 import LatinAsymptotics.Switching.LinkOccLevel
+import LatinAsymptotics.Switching.LinkSym
 
 /-! Root module of the formalization of the Latin square asymptotics. -/
