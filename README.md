@@ -1,7 +1,10 @@
-# The number of Latin squares
+# The number of Latin squares and Latin rectangles
 
-Let $`L_n`$ be the number of Latin squares of order $`n`$. This repository contains a proof,
-checked in Lean 4, that
+This repository contains two theorems on counting Latin squares and Latin rectangles, both
+checked in Lean 4. Let $`L(k,n)`$ be the number of $`k\times n`$ Latin rectangles, and
+$`L_n = L(n,n)`$ the number of Latin squares of order $`n`$.
+
+**Theorem 1 (Latin squares).**
 
 ```math
 \ln L_n = n^2(\ln n - 2) + \Big(\frac{3}{2} + o(1)\Big)\, n \ln n .
@@ -10,22 +13,44 @@ checked in Lean 4, that
 The classical bounds (Brègman's theorem and the van der Waerden bound) give
 $`\ln L_n = n^2(\ln n - 2) + O(n \ln^2 n)`$, so the theorem determines the next term.
 
+**Theorem 2 (Latin rectangles).** For every number of rows $`k = k(n) < n`$,
+
+```math
+\ln L(k,n) = \ln\left[(n!)^k \Big(\frac{(n)_k}{n^k}\Big)^{n} \Big(1-\frac{k}{n}\Big)^{-n/2} e^{-k/2}\right] + o(n \ln n),
+```
+
+where $`(n)_k = n(n-1)\cdots(n-k+1)`$. For all $`k<n`$ the difference is at most
+$`\frac{303}{2}\,n\ln n + 198\,n`$ in absolute value.
+
+The expression in brackets is the formula of Godsil and McKay. It is known to be asymptotically
+exact, $`L(k,n)\sim[\dots]`$, for $`k=o(n^{6/7})`$ (Godsil, McKay 1990) and for $`k=o(n)`$
+(Li 2026). Theorem 2 is much weaker than these where they apply, but it holds for every $`k<n`$:
+for $`k`$ proportional to $`n`$ it determines the coefficient of $`n\ln n`$ in $`\ln L(k,n)`$, which
+the classical bounds leave open. It does not solve Erdős Problem 725, which asks for $`L(k,n)`$
+up to a factor $`1+o(1)`$.
+
+Both theorems are stated in [`lean/MainResults.lean`](lean/MainResults.lean) using only Mathlib
+and the count `Erdos725.L` from Google DeepMind's
+[formal-conjectures](https://github.com/google-deepmind/formal-conjectures); see
+[The Lean proof](#the-lean-proof) for how to check them.
+
 ## Authorship
 
 Author: Daniel Alex Mineev. The proofs in the papers and the Lean formalization were produced by
 Devin, an AI system built by Cognition AI, directed by the author. The author did not verify the
 written proofs line by line. The exception is the overview, which was written by the author with AI
-assistance; the author has worked through its proof of the $`O(n\ln n)`$ gap, and nothing beyond it. The main theorem is certified by the Lean proof, which depends only on
+assistance; the author has worked through its proof of the $`O(n\ln n)`$ gap, and nothing beyond it. Theorems 1 and 2 are certified by the Lean proof, which depends only on
 the definition of `Erdos725.L` and the three standard axioms.
 
 ## Status
 
 | Result | Paper | Lean |
 |---|---|---|
-| $`\ln L_n = n^2(\ln n-2) + (\frac32+o(1))\,n\ln n`$ | proved | **proved**: `mainStatement` |
+| **Theorem 1**: $`\ln L_n = n^2(\ln n-2) + (\frac32+o(1))\,n\ln n`$ | proved | **proved**: `MainResults.latinSquare_asymptotic` |
+| **Theorem 2**: $`\ln L(k,n)=\ln \mathrm{GM}(k,n)+o(n\ln n)`$ for $`k<n`$, with $`\mathrm{GM}`$ the Godsil–McKay formula | proved, separate paper | **proved**: `MainResults.latinRectangle_asymptotic` |
+| Theorem 2 with constants: $`\lvert\ln L(k,n)-\ln \mathrm{GM}(k,n)\rvert \le \frac{303}{2}n\ln n+198\,n`$ for all $`k<n`$ | proved, separate paper | **proved**: `MainResults.latinRectangle_explicit` |
 | $`n^2(\ln n-2)+\frac32 n\ln n - n \le \ln L_n \le n^2(\ln n-2)+153\,n\ln n+193\,n`$ for all $`n\ge 1`$ | proved | **proved**: `log_L_two_sided` |
 | Latin squares of order $`n`$ contain at most $`496\,n^2(1+\ln n)^2 L_n`$ intercalates in total | proved | **proved**: `intercalate_log_bound` |
-| Latin rectangles: $`\lvert\ln L(k,n)-\ln \mathrm{GM}(k,n)\rvert \le \frac{303}{2}n\ln n+198\,n`$ for all $`k<n`$, and $`=o(n\ln n)`$, where $`\mathrm{GM}(k,n)=(n!)^k\big(\frac{(n)_k}{n^k}\big)^n(1-\frac kn)^{-n/2}e^{-k/2}`$ is the Godsil–McKay formula | proved, separate note | **proved**: `log_L_sub_log_godsilMcKay_le`, `latinRectangle_asymptotic` |
 | Error term $`O\big(n(\ln n)^{11/12}(\ln\ln n)^{1/12}\big)`$ instead of $`o(n\ln n)`$ | **unverified claim**, separate note | not formalized |
 | Explicit coefficients for particular guessing rules; a bound for 1-factorizations | proved in a separate note | not formalized |
 
@@ -87,18 +112,30 @@ then `pdflatex latin_overview` twice.
 
 ## The Lean proof
 
-The project is in [`lean/`](lean/). The statement uses no new definition: $`L_n`$ is
-`Erdos725.L n n` from Google DeepMind's
-[formal-conjectures](https://github.com/google-deepmind/formal-conjectures), built on Mathlib.
+The project is in [`lean/`](lean/). The file [`lean/MainResults.lean`](lean/MainResults.lean)
+states both theorems with no definition of this project: only Mathlib and `Erdos725.L`, where
+`Erdos725.L k n` is the number of $`k\times n`$ Latin rectangles in
+[formal-conjectures](https://github.com/google-deepmind/formal-conjectures).
 
 ```lean
-def MainStatement : Prop :=
-  (fun n : ℕ ↦ Real.log (Erdos725.L n n : ℝ)
-      - ((n : ℝ) ^ 2 * (Real.log n - 2) + 3 / 2 * (n : ℝ) * Real.log n))
-    =o[atTop] fun n : ℕ ↦ (n : ℝ) * Real.log n
+theorem latinSquare_asymptotic :
+    (fun n : ℕ ↦ Real.log (Erdos725.L n n : ℝ)
+        - ((n : ℝ) ^ 2 * (Real.log n - 2) + 3 / 2 * (n : ℝ) * Real.log n))
+      =o[atTop] fun n : ℕ ↦ (n : ℝ) * Real.log n
 
-theorem mainStatement : MainStatement
+theorem latinRectangle_asymptotic (k : ℕ → ℕ) (hk : ∀ n, 1 ≤ n → k n < n) :
+    (fun n : ℕ ↦ Real.log (Erdos725.L (k n) n : ℝ)
+        - Real.log
+            ((n.factorial : ℝ) ^ k n
+              * ((n.descFactorial (k n) : ℝ) / (n : ℝ) ^ k n) ^ n
+              * (1 - (k n : ℝ) / n) ^ (-(n : ℝ) / 2)
+              * Real.exp (-(k n : ℝ) / 2)))
+      =o[atTop] fun n : ℕ ↦ (n : ℝ) * Real.log n
 ```
+
+`f =o[atTop] g` is Mathlib's $`f(n)=o(g(n))`$ as $`n\to\infty`$, and `n.descFactorial k` is
+$`(n)_k`$. The same file has `latinRectangle_explicit`, the bound $`\frac{303}{2}n\ln n+198\,n`$
+for all $`k<n`$.
 
 ### Build and verify
 
@@ -108,22 +145,28 @@ Install [elan](https://github.com/leanprover/elan); it fetches the Lean version 
 ```sh
 cd lean
 lake exe cache get                 # download prebuilt Mathlib
-lake build                         # must end with "Build completed successfully"
-grep -rn "sorry" LatinAsymptotics LatinAsymptotics.lean    # must print nothing
-lake env lean Check.lean           # prints the axioms of the main theorems
+lake build                         # checks every proof and prints the axioms of the main theorems
+grep -rn "sorry" LatinAsymptotics LatinAsymptotics.lean MainResults.lean    # must print nothing
 ```
 
-The last command must print, for each theorem,
+`lake build` must end with
 
 ```
-depends on axioms: [propext, Classical.choice, Quot.sound]
+info: MainResults.lean:54:0: 'MainResults.latinSquare_asymptotic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: MainResults.lean:55:0: 'MainResults.latinRectangle_asymptotic' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: MainResults.lean:56:0: 'MainResults.latinRectangle_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (9146 jobs).
 ```
 
-To trust the result you then need to read only two definitions:
+These three axioms are the standard ones of Lean and Mathlib. A proof with a gap would list
+`sorryAx` here.
 
-- `MainStatement` in [`lean/LatinAsymptotics/Statement.lean`](lean/LatinAsymptotics/Statement.lean) (shown above);
-- `Erdos725.L` in formal-conjectures (`FormalConjectures/ErdosProblems/725.lean`), the number of
-  $`k\times n`$ Latin rectangles.
+To trust the two theorems you then need to read only:
+
+- the statements in [`lean/MainResults.lean`](lean/MainResults.lean) (shown above);
+- `Erdos725.L` in formal-conjectures (`FormalConjectures/ErdosProblems/725.lean`).
+
+`lake env lean Check.lean` prints the axioms of the intermediate theorems as well.
 
 [`lean/README.md`](lean/README.md) lists the files and what each proves.
 

@@ -1,5 +1,5 @@
 name = "latin_asymptotics"
-defaultTargets = ["LatinAsymptotics"]
+defaultTargets = ["LatinAsymptotics", "MainResults"]
 
 [leanOptions]
 autoImplicit = false
@@ -12,3 +12,6 @@ rev = "ea8e3e198ded6fc73efb7f5653b74b28ac4ae1a8"
 
 [[lean_lib]]
 name = "LatinAsymptotics"
+
+[[lean_lib]]
+name = "MainResults"

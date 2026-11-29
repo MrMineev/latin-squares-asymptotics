@@ -1,0 +1,56 @@
+import LatinAsymptotics
+
+/-!
+# Main results
+
+The two main theorems, stated using only Mathlib and `Erdos725.L` from
+`google-deepmind/formal-conjectures`, where `Erdos725.L k n` is the number of `k × n` Latin
+rectangles. No definition of this project occurs in the statements.
+
+This file is built by `lake build`, which prints the axioms of both theorems. Each must be
+exactly `propext`, `Classical.choice`, `Quot.sound`.
+-/
+
+open Filter Asymptotics
+
+namespace MainResults
+
+/-- **Latin squares.** The number `L(n,n)` of Latin squares of order `n` satisfies
+$\ln L(n,n) = n^2(\ln n - 2) + (\tfrac32 + o(1))\, n \ln n$. -/
+theorem latinSquare_asymptotic :
+    (fun n : ℕ ↦ Real.log (Erdos725.L n n : ℝ)
+        - ((n : ℝ) ^ 2 * (Real.log n - 2) + 3 / 2 * (n : ℝ) * Real.log n))
+      =o[atTop] fun n : ℕ ↦ (n : ℝ) * Real.log n :=
+  LatinAsymptotics.mainStatement
+
+/-- **Latin rectangles.** Let `k n < n` for all `n ≥ 1`. The number `L(k,n)` of `k × n` Latin
+rectangles satisfies
+$\ln L(k,n) = \ln\big[(n!)^k \big((n)_k / n^k\big)^n (1 - k/n)^{-n/2} e^{-k/2}\big] + o(n \ln n)$,
+where the expression in brackets is the formula of Godsil and McKay and
+$(n)_k = n(n-1)\cdots(n-k+1)$ is `Nat.descFactorial n k`. -/
+theorem latinRectangle_asymptotic (k : ℕ → ℕ) (hk : ∀ n, 1 ≤ n → k n < n) :
+    (fun n : ℕ ↦ Real.log (Erdos725.L (k n) n : ℝ)
+        - Real.log
+            ((n.factorial : ℝ) ^ k n
+              * ((n.descFactorial (k n) : ℝ) / (n : ℝ) ^ k n) ^ n
+              * (1 - (k n : ℝ) / n) ^ (-(n : ℝ) / 2)
+              * Real.exp (-(k n : ℝ) / 2)))
+      =o[atTop] fun n : ℕ ↦ (n : ℝ) * Real.log n :=
+  LatinAsymptotics.latinRectangle_asymptotic k hk
+
+/-- The rectangle theorem with explicit constants, for all `k < n`. -/
+theorem latinRectangle_explicit (k n : ℕ) (hk : k < n) :
+    |Real.log (Erdos725.L k n : ℝ)
+        - Real.log
+            ((n.factorial : ℝ) ^ k
+              * ((n.descFactorial k : ℝ) / (n : ℝ) ^ k) ^ n
+              * (1 - (k : ℝ) / n) ^ (-(n : ℝ) / 2)
+              * Real.exp (-(k : ℝ) / 2))|
+      ≤ 303 / 2 * (n : ℝ) * Real.log n + 198 * n :=
+  LatinAsymptotics.log_L_sub_log_godsilMcKay_le k n hk
+
+end MainResults
+
+#print axioms MainResults.latinSquare_asymptotic
+#print axioms MainResults.latinRectangle_asymptotic
+#print axioms MainResults.latinRectangle_explicit

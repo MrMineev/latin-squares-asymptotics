@@ -1,18 +1,28 @@
 # Lean formalization
 
-Target: `LatinAsymptotics.MainStatement` in `LatinAsymptotics/Statement.lean`,
+`L` is `Erdos725.L` from `google-deepmind/formal-conjectures`: `L k n` is the number of `k × n` Latin
+rectangles, and `L n n` the number of Latin squares. No new definition of a Latin square or rectangle
+is introduced.
 
-    ln L(n,n) - (n^2 (ln n - 2) + (3/2) n ln n) = o(n ln n),
+**Main results** (`MainResults.lean`, stated with Mathlib and `Erdos725.L` only):
 
-where `L` is `Erdos725.L` from `google-deepmind/formal-conjectures` (the number of `k × n` Latin
-rectangles; `L n n` is the number of Latin squares). No new definition enters the statement.
+| Theorem | Statement |
+|---|---|
+| `MainResults.latinSquare_asymptotic` | `ln L(n,n) − (n² (ln n − 2) + (3/2) n ln n) = o(n ln n)` |
+| `MainResults.latinRectangle_asymptotic` | for `k n < n`: `ln L(k n, n) − ln[(n!)^k ((n)_k / n^k)^n (1 − k/n)^(−n/2) e^(−k/2)] = o(n ln n)` |
+| `MainResults.latinRectangle_explicit` | for `k < n`: the absolute value of the same difference is at most `(303/2) n ln n + 198 n` |
 
-Status: **`mainStatement : MainStatement` is proved, with no hypothesis**
-(`LatinAsymptotics/Tree/PoFinal.lean`). No file contains `sorry`, and the theorem depends only on
+They are `LatinAsymptotics.mainStatement` (`LatinAsymptotics/Tree/PoFinal.lean`, for the definition
+`MainStatement` in `LatinAsymptotics/Statement.lean`), `LatinAsymptotics.latinRectangle_asymptotic` and
+`LatinAsymptotics.log_L_sub_log_godsilMcKay_le` (`LatinAsymptotics/GodsilMcKay.lean`) with the
+definitions unfolded.
+
+Status: all are proved, with no hypothesis. No file contains `sorry`, and the theorems depend only on
 the axioms `propext`, `Classical.choice`, `Quot.sound`.
 
-To check: `lake exe cache get && lake build`, then read two definitions (`Erdos725.L` in
-formal-conjectures and `MainStatement`) and run `#print axioms LatinAsymptotics.mainStatement`.
+To check: `lake exe cache get && lake build`. The build prints the axioms of the three theorems of
+`MainResults.lean`. Then read `Erdos725.L` in formal-conjectures and the statements in
+`MainResults.lean`. `lake env lean Check.lean` prints the axioms of the intermediate theorems.
 
 The theorem of Kwan, Sah and Sawhney (2022), that the expected number of intercalates of a uniformly
 random Latin square is `O(n²)`, is not formalized and not used. The Lean proof and the paper (Section 12)
