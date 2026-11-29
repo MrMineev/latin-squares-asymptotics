@@ -178,5 +178,7 @@ import LatinAsymptotics.Switching.TauApprox
 import LatinAsymptotics.Switching.LogSum
 import LatinAsymptotics.Switching.RowRatio
 import LatinAsymptotics.Switching.Dense
+import LatinAsymptotics.Switching.LinkOcc
+import LatinAsymptotics.Switching.LinkOccLevel
 
 /-! Root module of the formalization of the Latin square asymptotics. -/
