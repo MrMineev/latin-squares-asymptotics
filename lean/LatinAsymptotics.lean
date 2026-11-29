@@ -149,10 +149,10 @@ import LatinAsymptotics.GodsilMcKay
 import LatinAsymptotics.Upper.RectQ
 import LatinAsymptotics.Upper.RectStep
 import LatinAsymptotics.RectSharp
-
-/-! Root module of the formalization of the Latin square asymptotics. -/
 import LatinAsymptotics.Switching.Basic
 import LatinAsymptotics.Switching.Append
 import LatinAsymptotics.Switching.Symm
 import LatinAsymptotics.Switching.Swap
 import LatinAsymptotics.Switching.Chain
+
+/-! Root module of the formalization of the Latin square asymptotics. -/
