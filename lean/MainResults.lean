@@ -97,6 +97,23 @@ theorem latinRectangle_dense (k n : ℕ) (hk : k < n) (hn : 3 ≤ n) :
       ≤ 9 * ((n : ℝ) / ((n : ℝ) - k)) ^ 4 * Real.exp (4 * ((n : ℝ) / ((n : ℝ) - k))) :=
   LatinAsymptotics.Switching.log_L_sub_log_godsilMcKay_le_dense k n hk hn
 
+/-- **Latin rectangles, closed form.** For `k < n`, `n ≥ 3` and `λ = n / (n - k)`,
+$$\ln L(k,n)=\ln\Big((n!)^k\Big(\frac{n!}{(n-k)!}\Big)^{2n}\frac{((n-k)n)!}{(n^2)!}\Big)
+-\frac k2+\frac k{3n}$$
+up to $450\lambda^6e^{8\lambda}(1+\ln n)/(n-1)$. For `k ≤ (1 - η) n` the error is
+$O_\eta(\ln n/n)$, so the closed form is asymptotically exact. -/
+theorem latinRectangle_closedForm (k n : ℕ) (hk : k < n) (hn : 3 ≤ n) :
+    |Real.log (Erdos725.L k n : ℝ)
+        - (Real.log
+            ((n.factorial : ℝ) ^ k
+              * ((n.factorial : ℝ) / ((n - k).factorial : ℝ)) ^ (2 * n)
+              * ((((n - k) * n).factorial : ℕ) : ℝ)
+              / (((n * n).factorial : ℕ) : ℝ))
+          - (k : ℝ) / 2 + k / (3 * (n : ℝ)))|
+      ≤ 450 * ((n : ℝ) / ((n : ℝ) - k)) ^ 6 * Real.exp (8 * ((n : ℝ) / ((n : ℝ) - k)))
+        * (1 + Real.log n) / ((n : ℝ) - 1) :=
+  LatinAsymptotics.Switching.log_L_sub_log_closedForm k n hk hn
+
 end MainResults
 
 #print axioms MainResults.latinSquare_asymptotic
@@ -106,3 +123,4 @@ end MainResults
 #print axioms MainResults.latinRectangle_linear
 #print axioms MainResults.latinRectangle_rowRatio
 #print axioms MainResults.latinRectangle_dense
+#print axioms MainResults.latinRectangle_closedForm
