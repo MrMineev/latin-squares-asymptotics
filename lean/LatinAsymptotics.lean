@@ -161,5 +161,8 @@ import LatinAsymptotics.Switching.Count
 import LatinAsymptotics.Switching.Occupation
 import LatinAsymptotics.Switching.LinkCount
 import LatinAsymptotics.Switching.LinkLevel
+import LatinAsymptotics.Switching.Compare
+import LatinAsymptotics.Switching.SymSwitch
+import LatinAsymptotics.Switching.Touch
 
 /-! Root module of the formalization of the Latin square asymptotics. -/
